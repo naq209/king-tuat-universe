@@ -1,6 +1,6 @@
-# Our Little Universe — Public memories website
+# KING TUẤT — The Golden Memories
 
-A public, read-only photo gallery with a private, allow-listed admin studio. Built with React + Vite + Supabase.
+A public, read-only photo gallery with a private, allow-listed admin studio. Built with React + Vite + Supabase. Visual direction: Midnight Black, Champagne Gold, ivory typography, and cinematic photo presentation.
 
 ## What this project does
 
@@ -9,20 +9,31 @@ A public, read-only photo gallery with a private, allow-listed admin studio. Bui
 - Only users explicitly added to `public.admin_members` can upload/delete photos, create albums, and change the soundtrack.
 - Images and soundtrack files are stored in Supabase Storage.
 - Database and Storage Row Level Security policies are defined in `supabase/schema.sql`.
+- The visual redesign changes presentation only; it does not alter the database schema, storage buckets, authentication flow, or photo records.
 
-## 1. Create Supabase project
+## Deploy the visual update to the existing Vercel project
 
-1. Create a project at https://supabase.com/dashboard.
-2. Open **SQL Editor** in your project.
-3. Paste and run all of `supabase/schema.sql`.
-4. Go to **Project Settings → API** (or **Data API / API Keys**, depending on dashboard version).
-5. Copy the Project URL and the publishable/anon key. Never use a `service_role` or secret key in this frontend.
+1. Download and extract this project ZIP.
+2. Open the existing GitHub repository `king-tuat-universe`.
+3. Choose **Add file → Upload files**.
+4. Upload the contents of the `our-little-universe-pro` folder, allowing GitHub to replace the existing `src/style.css`, `src/main.jsx`, `index.html`, and `README.md`.
+5. Commit the changes to the `main` branch. Vercel should automatically create a new deployment from the connected repository.
+6. Wait for the Vercel deployment to finish, then refresh the public website.
 
-## 2. Create the first administrator
+Do not delete or replace the Supabase project, and do not change the existing Vercel Environment Variables. Keep `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as they are. Never expose a Supabase `service_role` or secret key.
+
+## Supabase setup (only if this is a fresh installation)
+
+1. Create a Supabase project.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+3. Set Vercel environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the Project URL and publishable/anon key.
+4. Create the first administrator by signing in through the Admin panel once, then insert the user into `public.admin_members` as described below.
+
+## Create the first administrator
 
 1. In the app, open **Admin** and enter the email address you want to use.
 2. Click the magic link sent to your email to sign in once.
-3. In Supabase, open **SQL Editor** and run this query, replacing the email:
+3. In Supabase SQL Editor, run this query, replacing the email:
    ```sql
    insert into public.admin_members (user_id, display_name)
    select id, 'Founder'
@@ -30,72 +41,23 @@ A public, read-only photo gallery with a private, allow-listed admin studio. Bui
    where email = 'you@example.com'
    on conflict (user_id) do nothing;
    ```
-4. Refresh the website and sign in again if needed. The Admin panel should show **Admin verified**.
 
-### Give selected friends admin access
+## Run locally
 
-Each selected friend should sign in once using their own email through the Admin panel. Then run this query for each approved email (replace the email and display name):
-
-```sql
-insert into public.admin_members (user_id, display_name)
-select id, 'Friend name'
-from auth.users
-where email = 'friend@example.com'
-on conflict (user_id) do nothing;
-```
-
-To revoke access:
-```sql
-delete from public.admin_members
-where user_id = (select id from auth.users where email = 'friend@example.com');
-```
-
-Only give admin access to people you trust. Public visitors can view all photos because the site is public.
-
-## 3. Run locally
-
-Install Node.js 20+ then:
+Install Node.js 20+ then run:
 
 ```bash
 npm install
 cp .env.example .env
-```
-
-Fill `.env` with your Supabase Project URL and publishable/anon key:
-
-```env
-VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
-```
-
-Then:
-
-```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Fill `.env` with the Supabase Project URL and publishable/anon key. Do not use a service-role key in the frontend.
 
-## 4. Deploy publicly on Vercel
+## Soundtrack
 
-1. Upload this project to a private or public GitHub repository.
-2. Sign in at https://vercel.com and import the repository.
-3. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`.
-4. In Vercel → Project → Settings → Environment Variables, add:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-5. Deploy.
-6. In Supabase → Authentication → URL Configuration, add your Vercel domain to **Site URL** and **Redirect URLs**. Include the preview/local URLs you use if appropriate.
-7. Test public browsing in a private/incognito window. Test upload only with an approved admin account.
+An approved admin can upload an audio file in Admin → Soundtrack. Use music you own or have permission to publish. Browsers generally block autoplay with sound until the visitor interacts with the page.
 
-## 5. Soundtrack
+## Privacy and storage
 
-An approved admin can upload an audio file in Admin → Soundtrack. The file becomes public so visitors can play it. Use music you own or have permission to publish. Browsers generally block autoplay with sound until the visitor interacts with the page, so visitors may need to press **Play music**.
-
-## Important notes
-
-- The site is intentionally public: every photo uploaded to the public `memories` bucket can be viewed by anyone who visits the site. Do not upload private, sensitive, or unapproved photos.
-- This starter uses the Supabase publishable/anon key in the browser, protected by RLS. Never put a Supabase `service_role` key in `.env` or frontend code.
-- Supabase free-tier storage/bandwidth limits may apply. Large photo libraries may require a paid plan.
-- The admin allow-list is managed in Supabase SQL in this starter. The first owner can add/remove approved administrators using the queries above.
-- This project is a deployable source package, not a live hosted URL. You must connect your own Supabase and Vercel accounts to publish it.
+The site is public: every photo uploaded to the public `memories` bucket can be viewed by anyone who visits the site. Do not upload private, sensitive, or unapproved photos. Supabase free-tier storage/bandwidth limits may apply.
