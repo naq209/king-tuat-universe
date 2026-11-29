@@ -22,6 +22,18 @@ const sampleCovers = [
   'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200',
   'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1200'
 ];
+const whoPages=[
+  {title:'We are King Tuất.',body:'Thirteen people, each with a story of their own. Somehow, our paths crossed — and ordinary days became something worth keeping.'},
+  {title:'Not just a group.',body:'We are the laughter that arrives unexpectedly, the familiar faces in a crowded room, and the memories that still feel close no matter where life takes us.'},
+  {title:'A little world of our own.',body:'This space is a small archive of the moments, places, celebrations, and quiet hours that made our friendship what it is.'},
+  {title:'Thirteen souls. One story.',body:'Different paths, one unforgettable story. And every one of us belongs in it.'}
+];
+const beginPages=[
+  {title:'It began with a meeting.',body:'Every story has a first page. Ours began when thirteen separate lives found themselves sharing the same little corner of the world.'},
+  {title:'Then came the moments.',body:'Conversations turned into inside jokes. Ordinary afternoons became adventures. Small occasions became celebrations.'},
+  {title:'And the years kept moving.',body:'Places changed, routines shifted, and new chapters arrived. But the moments we made together stayed with us.'},
+  {title:'This is where we keep them.',body:'Not to hold time still, but to remember how it felt. Welcome to the story of King Tuất.'}
+];
 
 function App(){
   const [albums,setAlbums]=useState(fallbackAlbums), [photos,setPhotos]=useState([]), [active,setActive]=useState('all');
@@ -29,11 +41,14 @@ function App(){
   const [session,setSession]=useState(null), [isAdmin,setIsAdmin]=useState(false), [adminOpen,setAdminOpen]=useState(false);
   const [email,setEmail]=useState(''), [notice,setNotice]=useState(''), [loading,setLoading]=useState(false);
   const [musicUrl,setMusicUrl]=useState(''), [musicEnabled,setMusicEnabled]=useState(false);
+  const [introReady,setIntroReady]=useState(false), [story,setStory]=useState(null), [storyStep,setStoryStep]=useState(0);
+  const [visited,setVisited]=useState({});
   const [newTitle,setNewTitle]=useState(''), [newDesc,setNewDesc]=useState('');
   const [selectedAlbum,setSelectedAlbum]=useState(''), [caption,setCaption]=useState('');
   const audioRef=useRef(null), fileRef=useRef(null), musicRef=useRef(null);
   const notify=(s)=>{setNotice(s);setTimeout(()=>setNotice(''),4200)};
 
+  useEffect(()=>{const timer=setTimeout(()=>setIntroReady(true),1000);return()=>clearTimeout(timer)},[]);
   useEffect(()=>{
     if(!supabase)return;
     supabase.auth.getSession().then(({data})=>setSession(data.session));
@@ -41,6 +56,13 @@ function App(){
     return ()=>subscription.unsubscribe();
   },[]);
   useEffect(()=>{if(!supabase)return;loadPublic();},[]);
+  useEffect(()=>{
+    const nodes=[...document.querySelectorAll('.reveal')];
+    if(!('IntersectionObserver' in window)){nodes.forEach(n=>n.classList.add('is-visible'));return;}
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}}),{threshold:.12,rootMargin:'0px 0px -35px 0px'});
+    nodes.forEach(node=>observer.observe(node));
+    return ()=>observer.disconnect();
+  },[albums.length,photos.length]);
   useEffect(()=>{if(!supabase||!session?.user)return;checkAdmin();},[session]);
   useEffect(()=>{if(!viewer||!playing)return;const t=setInterval(()=>setIndex(i=>(i+1)%viewer.photos.length),5200);return()=>clearInterval(t)},[viewer,playing]);
   useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')setViewer(null);if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1);if(e.code==='Space'){e.preventDefault();setPlaying(p=>!p)}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer]);
@@ -107,18 +129,32 @@ function App(){
   function move(delta){if(!viewer)return;setIndex(i=>(i+delta+viewer.photos.length)%viewer.photos.length)}
   const currentPhoto=viewer?.photos[index];
   return <div className="app">
-    <nav className="nav"><a className="brand" href="#"><span>KING</span> <i>TUẤT</i></a><div className="nav-actions"><a href="#albums" className="nav-link">Explore memories</a><button className="admin-trigger" onClick={()=>setAdminOpen(true)}><LockKeyhole size={15}/> Admin</button></div></nav>
-    <header className="hero">
-      <div className="hero-copy"><div className="eyebrow"><Sparkles size={13}/> KING TUẤT · 13 SOULS · ONE STORY</div><h1>Thirteen souls,<br/><em>one golden story.</em></h1><p>Một góc nhỏ dành riêng cho chúng ta — nơi những khoảnh khắc bình thường trở thành ký ức không thể thay thế. Câu chuyện của 13 người, được giữ lại qua từng khung hình.</p><a className="hero-cta" href="#albums">Explore our memories <ArrowRight size={16}/></a><div className="hero-meta"><Globe2 size={14}/> KING TUẤT · AN ARCHIVE OF FRIENDSHIP.</div></div>
-      <div className="hero-collage"><div className="photo-card card-a"><img src={sampleCovers[0]} /></div><div className="photo-card card-b"><img src={sampleCovers[1]} /></div><div className="photo-card card-c"><img src={sampleCovers[2]} /></div><span className="collage-note">the good old days ♡</span></div>
+    <nav className="nav arrival-nav"><a className="brand" href="#"><span>KING</span> <i>TUẤT</i></a><button className="admin-trigger" onClick={()=>setAdminOpen(true)} aria-label="Admin"><LockKeyhole size={14}/></button></nav>
+    <header className="welcome-stage">
+      <div className="welcome-inner">
+        <div className="welcome-mark">K · T <span>THIRTEEN SOULS / ONE STORY</span></div>
+        <div className="welcome-copy"><p className="welcome-kicker">AN ARCHIVE OF FRIENDSHIP</p><h1>Looking for us?<br/><em>You've found us.</em></h1><p className="welcome-sub">A little world made of moments, places, and the people who made them matter.</p></div>
+        <div className="chapter-nav" aria-label="Discover King Tuất">
+          <button className={visited.who?'chapter visited':'chapter'} onClick={()=>{setStory('who');setStoryStep(0)}}><span className="chapter-no">01</span><span className="chapter-name">Who Are We?</span><span className="chapter-arrow">↗</span></button>
+          <button className={visited.begin?'chapter visited':'chapter'} onClick={()=>{setStory('begin');setStoryStep(0)}}><span className="chapter-no">02</span><span className="chapter-name">How It All Began</span><span className="chapter-arrow">↗</span></button>
+        </div>
+        <div className="welcome-foot"><span>SCROLL TO WANDER</span><span>EST. IN FRIENDSHIP · 13 MEMBERS</span></div>
+      </div>
+      <div className="welcome-glow"></div><div className="welcome-grain"></div>
     </header>
+    {story&&<div className="story-space" onClick={()=>{const pages=story==='who'?whoPages:beginPages;if(storyStep<pages.length-1)setStoryStep(n=>n+1);else{setVisited(v=>({...v,[story]:true}));setStory(null);}}}>
+      <button className="story-exit" onClick={e=>{e.stopPropagation();setVisited(v=>({...v,[story]:true}));setStory(null)}}>← <span>RETURN</span></button>
+      <div className="story-progress"><span style={{width:`${(storyStep+1)/(story==='who'?whoPages:beginPages).length*100}%`}}/></div>
+      <div className="story-content" key={`${story}-${storyStep}`}><span className="story-counter">{String(storyStep+1).padStart(2,'0')} / {String((story==='who'?whoPages:beginPages).length).padStart(2,'0')}</span><p className="story-overline">{story==='who'?'A NOTE ABOUT US':'THE BEGINNING'}</p><h2>{(story==='who'?whoPages:beginPages)[storyStep].title}</h2><p className="story-body">{(story==='who'?whoPages:beginPages)[storyStep].body}</p><span className="story-hint">CLICK ANYWHERE TO CONTINUE <span>↗</span></span></div>
+    </div>}
+    <div className={introReady?"blackout gone":"blackout"} aria-hidden="true"/>
     <main id="albums">
-      <section className="section-head"><div><div className="eyebrow">THE KING TUẤT ARCHIVE</div><h2>The memories</h2><p>Mỗi album là một chương nhỏ trong câu chuyện của chúng ta.</p></div><div className="stat"><b>{photoCount}</b><span>photos saved</span></div></section>
+      <section className="section-head reveal"><div><div className="eyebrow">THE KING TUẤT ARCHIVE</div><h2>The memories</h2><p>Mỗi album là một chương nhỏ trong câu chuyện của chúng ta.</p></div><div className="stat"><b>{photoCount}</b><span>photos saved</span></div></section>
       <div className="filters"><button className={active==='all'?'selected':''} onClick={()=>setActive('all')}>All albums</button>{albums.map(a=><button key={a.id} className={active===a.id?'selected':''} onClick={()=>setActive(a.id)}>{a.title}</button>)}</div>
-      <div className="album-grid">{visibleAlbums.map((a,i)=>{const list=getAlbumPhotos(a.id);const cover=list[0]?getImage(list[0].storage_path):sampleCovers[i%sampleCovers.length];return <article className="album-card" key={a.id} onClick={()=>openAlbum(a)}><div className="album-cover"><img src={cover} alt={a.title}/><span className="photo-count">{list.length} {list.length===1?'photo':'photos'}</span><span className="cover-open">Open album ↗</span></div><div className="album-info"><h3>{a.title}</h3><p>{a.description}</p></div></article>})}</div>
-      <section className="closing"><div className="eyebrow">To be continued</div><h2>Different paths,<br/><em>one unforgettable story.</em></h2><p>And this is only the beginning.</p></section>
+      <div className="album-grid">{visibleAlbums.map((a,i)=>{const list=getAlbumPhotos(a.id);const cover=list[0]?getImage(list[0].storage_path):sampleCovers[i%sampleCovers.length];return <article className="album-card reveal" key={a.id} onClick={()=>openAlbum(a)} style={{"--reveal-delay":`${(i%3)*90}ms`}}><div className="album-cover"><img src={cover} alt={a.title} onError={e=>{e.currentTarget.style.display="none";e.currentTarget.parentElement.classList.add("image-fallback")}}/><span className="photo-count">{list.length} {list.length===1?'photo':'photos'}</span><span className="cover-open">Open album ↗</span></div><div className="album-info"><h3>{a.title}</h3><p>{a.description}</p></div></article>})}</div>
+      <section className="closing reveal"><div className="eyebrow">To be continued</div><h2>Different paths,<br/><em>one unforgettable story.</em></h2><p>And this is only the beginning.</p></section>
     </main>
-    <footer>KING TUẤT · DIFFERENT PATHS, ONE UNFORGETTABLE STORY</footer>
+    <footer className="reveal">KING TUẤT · DIFFERENT PATHS, ONE UNFORGETTABLE STORY</footer>
 
     {viewer&&<div className="lightbox" onClick={()=>setViewer(null)}><div className="viewer" onClick={e=>e.stopPropagation()}><div className="viewer-top"><div><small>NOW PLAYING</small><h2>{viewer.album.title}</h2></div><div className="viewer-controls"><button onClick={()=>setPlaying(!playing)}>{playing?<Pause/>:<Play/>}{playing?'Pause':'Play'}</button><button onClick={()=>setViewer(null)}><X/> Close</button></div></div><div className="viewer-stage"><img key={currentPhoto?.id} src={getImage(currentPhoto?.storage_path)} alt={currentPhoto?.caption||''}/><button className="arrow left" onClick={()=>move(-1)}><ArrowLeft/></button><button className="arrow right" onClick={()=>move(1)}><ArrowRight/></button></div><div className="viewer-bottom"><span>{String(index+1).padStart(2,'0')} / {String(viewer.photos.length).padStart(2,'0')}</span><div className="progress"><span style={{width:`${(index+1)/viewer.photos.length*100}%`}}/></div><span>{currentPhoto?.caption||'A moment to remember'}</span></div></div></div>}
 
