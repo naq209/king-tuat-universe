@@ -37,7 +37,7 @@ const beginPages=[
 
 function App(){
   const [albums,setAlbums]=useState(fallbackAlbums), [photos,setPhotos]=useState([]), [active,setActive]=useState('all');
-  const [viewer,setViewer]=useState(null), [index,setIndex]=useState(0), [playing,setPlaying]=useState(false);
+  const [viewer,setViewer]=useState(null), [index,setIndex]=useState(0), [playing,setPlaying]=useState(false), [viewerPhase,setViewerPhase]=useState('photo'), [isTransitioning,setIsTransitioning]=useState(false);
   const [session,setSession]=useState(null), [isAdmin,setIsAdmin]=useState(false), [adminOpen,setAdminOpen]=useState(false);
   const [email,setEmail]=useState(''), [notice,setNotice]=useState(''), [loading,setLoading]=useState(false);
   const [musicUrl,setMusicUrl]=useState(''), [musicEnabled,setMusicEnabled]=useState(false);
@@ -65,7 +65,7 @@ function App(){
   },[albums.length,photos.length]);
   useEffect(()=>{if(!supabase||!session?.user)return;checkAdmin();},[session]);
   useEffect(()=>{if(!viewer||!playing)return;const t=setInterval(()=>setIndex(i=>(i+1)%viewer.photos.length),5200);return()=>clearInterval(t)},[viewer,playing]);
-  useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')setViewer(null);if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1);if(e.code==='Space'){e.preventDefault();setPlaying(p=>!p)}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer]);
+  useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(1);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer]);
   useEffect(()=>{if(audioRef.current){audioRef.current.volume=.28;if(musicEnabled&&musicUrl)audioRef.current.play().catch(()=>{});else audioRef.current.pause()}},[musicEnabled,musicUrl]);
 
   async function loadPublic(){
@@ -125,8 +125,10 @@ function App(){
     const {error:se}=await supabase.from('site_settings').upsert({key:'soundtrack_url',value:url,updated_at:new Date().toISOString()});
     if(se){notify(se.message);return}setMusicUrl(url);setMusicEnabled(true);notify('Đã cập nhật nhạc nền.');
   }
-  function openAlbum(album){const list=getAlbumPhotos(album.id);if(!list.length){notify('Album này chưa có ảnh.');return}setViewer({album,photos:list});setIndex(0);setPlaying(false)}
-  function move(delta){if(!viewer)return;setIndex(i=>(i+delta+viewer.photos.length)%viewer.photos.length)}
+  function openAlbum(album){const list=getAlbumPhotos(album.id);if(!list.length){notify('Album này chưa có ảnh.');return}setViewer({album,photos:list});setIndex(0);setPlaying(false);setIsTransitioning(false);setViewerPhase('intro')}
+  function closeViewer(){setViewer(null);setIsTransitioning(false);setViewerPhase('photo')}
+  function beginPhotoJourney(){setViewerPhase('photo')}
+  function move(delta=1){if(!viewer||isTransitioning||viewerPhase!=='photo')return;if(index>=viewer.photos.length-1){setViewerPhase('outro');return}setIsTransitioning(true);window.setTimeout(()=>{setIndex(i=>Math.min(i+1,viewer.photos.length-1));setIsTransitioning(false)},620)}
   const currentPhoto=viewer?.photos[index];
   return <div className="app">
     <nav className="nav arrival-nav"><a className="brand" href="#"><span>KING</span> <i>TUẤT</i></a><button className="admin-trigger" onClick={()=>setAdminOpen(true)} aria-label="Admin"><LockKeyhole size={14}/></button></nav>
@@ -156,7 +158,7 @@ function App(){
     </main>
     <footer className="reveal">KING TUẤT · DIFFERENT PATHS, ONE UNFORGETTABLE STORY</footer>
 
-    {viewer&&<div className="lightbox cinema-lightbox" onClick={()=>move(1)}><div className="viewer cinema-viewer"><div className="viewer-stage cinema-stage"><img key={currentPhoto?.id} src={getImage(currentPhoto?.storage_path)} alt={currentPhoto?.caption||''}/></div><div className="cinema-top" onClick={e=>e.stopPropagation()}><div><small>KING TUẤT ARCHIVE</small><h2>{viewer.album.title}</h2></div><button className="cinema-close" onClick={()=>setViewer(null)} aria-label="Close album"><X size={19}/></button></div><div className="cinema-bottom"><span>{String(index+1).padStart(2,'0')} <i>/</i> {String(viewer.photos.length).padStart(2,'0')}</span><div className="cinema-progress"><span style={{width:`${(index+1)/viewer.photos.length*100}%`}}/></div><span className="cinema-caption">{currentPhoto?.caption||'A moment to remember'}</span></div></div></div>}
+    {viewer&&<div className={`lightbox cinema-lightbox phase-${viewerPhase}`} onClick={viewerPhase==='intro'?beginPhotoJourney:viewerPhase==='outro'?closeViewer:()=>move(1)}><div className="viewer cinema-viewer">{viewerPhase==='intro'?<div className="cinema-intro"><div className="cinema-intro-inner"><span className="cinema-eyebrow">KING TUẤT ARCHIVE · {viewer.album.title.toUpperCase()}</span><h2>{viewer.album.title}</h2><p className="cinema-intro-line">A Journey Through the Moments</p><span className="cinema-intro-hint">A COLLECTION OF MOMENTS, MEMORIES & MILESTONES</span></div></div>:viewerPhase==='outro'?<div className="cinema-outro"><span className="cinema-eyebrow">KING TUẤT · {viewer.album.title.toUpperCase()}</span><h2>Some moments<br/><em>never leave us.</em></h2><span className="cinema-intro-hint">CLICK TO RETURN TO THE ARCHIVE</span></div>:<><div className={`viewer-stage cinema-stage ${isTransitioning?'photo-leaving':''}`}><img key={currentPhoto?.id} src={getImage(currentPhoto?.storage_path)} alt={currentPhoto?.caption||''}/></div><div className="cinema-top" onClick={e=>e.stopPropagation()}><div><small>KING TUẤT ARCHIVE</small><h2>{viewer.album.title}</h2></div><button className="cinema-close" onClick={closeViewer} aria-label="Close album"><X size={19}/></button></div><div className="cinema-bottom"><span>{String(index+1).padStart(2,'0')} <i>/</i> {String(viewer.photos.length).padStart(2,'0')}</span><div className="cinema-progress"><span style={{width:`${(index+1)/viewer.photos.length*100}%`}}/></div><span className="cinema-caption">{currentPhoto?.caption||'A moment to remember'}</span></div></>}</div></div>}
 
     {adminOpen&&<div className="admin-overlay" onClick={()=>setAdminOpen(false)}><div className="admin-panel" onClick={e=>e.stopPropagation()}><div className="admin-head"><div><div className="eyebrow"><ShieldCheck size={13}/> PRIVATE STUDIO</div><h2>Admin space</h2><p>Chỉ thành viên được cấp quyền mới có thể quản lý kỷ niệm.</p></div><button className="close" onClick={()=>setAdminOpen(false)}><X/></button></div>
       {!configured?<div className="setup-note"><b>Chưa kết nối Supabase</b><p>Website đang ở chế độ xem trước. Hãy cấu hình biến môi trường theo README để bật đăng nhập và lưu ảnh trực tuyến.</p></div>
