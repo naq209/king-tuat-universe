@@ -383,3 +383,13 @@ button:focus-visible, a:focus-visible {
 .reorder-actions button:hover:not(:disabled){transform:translateY(-2px);border-color:#e5c782;background:rgba(198,166,107,.12);box-shadow:0 5px 15px rgba(198,166,107,.12)}
 .reorder-actions button:disabled{opacity:.22;cursor:not-allowed}
 @media(max-width:520px){.reorder-photo{grid-template-columns:23px 48px minmax(0,1fr) auto;gap:7px;padding:7px}.reorder-photo img{width:48px;height:42px}.reorder-actions button{width:27px;height:27px}}
+
+/* Inline photo title editor */
+.reorder-title-edit{display:flex;align-items:center;gap:6px;min-width:0}
+.reorder-title-edit input{width:100%;min-width:0;height:34px;padding:0 9px;border:1px solid rgba(198,166,107,.2);border-radius:5px;background:rgba(0,0,0,.25);color:#e8ddc8;font:400 11px Manrope,sans-serif;outline:none;transition:border-color .3s,box-shadow .3s}
+.reorder-title-edit input:focus{border-color:rgba(218,184,116,.72);box-shadow:0 0 0 2px rgba(198,166,107,.08)}
+.reorder-title-edit input::placeholder{color:#756b59}
+.save-photo-title{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(198,166,107,.35);border-radius:50%;background:transparent;color:#d8bd83;cursor:pointer;transition:all .28s}
+.save-photo-title:hover:not(:disabled){transform:translateY(-2px);border-color:#e5c782;background:rgba(198,166,107,.12);box-shadow:0 5px 15px rgba(198,166,107,.12)}
+.save-photo-title:disabled{opacity:.22;cursor:not-allowed}
+@media(max-width:520px){.reorder-title-edit input{height:31px;padding:0 6px;font-size:10px}.save-photo-title{width:27px;height:27px;flex-basis:27px}}
