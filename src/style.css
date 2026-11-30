@@ -370,3 +370,16 @@ button:focus-visible, a:focus-visible {
 .cinema-outro h2{font:400 clamp(42px,8vw,88px) 'Cormorant Garamond',serif;color:#f0e8d9;line-height:1.03;margin:24px 0}
 .cinema-outro h2 em{color:#c6a66b;font-weight:400}
 @media(prefers-reduced-motion:reduce){.cinema-intro-inner,.cinema-eyebrow,.cinema-intro h2,.cinema-intro-line,.cinema-intro-hint,.cinema-outro,.cinema-stage,.cinema-stage img{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}.phase-intro .cinema-intro-inner{animation:none!important}}
+
+/* Album photo ordering controls */
+.reorder-album-list{display:flex;flex-direction:column;gap:8px;margin:12px 0 28px}
+.reorder-photo{display:grid;grid-template-columns:28px 58px minmax(0,1fr) auto;align-items:center;gap:11px;padding:8px;border:1px solid rgba(198,166,107,.14);border-radius:8px;background:rgba(255,255,255,.018);transition:border-color .3s,background .3s}
+.reorder-photo:hover{border-color:rgba(198,166,107,.38);background:rgba(198,166,107,.045)}
+.reorder-number{font:500 10px Manrope,sans-serif;letter-spacing:1px;color:#b89559;text-align:center}
+.reorder-photo img{width:58px;height:48px;object-fit:cover;border-radius:4px;background:#171512}
+.reorder-caption{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d7cbb5;font:400 11px Manrope,sans-serif}
+.reorder-actions{display:flex;gap:5px}
+.reorder-actions button{width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(198,166,107,.28);border-radius:50%;background:transparent;color:#d7c08f;cursor:pointer;transition:all .28s}
+.reorder-actions button:hover:not(:disabled){transform:translateY(-2px);border-color:#e5c782;background:rgba(198,166,107,.12);box-shadow:0 5px 15px rgba(198,166,107,.12)}
+.reorder-actions button:disabled{opacity:.22;cursor:not-allowed}
+@media(max-width:520px){.reorder-photo{grid-template-columns:23px 48px minmax(0,1fr) auto;gap:7px;padding:7px}.reorder-photo img{width:48px;height:42px}.reorder-actions button{width:27px;height:27px}}
