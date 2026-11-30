@@ -433,3 +433,6 @@ button:focus-visible, a:focus-visible {
 @media(max-width:900px){.members-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.member-card:nth-child(5n+2),.member-card:nth-child(5n+4){margin-top:0}.member-card:nth-child(4n+2),.member-card:nth-child(4n+4){margin-top:35px}}
 @media(max-width:600px){.members-section{padding-top:85px}.members-heading{align-items:start;margin-bottom:42px}.members-heading h2{font-size:48px}.members-count{font-size:28px}.members-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 15px}.member-card:nth-child(n){margin-top:0}.member-card:nth-child(even){margin-top:28px}.member-meta h3{font-size:20px}.members-footnote{font-size:7px;letter-spacing:1px}}
 @media(prefers-reduced-motion:reduce){.entry-gate-content{animation:none}.entry-gate,.entry-gate-content button,.member-card,.member-photo img{transition:none}}
+
+/* The welcome gate is the only visible first-visit intro; keep the legacy overlay behind it hidden. */
+.entry-gate~.blackout{display:none!important}
