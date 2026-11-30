@@ -22,6 +22,23 @@ const sampleCovers = [
   'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200',
   'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1200'
 ];
+
+const demoMembers=[
+  {name:'Member 01',role:'A story of their own',image:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=900'},
+  {name:'Member 02',role:'One of a kind',image:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900'},
+  {name:'Member 03',role:'The quiet confidence',image:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=900'},
+  {name:'Member 04',role:'Made of little wonders',image:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900'},
+  {name:'Member 05',role:'Always in the frame',image:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900'},
+  {name:'Member 06',role:'A little bit of magic',image:'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=900'},
+  {name:'Member 07',role:'The golden hour soul',image:'https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?w=900'},
+  {name:'Member 08',role:'Born to stand out',image:'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=900'},
+  {name:'Member 09',role:'A different perspective',image:'https://images.unsplash.com/photo-1504593811423-6dd665756598?w=900'},
+  {name:'Member 10',role:'Unwritten chapters',image:'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=900'},
+  {name:'Member 11',role:'A timeless presence',image:'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=900'},
+  {name:'Member 12',role:'The art of being you',image:'https://images.unsplash.com/photo-1521119989659-a83eee488004?w=900'},
+  {name:'Member 13',role:'Forever part of the story',image:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900'}
+];
+
 const whoPages=[
   {title:'We are King Tuất.',body:'Thirteen people, each with a story of their own. Somehow, our paths crossed — and ordinary days became something worth keeping.'},
   {title:'Not just a group.',body:'We are the laughter that arrives unexpectedly, the familiar faces in a crowded room, and the memories that still feel close no matter where life takes us.'},
@@ -43,6 +60,9 @@ function App(){
   const [musicUrl,setMusicUrl]=useState(''), [musicEnabled,setMusicEnabled]=useState(false);
   const [introReady,setIntroReady]=useState(false), [story,setStory]=useState(null), [storyStep,setStoryStep]=useState(0);
   const [visited,setVisited]=useState({});
+  const [hasEntered,setHasEntered]=useState(false);
+  const [gateLeaving,setGateLeaving]=useState(false);
+  function enterKingTuat(){setGateLeaving(true);window.setTimeout(()=>setHasEntered(true),850)}
   const [newTitle,setNewTitle]=useState(''), [newDesc,setNewDesc]=useState('');
   const [selectedAlbum,setSelectedAlbum]=useState(''), [caption,setCaption]=useState(''), [photoTitles,setPhotoTitles]=useState({});
   const audioRef=useRef(null), fileRef=useRef(null), musicRef=useRef(null);
@@ -154,6 +174,7 @@ function App(){
   function move(delta=1){if(!viewer||isTransitioning||viewerPhase!=='photo')return;if(index>=viewer.photos.length-1){setViewerPhase('outro');return}setIsTransitioning(true);window.setTimeout(()=>{setIndex(i=>Math.min(i+1,viewer.photos.length-1));setIsTransitioning(false)},620)}
   const currentPhoto=viewer?.photos[index];
   return <div className="app">
+    {!hasEntered&&<div className={`entry-gate ${gateLeaving?"entry-gate-leaving":""}`}><div className="entry-gate-content"><p>What brings you here?</p><button onClick={enterKingTuat}>Come Meet Us All <span>↗</span></button></div><div className="entry-gate-glow"/></div>}
     <nav className="nav arrival-nav"><a className="brand" href="#"><span>KING</span> <i>TUẤT</i></a><button className="admin-trigger" onClick={()=>setAdminOpen(true)} aria-label="Admin"><LockKeyhole size={14}/></button></nav>
     <header className="welcome-stage">
       <div className="welcome-inner">
@@ -173,6 +194,11 @@ function App(){
       <div className="story-content" key={`${story}-${storyStep}`}><span className="story-counter">{String(storyStep+1).padStart(2,'0')} / {String((story==='who'?whoPages:beginPages).length).padStart(2,'0')}</span><p className="story-overline">{story==='who'?'A NOTE ABOUT US':'THE BEGINNING'}</p><h2>{(story==='who'?whoPages:beginPages)[storyStep].title}</h2><p className="story-body">{(story==='who'?whoPages:beginPages)[storyStep].body}</p><span className="story-hint">CLICK ANYWHERE TO CONTINUE <span>↗</span></span></div>
     </div>}
     <div className={introReady?"blackout gone":"blackout"} aria-hidden="true"/>
+    <section className="members-section" id="members">
+      <div className="members-heading"><div><span className="members-eyebrow">THE PEOPLE BEHIND THE STORY</span><h2>Thirteen souls.<br/><em>One unforgettable story.</em></h2><p>Every face holds a chapter. Every chapter belongs here.</p></div><span className="members-count">13 <i>MEMBERS</i></span></div>
+      <div className="members-grid">{demoMembers.map((member,i)=><article className={`member-card member-card-${i+1}`} key={member.name}><div className="member-photo"><img src={member.image} alt={member.name} loading="lazy"/><span className="member-index">{String(i+1).padStart(2,'0')}</span></div><div className="member-meta"><h3>{member.name}</h3><p>{member.role}</p></div></article>)}</div>
+      <div className="members-footnote"><span>KING TUẤT · THE PEOPLE BEHIND THE STORY</span><span>01 — 13</span></div>
+    </section>
     <main id="albums">
       <section className="section-head reveal"><div><div className="eyebrow">THE KING TUẤT ARCHIVE</div><h2>The memories</h2><p>Mỗi album là một chương nhỏ trong câu chuyện của chúng ta.</p></div><div className="stat"><b>{photoCount}</b><span>photos saved</span></div></section>
       <div className="filters"><button className={active==='all'?'selected':''} onClick={()=>setActive('all')}>All albums</button>{albums.map(a=><button key={a.id} className={active===a.id?'selected':''} onClick={()=>setActive(a.id)}>{a.title}</button>)}</div>
