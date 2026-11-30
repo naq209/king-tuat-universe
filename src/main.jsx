@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { ArrowLeft, ArrowRight, Camera, ChevronDown, Globe2, ImagePlus, LockKeyhole, LogOut, Music2, Pause, Play, Plus, ShieldCheck, Sparkles, Trash2, Upload, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ArrowUpDown, Camera, ChevronDown, Globe2, ImagePlus, LockKeyhole, LogOut, Music2, Pause, Play, Plus, ShieldCheck, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import './style.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -73,7 +73,7 @@ function App(){
     if(!supabase)return;
     const [{data:a,error:ae},{data:p,error:pe},{data:s}] = await Promise.all([
       supabase.from('albums').select('*').order('sort_order'),
-      supabase.from('photos').select('*').order('created_at',{ascending:false}),
+      supabase.from('photos').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:true}),
       supabase.from('site_settings').select('*').eq('key','soundtrack_url').maybeSingle()
     ]);
     if(!ae&&a){setAlbums(a);setSelectedAlbum(current=>current||a[0]?.id||'');}
@@ -85,7 +85,7 @@ function App(){
     setIsAdmin(!error&&!!data);
   }
   const getImage=(path)=>path&&supabase?supabase.storage.from('memories').getPublicUrl(path).data.publicUrl:null;
-  const getAlbumPhotos=(albumId)=>photos.filter(p=>p.album_id===albumId);
+  const getAlbumPhotos=(albumId)=>photos.filter(p=>p.album_id===albumId).sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)||new Date(a.created_at)-new Date(b.created_at));
   const visibleAlbums=active==='all'?albums:albums.filter(a=>a.id===active);
   const photoCount=photos.length;
   async function signIn(e){e.preventDefault();if(!configured)return;setLoading(true);const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin}});setLoading(false);notify(error?error.message:'Đã gửi liên kết đăng nhập tới email của bạn. Hãy kiểm tra hộp thư.');}
@@ -93,16 +93,16 @@ function App(){
   async function uploadPhotos(e){
     const files=[...e.target.files||[]];if(!files.length)return;
     if(!isAdmin){notify('Tài khoản này chưa được cấp quyền quản trị.');return}
-    setLoading(true);let success=0;
+    setLoading(true);let success=0;let nextOrder=getAlbumPhotos(selectedAlbum||albums[0]?.id).length;
     for(const file of files){
       if(!file.type.startsWith('image/'))continue;
       const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'-');
       const targetAlbum=selectedAlbum||albums[0]?.id;if(!targetAlbum){notify('Hãy tạo album trước khi tải ảnh.');break}const path=`${targetAlbum}/${crypto.randomUUID()}-${safe}`;
       const {error}=await supabase.storage.from('memories').upload(path,file,{cacheControl:'31536000',upsert:false});
       if(error){notify(`Không tải được ${file.name}: ${error.message}`);continue}
-      const {error:dbError}=await supabase.from('photos').insert({album_id:targetAlbum,storage_path:path,caption});
+      const {error:dbError}=await supabase.from('photos').insert({album_id:targetAlbum,storage_path:path,caption,sort_order:nextOrder});
       if(dbError){await supabase.storage.from('memories').remove([path]);notify(dbError.message);continue}
-      success++;
+      success++;nextOrder++;
     }
     setLoading(false);e.target.value='';setCaption('');await loadPublic();notify(`Đã tải lên ${success} ảnh.`);
   }
@@ -110,6 +110,19 @@ function App(){
     e.preventDefault();const slug=newTitle.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
     const {error}=await supabase.from('albums').insert({title:newTitle,slug,description:newDesc,sort_order:albums.length+1});
     if(error)notify(error.message);else{setNewTitle('');setNewDesc('');await loadPublic();notify('Album mới đã được tạo.')}
+  }
+  async function reorderPhoto(photoId,delta){
+    if(!isAdmin||!selectedAlbum)return;
+    const list=[...getAlbumPhotos(selectedAlbum)];
+    const from=list.findIndex(p=>p.id===photoId),to=from+delta;
+    if(from<0||to<0||to>=list.length)return;
+    [list[from],list[to]]=[list[to],list[from]];
+    setLoading(true);
+    for(let i=0;i<list.length;i++){
+      const {error}=await supabase.from('photos').update({sort_order:i+1}).eq('id',list[i].id);
+      if(error){setLoading(false);notify('Không thể lưu thứ tự ảnh: '+error.message);await loadPublic();return;}
+    }
+    await loadPublic();setLoading(false);notify('Đã cập nhật thứ tự ảnh trong album.');
   }
   async function deletePhoto(photo){
     if(!confirm('Xóa ảnh này khỏi album?'))return;
@@ -167,6 +180,7 @@ function App(){
       :!isAdmin?<div className="setup-note"><b>Tài khoản chưa được cấp quyền</b><p>Bạn đã đăng nhập bằng {session.user.email}, nhưng chưa nằm trong danh sách quản trị. Hãy nhờ chủ website cấp quyền trong Supabase.</p><button className="outline" onClick={signOut}>Đăng xuất</button></div>
       :<div className="admin-content"><div className="signed-in"><span><ShieldCheck size={16}/> Admin verified · {session.user.email}</span><button onClick={signOut}><LogOut size={14}/> Sign out</button></div>
         <h3><ImagePlus size={17}/> Upload photos</h3><label>Choose album</label><select value={selectedAlbum||albums[0]?.id||''} onChange={e=>setSelectedAlbum(e.target.value)}>{albums.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select><label>Caption (optional)</label><input value={caption} onChange={e=>setCaption(e.target.value)} placeholder="A little note about this moment..."/><label className="upload-button"><Upload size={16}/> Choose photos<input ref={fileRef} type="file" accept="image/*" multiple onChange={uploadPhotos}/></label>
+        <h3><ArrowUpDown size={17}/> Arrange album photos</h3><p className="muted">Chọn album ở phía trên, sau đó dùng mũi tên để đưa ảnh lên trước hoặc xuống sau. Thứ tự này cũng là thứ tự trình chiếu.</p><div className="reorder-album-list">{getAlbumPhotos(selectedAlbum||albums[0]?.id).map((p,i)=><div className="reorder-photo" key={p.id}><span className="reorder-number">{String(i+1).padStart(2,'0')}</span><img src={getImage(p.storage_path)} alt={p.caption||'Album photo'}/><span className="reorder-caption">{p.caption||'Untitled moment'}</span><div className="reorder-actions"><button disabled={loading||i===0} onClick={()=>reorderPhoto(p.id,-1)} title="Move up" aria-label="Move up"><ArrowUp size={15}/></button><button disabled={loading||i===getAlbumPhotos(selectedAlbum||albums[0]?.id).length-1} onClick={()=>reorderPhoto(p.id,1)} title="Move down" aria-label="Move down"><ArrowDown size={15}/></button></div></div>)}{getAlbumPhotos(selectedAlbum||albums[0]?.id).length===0&&<p className="muted">Album này chưa có ảnh để sắp xếp.</p>}</div>
         <h3><Plus size={17}/> Create an album</h3><form onSubmit={createAlbum}><input required value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Album name"/><input value={newDesc} onChange={e=>setNewDesc(e.target.value)} placeholder="Short description"/><button className="solid">Create album</button></form>
         <h3><Music2 size={17}/> Soundtrack</h3><p className="muted">Tải lên bản nhạc mà nhóm bạn có quyền sử dụng. Khách truy cập có thể bật nhạc bằng nút bên dưới.</p><label className="upload-button"><Music2 size={16}/> Upload audio<input type="file" accept="audio/*" onChange={uploadMusic}/></label>
         <h3><Trash2 size={17}/> Recent photos</h3><div className="admin-photo-list">{photos.slice(0,12).map(p=><div key={p.id}><img src={getImage(p.storage_path)}/><span>{albums.find(a=>a.id===p.album_id)?.title||'Album'}</span><button onClick={()=>deletePhoto(p)} title="Delete"><Trash2 size={14}/></button></div>)}</div>
