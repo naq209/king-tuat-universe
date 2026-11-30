@@ -393,3 +393,43 @@ button:focus-visible, a:focus-visible {
 .save-photo-title:hover:not(:disabled){transform:translateY(-2px);border-color:#e5c782;background:rgba(198,166,107,.12);box-shadow:0 5px 15px rgba(198,166,107,.12)}
 .save-photo-title:disabled{opacity:.22;cursor:not-allowed}
 @media(max-width:520px){.reorder-title-edit input{height:31px;padding:0 6px;font-size:10px}.save-photo-title{width:27px;height:27px;flex-basis:27px}}
+
+/* ENTRY GATE — one quiet invitation before the King Tuất world opens */
+.entry-gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#070706;overflow:hidden;opacity:1;transition:opacity .85s cubic-bezier(.22,.72,.18,1),visibility .85s}
+.entry-gate-content{position:relative;z-index:2;text-align:center;padding:24px;animation:gate-arrive 1.4s .25s both}
+.entry-gate-content p{margin:0 0 28px;color:#d5c5a2;font:italic 400 clamp(22px,3vw,31px) 'Cormorant Garamond',serif;letter-spacing:.35px}
+.entry-gate-content button{display:inline-flex;align-items:center;gap:22px;padding:17px 31px;border:1px solid rgba(216,187,128,.72);border-radius:999px;background:linear-gradient(120deg,rgba(221,196,145,.13),rgba(150,113,53,.08));color:#ead9b5;font:500 12px Manrope,sans-serif;letter-spacing:1.15px;cursor:pointer;box-shadow:0 0 0 6px rgba(198,166,107,.025),0 12px 42px rgba(0,0,0,.3);transition:transform .5s cubic-bezier(.22,.72,.18,1),background .5s,border-color .5s,box-shadow .6s}
+.entry-gate-content button span{font-size:16px;color:#d5b779;transition:transform .4s}
+.entry-gate-content button:hover{transform:translateY(-4px);border-color:#f0d49a;background:linear-gradient(120deg,rgba(221,196,145,.22),rgba(150,113,53,.15));box-shadow:0 15px 42px rgba(0,0,0,.35),0 0 30px rgba(198,166,107,.14)}
+.entry-gate-content button:hover span{transform:translate(3px,-3px)}
+.entry-gate-glow{position:absolute;width:min(75vw,850px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(164,123,57,.12),rgba(105,78,36,.035) 38%,transparent 68%);filter:blur(24px);pointer-events:none;animation:gold-breathe 10s ease-in-out infinite alternate}
+.entry-gate-leaving{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes gate-arrive{from{opacity:0;transform:translateY(18px);filter:blur(7px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+
+/* MEMBERS — spacious editorial portrait wall */
+.members-section{max-width:1500px;margin:0 auto;padding:clamp(90px,12vw,160px) clamp(22px,6vw,92px) 75px;position:relative}
+.members-heading{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:clamp(48px,7vw,82px)}
+.members-eyebrow{font:700 9px Manrope,sans-serif;letter-spacing:3.5px;color:#c6a66b}
+.members-heading h2{font:500 clamp(43px,6.5vw,78px)/.98 'Cormorant Garamond',serif;color:#eee7d9;margin:22px 0 16px;letter-spacing:-.7px}
+.members-heading h2 em{font-weight:500;color:#d7bd8a}
+.members-heading p{font:400 12px/1.9 Manrope,sans-serif;color:#9f9788;margin:0}
+.members-count{font:500 36px 'Cormorant Garamond',serif;color:#e3d0a7;white-space:nowrap}
+.members-count i{display:block;text-align:right;font:600 8px Manrope,sans-serif;letter-spacing:2.5px;color:#85795f;font-style:normal;margin-top:3px}
+.members-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(24px,3vw,48px) clamp(15px,2.2vw,32px);align-items:start}
+.member-card{min-width:0;position:relative;transition:transform .7s cubic-bezier(.22,.72,.18,1)}
+.member-card:nth-child(5n+2),.member-card:nth-child(5n+4){margin-top:clamp(35px,5vw,75px)}
+.member-card:nth-child(5n+3){margin-top:clamp(12px,2vw,28px)}
+.member-photo{position:relative;aspect-ratio:3/4;overflow:hidden;background:#17140f;border:1px solid rgba(198,166,107,.28);box-shadow:0 18px 45px #0005}
+.member-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.02) 48%,rgba(0,0,0,.58));pointer-events:none}
+.member-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(.72) sepia(.22) brightness(.82) contrast(1.08);transition:transform 1s cubic-bezier(.22,.72,.18,1),filter 1s}
+.member-card:hover{transform:translateY(-6px)}
+.member-card:hover .member-photo{border-color:rgba(224,193,130,.8);box-shadow:0 25px 55px #0008,0 0 26px rgba(198,166,107,.1)}
+.member-card:hover .member-photo img{transform:scale(1.055);filter:grayscale(.25) sepia(.18) brightness(.95) contrast(1.04)}
+.member-index{position:absolute;z-index:1;top:12px;left:13px;color:#e4d1a9;font:500 9px Manrope,sans-serif;letter-spacing:1.5px}
+.member-meta{padding:14px 2px 0}
+.member-meta h3{font:500 clamp(17px,1.8vw,23px) 'Cormorant Garamond',serif;color:#e9dfcd;margin:0 0 3px}
+.member-meta p{font:400 8px Manrope,sans-serif;letter-spacing:.8px;color:#9a8c70;margin:0}
+.members-footnote{display:flex;justify-content:space-between;margin-top:clamp(50px,7vw,90px);padding-top:17px;border-top:1px solid rgba(198,166,107,.2);font:600 8px Manrope,sans-serif;letter-spacing:2px;color:#766b55}
+@media(max-width:900px){.members-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.member-card:nth-child(5n+2),.member-card:nth-child(5n+4){margin-top:0}.member-card:nth-child(4n+2),.member-card:nth-child(4n+4){margin-top:35px}}
+@media(max-width:600px){.members-section{padding-top:85px}.members-heading{align-items:start;margin-bottom:42px}.members-heading h2{font-size:48px}.members-count{font-size:28px}.members-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 15px}.member-card:nth-child(n){margin-top:0}.member-card:nth-child(even){margin-top:28px}.member-meta h3{font-size:20px}.members-footnote{font-size:7px;letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){.entry-gate-content{animation:none}.entry-gate,.entry-gate-content button,.member-card,.member-photo img{transition:none}}
