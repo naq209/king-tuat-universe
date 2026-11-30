@@ -65,7 +65,8 @@ function App(){
   },[albums.length,photos.length]);
   useEffect(()=>{if(!supabase||!session?.user)return;checkAdmin();},[session]);
   useEffect(()=>{if(!viewer||!playing)return;const t=setInterval(()=>setIndex(i=>(i+1)%viewer.photos.length),5200);return()=>clearInterval(t)},[viewer,playing]);
-  useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(1);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer]);
+  useEffect(()=>{if(!viewer||viewerPhase!=='intro')return;const t=window.setTimeout(()=>setViewerPhase('photo'),4200);return()=>window.clearTimeout(t)},[viewer,viewerPhase]);
+  useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(1);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer,viewerPhase,isTransitioning,index]);
   useEffect(()=>{if(audioRef.current){audioRef.current.volume=.28;if(musicEnabled&&musicUrl)audioRef.current.play().catch(()=>{});else audioRef.current.pause()}},[musicEnabled,musicUrl]);
 
   async function loadPublic(){
