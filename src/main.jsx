@@ -334,6 +334,13 @@ function App(){
     if(bookStep===spreadEnd+1){
       // A separate second tap turns the page (or finishes the final spread).
       if(bookStart+spreadEnd>=viewer.photos.length){setViewerPhase('outro');return}
+      // Warm the next spread's images while the current right page is turning,
+      // so the incoming right page is ready on the very first frame.
+      viewer.photos.slice(bookStart+spreadEnd,bookStart+spreadEnd+photosPerSpread).forEach(photo=>{
+        const image=new window.Image();
+        image.decoding='async';
+        image.src=getImage(photo.storage_path);
+      });
       setIsTransitioning(true);
       setBookStep(spreadEnd+2);
       window.setTimeout(()=>{
