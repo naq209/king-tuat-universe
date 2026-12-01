@@ -662,3 +662,25 @@ button:focus-visible, a:focus-visible {
 @media(prefers-reduced-motion:reduce){
  .graduation-library-book,.library-book-cover,.library-book-pages,.book-camera-frame,.book-camera-frame img,.book-turning .book-page.book-right{animation:none!important;transition:none!important}
 }
+
+/* Stronger, visible camera travel between each printed photograph */
+.book-camera-frame{background:radial-gradient(ellipse at center,rgba(8,7,5,.94),rgba(0,0,0,.98))!important;perspective:1200px}
+.book-camera-frame img{object-fit:contain;transform-origin:center!important;animation:graduation-camera-in 1.55s cubic-bezier(.35,.02,.2,1) both!important}
+.book-camera-frame.camera-pan-reverse img{animation-name:graduation-camera-reverse!important}
+@keyframes graduation-camera-in{
+  0%{opacity:.45;transform:translate3d(16%,2%,0) scale(1.22)}
+  18%{opacity:1;transform:translate3d(11%,1%,0) scale(1.3)}
+  72%{transform:translate3d(-1%,0,0) scale(1.3)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1.3)}
+}
+@keyframes graduation-camera-reverse{
+  0%{opacity:.45;transform:translate3d(-16%,2%,0) scale(1.22)}
+  18%{opacity:1;transform:translate3d(-11%,1%,0) scale(1.3)}
+  72%{transform:translate3d(1%,0,0) scale(1.3)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1.3)}
+}
+@media(max-width:650px){
+ .book-camera-frame img{animation-duration:1.35s!important}
+ @keyframes graduation-camera-in{0%{opacity:.45;transform:translate3d(12%,1%,0) scale(1.18)}18%{opacity:1;transform:translate3d(8%,0,0) scale(1.22)}72%{transform:translate3d(-1%,0,0) scale(1.22)}100%{opacity:1;transform:translate3d(0,0,0) scale(1.22)}}
+ @keyframes graduation-camera-reverse{0%{opacity:.45;transform:translate3d(-12%,1%,0) scale(1.18)}18%{opacity:1;transform:translate3d(-8%,0,0) scale(1.22)}72%{transform:translate3d(1%,0,0) scale(1.22)}100%{opacity:1;transform:translate3d(0,0,0) scale(1.22)}}
+}
