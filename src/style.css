@@ -756,3 +756,22 @@ button:focus-visible, a:focus-visible {
 .graduation-closed-spine{position:absolute;z-index:3;left:-10px;top:3px;bottom:3px;width:19px;border-radius:5px 0 0 5px;transform:translateZ(-2px);background:linear-gradient(90deg,#25080d,#8e342b 35%,#4b1518 72%,#1a0609);box-shadow:inset 2px 0 4px #e3b66c55,inset -3px 0 5px #000a}
 .graduation-open-hint{margin:0;color:#d0b47c;font:600 8px Manrope,sans-serif;letter-spacing:3px;text-shadow:0 2px 10px #000;animation:book-hint 2s ease-in-out infinite}
 @media(max-width:650px){.graduation-book-object{width:min(62vw,285px);height:min(54vh,390px);min-width:205px;min-height:275px}.graduation-cover-face strong{font-size:clamp(34px,9vw,45px)}.graduation-opening-scene{gap:20px}}
+
+/* Match the closed album shown in the reference clip */
+.graduation-album-card .library-book-cover{
+  background:radial-gradient(ellipse at 46% 40%,#8b3730 0%,#641d21 48%,#300b12 100%)!important;
+  color:#f1dfb5;border-color:#d3ad65!important;
+  box-shadow:inset 0 0 0 6px rgba(215,180,105,.13),inset 0 0 0 9px rgba(215,180,105,.48),inset 0 0 48px #210609,12px 20px 35px #000b!important;
+}
+.graduation-album-card .library-book-cover:before{border-color:#d8b86c!important;box-shadow:inset 0 0 0 4px #d8b86c22}
+.graduation-album-card .library-book-cover span,.graduation-album-card .library-book-cover i,.graduation-album-card .library-book-cover>b{color:#e5c77f!important}
+.graduation-album-card .library-book-pages{background:repeating-linear-gradient(90deg,#b7a77f 0 1px,#f0e6d0 1px 3px,#d8c9a9 3px 4px)!important}
+.memory-book-stage .open-book .book-page{
+  background:linear-gradient(135deg,#d7aa96 0%,#c9907d 52%,#e0b8a5 100%)!important;
+  border:1px solid #c5a05f;
+  box-shadow:inset 0 0 0 7px rgba(99,35,31,.13),inset 0 0 0 9px rgba(211,174,102,.55),inset 0 0 32px rgba(70,28,22,.22)!important;
+}
+.memory-book-stage .open-book .book-page:after{
+  background:linear-gradient(90deg,rgba(65,26,22,.18),transparent 16%,transparent 84%,rgba(65,26,22,.16))!important;
+}
+.memory-book-stage .open-book .book-thumb img{border:4px solid #f0dfc7!important;box-shadow:0 5px 13px #4b211f55!important}
