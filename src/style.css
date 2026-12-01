@@ -569,3 +569,43 @@ button:focus-visible, a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+
+/* GRADUATION MEMORY BOOK — immersive cover and editorial page journey */
+.book-cover-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:radial-gradient(ellipse at 50% 48%,rgba(143,105,49,.22),transparent 48%),#070706;perspective:1400px}
+.book-cover-object{width:min(62vw,390px);aspect-ratio:3/4.1;position:relative;transform:rotateY(-17deg) rotateX(4deg);transform-style:preserve-3d;animation:book-hover 5s ease-in-out infinite}
+.book-cover-object:before{content:"";position:absolute;inset:8px -15px -8px 12px;background:repeating-linear-gradient(90deg,#b9a77e 0 2px,#e8ddc4 2px 4px);transform:translateZ(-15px);box-shadow:18px 20px 35px #000b}
+.book-cover-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:13% 9%;text-align:center;color:#e9d7ae;background:linear-gradient(135deg,#292116,#0d0c09 58%,#211a10);border:1px solid rgba(221,190,126,.7);box-shadow:inset 0 0 0 7px rgba(198,166,107,.09),inset 0 0 45px #0009,18px 22px 42px #000b;transform:translateZ(8px)}
+.book-cover-face:after{content:"";position:absolute;inset:15px;border:1px solid rgba(198,166,107,.32);pointer-events:none}
+.book-cover-face span,.book-cover-face i{font:600 8px Manrope,sans-serif;letter-spacing:2.5px;color:#c6a66b;font-style:normal}
+.book-cover-face strong{font:400 clamp(42px,7vw,68px)/.92 'Cormorant Garamond',serif;letter-spacing:.01em;text-shadow:0 3px 20px #000}
+.book-cover-scene>p{font:600 8px Manrope,sans-serif;letter-spacing:3px;color:#bba477;animation:book-hint 2s ease-in-out infinite}
+@keyframes book-hover{0%,100%{transform:translateY(0) rotateY(-17deg) rotateX(4deg)}50%{transform:translateY(-12px) rotateY(-12deg) rotateX(2deg)}}
+@keyframes book-hint{0%,100%{opacity:.45}50%{opacity:1}}
+.memory-book-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(18px,5vw,64px);background:radial-gradient(ellipse at 50% 50%,#292216 0%,#100e0a 52%,#050504 100%);perspective:1500px;animation:book-stage-in 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes book-stage-in{from{opacity:0;transform:scale(.84) rotateX(9deg);filter:blur(9px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+.book-topline,.book-bottomline{width:min(1080px,100%);display:flex;justify-content:space-between;align-items:center;color:#bda575;font:600 8px Manrope,sans-serif;letter-spacing:2px}
+.book-topline{margin-bottom:22px}.book-topline button{border:1px solid #bda57566;background:transparent;color:#d8c18e;padding:9px 13px;font:600 8px Manrope,sans-serif;letter-spacing:1px}
+.open-book{width:min(1080px,100%);height:min(66vh,690px);display:grid;grid-template-columns:1fr 1fr;position:relative;transform-style:preserve-3d;filter:drop-shadow(0 28px 35px #000b);animation:book-open 1.35s cubic-bezier(.2,.7,.18,1) both}
+@keyframes book-open{from{transform:rotateX(12deg) rotateY(-15deg) scale(.72);opacity:.3}to{transform:rotateX(0) rotateY(0) scale(1);opacity:1}}
+.book-page{position:relative;min-width:0;background:linear-gradient(135deg,#eee5d2,#d9cdb5);padding:clamp(15px,3vw,38px);display:flex;flex-direction:column;justify-content:space-around;gap:12px;box-shadow:inset 0 0 28px rgba(69,48,20,.13);overflow:hidden}
+.book-left{border-radius:5px 0 0 5px;align-items:flex-start}.book-right{border-radius:0 5px 5px 0;align-items:flex-end}
+.book-page:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(75,53,27,.14),transparent 13%,transparent 86%,rgba(75,53,27,.13))}
+.book-spine{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:16px;transform:translateX(-50%);background:linear-gradient(90deg,#8c7958,#f0e5ce 48%,#786344);box-shadow:0 0 18px #0005}
+.book-thumb{position:relative;width:70%;height:28%;min-height:0;z-index:1;display:flex;flex-direction:column;gap:5px}
+.book-thumb-2{width:58%;align-self:flex-end}.book-thumb-3{width:68%}.book-thumb-4{width:82%}.book-thumb-5{width:74%}
+.book-thumb img{width:100%;height:calc(100% - 15px);object-fit:cover;box-shadow:0 5px 13px #4b3a2440;border:4px solid #f8f1e4}
+.book-thumb small{color:#65553b;font:600 7px Manrope,sans-serif;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-bottomline{margin-top:22px}.book-bottomline span:nth-child(2){color:#e1d1b0}
+.book-focus-photo{position:absolute;inset:8% 8% 10%;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:book-focus-in .95s cubic-bezier(.2,.7,.18,1) both}
+.book-focus-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 35px #0009)}
+.book-focus-photo>div{position:absolute;bottom:0;left:0;right:0;padding:35px 15px 12px;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.book-focus-photo span{font:600 8px Manrope,sans-serif;letter-spacing:2.5px;color:#d3b77d}
+.book-focus-photo p{margin:7px 0 0;color:#f1e8d7;font:italic 20px 'Cormorant Garamond',serif}
+@keyframes book-focus-in{from{opacity:0;transform:scale(.76);filter:blur(10px)}45%{opacity:1}to{opacity:1;transform:scale(1);filter:blur(0)}}
+.book-focused .open-book{animation:book-spread-out .9s cubic-bezier(.2,.7,.18,1) both}
+@keyframes book-spread-out{to{opacity:0;transform:scale(1.12);filter:blur(8px)}}
+.book-moving .book-focus-photo{animation:book-focus-out .76s cubic-bezier(.4,0,.2,1) both}
+@keyframes book-focus-out{0%{opacity:1;transform:scale(1)}45%{opacity:.8;transform:scale(1.07)}100%{opacity:0;transform:scale(.78);filter:blur(9px)}}
+@media(max-width:650px){.book-cover-object{width:min(70vw,300px)}.open-book{height:min(57vh,520px)}.book-page{padding:12px;gap:8px}.book-thumb{width:90%;height:27%}.book-thumb-2{width:76%}.book-thumb-4,.book-thumb-5{width:92%}.book-thumb small{font-size:6px}.book-spine{width:10px}.book-topline,.book-bottomline{font-size:7px;letter-spacing:1px}.book-focus-photo{inset:12% 3% 14%}}
+@media(prefers-reduced-motion:reduce){.book-cover-object,.book-cover-scene>p,.memory-book-stage,.open-book,.book-focus-photo{animation:none!important}}
