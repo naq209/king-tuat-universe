@@ -894,3 +894,29 @@ button:focus-visible, a:focus-visible {
     animation:none!important;opacity:1!important;filter:none!important;transform:none!important;
   }
 }
+
+
+/* Refined camera travel: calculate each destination from the real photo bounds. */
+.memory-book-stage .open-book{
+  transition:transform 1.12s cubic-bezier(.42,0,.58,1)!important;
+  will-change:transform;
+}
+.memory-book-stage .open-book[data-focus="1"],
+.memory-book-stage .open-book[data-focus="2"],
+.memory-book-stage .open-book[data-focus="3"],
+.memory-book-stage .open-book[data-focus="4"],
+.memory-book-stage .open-book[data-focus="5"]{
+  transform:translate3d(var(--book-focus-x,0px),var(--book-focus-y,0px),0) scale(var(--book-focus-scale,1))!important;
+}
+.memory-book-stage .book-turning .book-page.book-right{
+  transform-origin:left center;
+  backface-visibility:hidden;
+  animation:real-page-turn 1.08s cubic-bezier(.42,0,.58,1) both!important;
+}
+@keyframes real-page-turn{
+  0%{transform:perspective(1400px) rotateY(0deg)}
+  100%{transform:perspective(1400px) rotateY(-165deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .memory-book-stage .open-book{transition:none!important;will-change:auto}
+}
