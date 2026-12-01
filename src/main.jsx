@@ -65,7 +65,7 @@ function App(){
   const [visited,setVisited]=useState({});
   const [hasEntered,setHasEntered]=useState(false);
   const [gateLeaving,setGateLeaving]=useState(false);
-  function enterKingTuat(){setGateLeaving(true);window.setTimeout(()=>setHasEntered(true),850)}
+  function enterKingTuat(){setGateLeaving(true);if(musicUrl&&audioRef.current){const audio=audioRef.current;audio.volume=.28;const playback=audio.play();if(playback?.then)playback.then(()=>setMusicEnabled(true)).catch(()=>notify('Không thể phát nhạc. Hãy thử nhấn nút Play music ở góc màn hình.'));}else if(!musicUrl){notify('Chưa có nhạc nền. Quản trị viên hãy tải nhạc lên trong Admin Space.')}window.setTimeout(()=>setHasEntered(true),850)}
   const [newTitle,setNewTitle]=useState(''), [newDesc,setNewDesc]=useState('');
   const [selectedAlbum,setSelectedAlbum]=useState(''), [caption,setCaption]=useState(''), [photoTitles,setPhotoTitles]=useState({});
   const audioRef=useRef(null), fileRef=useRef(null), musicRef=useRef(null), bookTouchStartRef=useRef(null), suppressBookClickRef=useRef(false);
@@ -122,7 +122,7 @@ function App(){
     ]);
     if(!ae&&a){setAlbums(a);setSelectedAlbum(current=>current||a[0]?.id||'');}
     if(!pe&&p)setPhotos(p);
-    if(s?.value){setMusicUrl(s.value);setMusicEnabled(true)}
+    if(s?.value){setMusicUrl(s.value);setMusicEnabled(false)}
     if(!me&&m?.value){try{const savedMembers=JSON.parse(m.value);if(Array.isArray(savedMembers)&&savedMembers.length){setMembers(savedMembers);setMemberNameDrafts({})}}catch(error){console.error('Could not read member profiles',error)}}
   }
   async function checkAdmin(){
@@ -224,7 +224,7 @@ function App(){
     if(error){notify(error.message);return}
     const url=supabase.storage.from('soundtrack').getPublicUrl(path).data.publicUrl;
     const {error:se}=await supabase.from('site_settings').upsert({key:'soundtrack_url',value:url,updated_at:new Date().toISOString()});
-    if(se){notify(se.message);return}setMusicUrl(url);setMusicEnabled(true);notify('Đã cập nhật nhạc nền.');
+    if(se){notify(se.message);return}setMusicUrl(url);setMusicEnabled(false);notify('Đã cập nhật nhạc nền. Nhạc sẽ phát khi khách nhấn Come Meet Us All.');
   }
   function openAlbum(album,originEl){const list=getAlbumPhotos(album.id);if(!list.length){notify('Album này chưa có ảnh.');return}const isBook=album.slug==='us-at-graduation';bookMorphSourceRef.current=isBook&&originEl?(()=>{const r=originEl.getBoundingClientRect();return{left:r.left,top:r.top,width:r.width,height:r.height}})():null;setViewer({album,photos:list});setIndex(0);setBookStep(isBook?-1:0);setBookSpread(0);setPlaying(false);setIsTransitioning(false);setViewerPhase(isBook?'book':'intro')}
   function closeViewer(){setViewer(null);setIsTransitioning(false);setBookStep(0);setBookSpread(0);setViewerPhase('photo')}
