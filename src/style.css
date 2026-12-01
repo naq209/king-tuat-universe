@@ -1214,3 +1214,10 @@ button:focus-visible, a:focus-visible {
 .memory-book-stage.book-moving .open-book.book-turning .book-page.book-right{
   box-shadow:inset -14px 0 20px rgba(40,25,12,.18);
 }
+
+.memory-book-stage .open-book[data-focus="11"],
+.memory-book-stage .open-book[data-focus="12"]{
+  transform:translate3d(var(--book-focus-x,0px),var(--book-focus-y,0px),0) scale(var(--book-focus-scale,1))!important;
+  transform-origin:center center!important;
+  transition:transform 1.12s cubic-bezier(.42,0,.58,1)!important;
+}
