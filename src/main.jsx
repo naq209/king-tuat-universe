@@ -65,26 +65,11 @@ function App(){
   function enterKingTuat(){setGateLeaving(true);window.setTimeout(()=>setHasEntered(true),850)}
   const [newTitle,setNewTitle]=useState(''), [newDesc,setNewDesc]=useState('');
   const [selectedAlbum,setSelectedAlbum]=useState(''), [caption,setCaption]=useState(''), [photoTitles,setPhotoTitles]=useState({});
-  const audioRef=useRef(null), fileRef=useRef(null), musicRef=useRef(null), scrollArtRef=useRef(null);
+  const audioRef=useRef(null), fileRef=useRef(null), musicRef=useRef(null);
   const notify=(s)=>{setNotice(s);setTimeout(()=>setNotice(''),4200)};
 
   useEffect(()=>{const timer=setTimeout(()=>setIntroReady(true),1000);return()=>clearTimeout(timer)},[]);
-  useEffect(()=>{
-    let frame=0;
-    const updateScrollArt=()=>{
-      if(frame)return;
-      frame=window.requestAnimationFrame(()=>{
-        frame=0;
-        const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-        const progress=Math.min(1,Math.max(0,window.scrollY/max));
-        scrollArtRef.current?.style.setProperty('--scroll-progress',progress.toFixed(4));
-      });
-    };
-    updateScrollArt();
-    window.addEventListener('scroll',updateScrollArt,{passive:true});
-    window.addEventListener('resize',updateScrollArt);
-    return()=>{window.removeEventListener('scroll',updateScrollArt);window.removeEventListener('resize',updateScrollArt);if(frame)window.cancelAnimationFrame(frame)};
-  },[]);
+
 
   useEffect(()=>{
     if(!supabase)return;
@@ -222,69 +207,7 @@ function App(){
   const currentPhoto=viewer?.photos[index];
   return <div className="app">
     {!hasEntered&&<div className={`entry-gate ${gateLeaving?"entry-gate-leaving":""}`}><div className="entry-gate-content"><p>What brings you here?</p><button onClick={enterKingTuat}>Come Meet Us All <span>↗</span></button></div><div className="entry-gate-glow"/></div>}
-    {hasEntered&&<div className="scroll-art" ref={scrollArtRef} aria-hidden="true">
-      <div className="scroll-art-light"/>
-      <svg className="scroll-art-book" viewBox="0 0 760 520" role="presentation">
-        <defs>
-          <linearGradient id="bookCover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#b99a5e"/><stop offset=".28" stopColor="#40331e"/><stop offset=".62" stopColor="#17140e"/><stop offset="1" stopColor="#8b6c38"/></linearGradient>
-          <linearGradient id="pageGold" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f5e8c9"/><stop offset=".48" stopColor="#bca477"/><stop offset="1" stopColor="#75603d"/></linearGradient>
-          <linearGradient id="pageShade" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff3d5"/><stop offset=".45" stopColor="#d9c69e"/><stop offset="1" stopColor="#82704f"/></linearGradient>
-          <filter id="bookShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="13"/></filter>
-          <filter id="bookGlow"><feGaussianBlur stdDeviation="5"/></filter>
-        </defs>
-        <ellipse cx="390" cy="438" rx="306" ry="28" fill="#000" opacity=".82" filter="url(#bookShadow)"/>
-        {/* visible page-block thickness and leather cover edges create a true dimensional silhouette */}
-        <path d="M94 395 Q235 345 374 419 L382 447 Q235 374 96 424Z" fill="#4a351d" stroke="#c39d5d" strokeWidth="2"/>
-        <path d="M382 419 Q527 344 666 370 L673 399 Q526 374 383 447Z" fill="#382817" stroke="#b18a4d" strokeWidth="2"/>
-        <path d="M105 382 Q237 333 371 407 L374 418 Q236 347 99 397Z" fill="#e6d3ac" opacity=".88"/>
-        <path d="M395 407 Q527 333 656 361 L666 370 Q525 344 391 418Z" fill="#d6c095" opacity=".82"/>
-        <path d="M78 142 Q235 85 374 164 L383 434 Q231 350 95 402Z" fill="url(#bookCover)" stroke="#b99557" strokeWidth="4"/>
-        <path d="M682 127 Q526 78 380 164 L383 434 Q526 345 666 391Z" fill="url(#bookCover)" stroke="#c5a66b" strokeWidth="4"/>
-        <path d="M78 142 Q235 85 374 164 L383 434 Q231 350 95 402Z" fill="url(#bookCover)" stroke="#b99557" strokeWidth="4"/>
-        <path d="M682 127 Q526 78 380 164 L383 434 Q526 345 666 391Z" fill="url(#bookCover)" stroke="#c5a66b" strokeWidth="4"/>
-        <path d="M98 155 Q239 105 365 181 L374 405 Q239 340 111 381Z" fill="url(#pageShade)" stroke="#ead7ae" strokeWidth="2"/>
-        <path d="M665 141 Q526 103 397 181 L391 405 Q527 337 650 370Z" fill="url(#pageGold)" stroke="#ead7ae" strokeWidth="2"/>
-        <path d="M376 164 Q390 285 383 434" fill="none" stroke="#392b17" strokeWidth="13" opacity=".85"/>
-        <path d="M376 173 Q385 287 383 420" fill="none" stroke="#f1dfb8" strokeWidth="2" opacity=".72"/>
-        {Array.from({length:8},(_,i)=><g key={i} opacity=".25" stroke="#715c3b" strokeWidth="1"><path d={`M${132+i*1} ${205+i*21} Q245 ${161+i*21} 344 ${218+i*21}`}/><path d={`M${420} ${218+i*20} Q525 ${158+i*20} 632 ${195+i*20}`}/></g>)}
-        <path d="M110 150 Q230 107 356 177 M409 177 Q535 107 651 137" fill="none" stroke="#fff0c9" strokeWidth="3" opacity=".8" filter="url(#bookGlow)"/>
-        <path d="M110 150 Q230 107 356 177 M409 177 Q535 107 651 137" fill="none" stroke="#fff0c9" strokeWidth="1.5" opacity=".65"/>
-        <path d="M90 137 Q235 75 375 154 L390 154 Q530 70 675 120" fill="none" stroke="#d7b977" strokeWidth="3" opacity=".75"/>
-        <path d="M110 390 Q245 348 374 420 M392 420 Q535 348 650 379" fill="none" stroke="#e4ca91" strokeWidth="2" opacity=".55"/>
-        <path d="M138 175 Q240 136 346 194" fill="none" stroke="#fff" strokeWidth="12" opacity=".12" filter="url(#bookGlow)"/>
-      </svg>
-      <svg className="scroll-art-pen" viewBox="0 0 760 180" role="presentation">
-        <defs>
-          <linearGradient id="penBody" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff0c6"/><stop offset=".13" stopColor="#b68c48"/><stop offset=".34" stopColor="#252017"/><stop offset=".55" stopColor="#796039"/><stop offset=".78" stopColor="#17140e"/><stop offset="1" stopColor="#e0c17d"/></linearGradient>
-          <linearGradient id="penMetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff4d4"/><stop offset=".35" stopColor="#c49c55"/><stop offset=".7" stopColor="#72532a"/><stop offset="1" stopColor="#f4d99c"/></linearGradient>
-          <filter id="penGlow"><feGaussianBlur stdDeviation="4"/></filter>
-        </defs>
-        <g transform="translate(28 16) rotate(-8 350 75)">
-          <ellipse cx="358" cy="89" rx="282" ry="13" fill="#000" opacity=".65" filter="url(#penGlow)"/>
-          {/* rounded barrel underside and cylindrical side wall */}
-          <path d="M82 75 Q64 87 82 96 L635 96 Q674 84 635 75Z" fill="#17130c" stroke="#6e542d" strokeWidth="2"/>
-          <path d="M82 82 Q64 72 82 61 L635 61 Q674 72 635 84Z" fill="url(#penBody)" stroke="#c4a266" strokeWidth="2"/>
-          <ellipse cx="83" cy="72" rx="18" ry="11" fill="#9a743a" stroke="#e6c887" strokeWidth="2"/>
-          <ellipse cx="635" cy="72" rx="34" ry="12" fill="#4a361b" stroke="#e5c887" strokeWidth="2"/>
-          <path d="M635 61 Q681 71 635 84 L618 73Z" fill="url(#penMetal)" stroke="#e4ca91" strokeWidth="2"/>
-          <path d="M635 61 Q681 71 635 84" fill="none" stroke="#fff2cb" strokeWidth="2"/>
-          <path d="M105 62 L605 62" stroke="#fff0c4" strokeWidth="2" opacity=".75" filter="url(#penGlow)"/>
-          <path d="M105 62 L605 62" stroke="#f5dfad" strokeWidth="1" opacity=".75"/>
-          <path d="M145 60 L145 85 M158 61 L158 84 M585 61 L585 84" stroke="url(#penMetal)" strokeWidth="5"/>
-          <path d="M240 62 L250 84 L270 84 L281 62" fill="none" stroke="#c6a66b" strokeWidth="2" opacity=".8"/>
-          <path d="M635 61 Q681 71 635 84 L618 73Z" fill="url(#penMetal)" stroke="#e4ca91" strokeWidth="2"/>
-          <path d="M635 61 Q681 71 635 84" fill="none" stroke="#fff2cb" strokeWidth="2"/>
-          <path d="M82 61 Q45 71 82 82 L103 72Z" fill="#b28a4a" stroke="#e5c887" strokeWidth="2"/>
-          <path d="M75 71 L44 71 L18 72 L44 73Z" fill="#f1d99f" stroke="#d1ad69" strokeWidth="1.5"/>
-          <path d="M22 72 L5 72" stroke="#fff0c4" strokeWidth="2"/>
-          <path d="M190 62 L190 84" stroke="#e7cc91" strokeWidth="2"/>
-          <path d="M200 64 L200 82" stroke="#fff1c8" strokeWidth="1" opacity=".8"/>
-          <path d="M110 73 L610 73" stroke="#000" strokeWidth="1" opacity=".55"/>
-        </g>
-      </svg>
-      <div className="scroll-art-glint"/>
-    </div>}
-    <nav className="nav arrival-nav"><a className="brand" href="#"><span>KING</span> <i>TUẤT</i></a><button className="admin-trigger" onClick={()=>setAdminOpen(true)} aria-label="Admin"><LockKeyhole size={14}/></button></nav>
+        <nav className="nav arrival-nav"><a className="brand" href="#"><span>KING</span> <i>TUẤT</i></a><button className="admin-trigger" onClick={()=>setAdminOpen(true)} aria-label="Admin"><LockKeyhole size={14}/></button></nav>
     <header className="welcome-stage">
       <div className="welcome-inner">
         <div className="welcome-mark">K · T <span>THIRTEEN SOULS / ONE STORY</span></div>
