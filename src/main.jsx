@@ -92,45 +92,6 @@ function App(){
   useEffect(()=>{if(adminOpen&&isOwner)loadAdminList();},[adminOpen,isOwner]);
   useEffect(()=>{if(!viewer||!playing)return;const t=setInterval(()=>setIndex(i=>(i+1)%viewer.photos.length),5200);return()=>clearInterval(t)},[viewer,playing]);
   useLayoutEffect(()=>{if(viewerPhase!=='book'||bookStep!==-1||!bookMorphSourceRef.current||!bookObjectRef.current)return;const source=bookMorphSourceRef.current;bookMorphSourceRef.current=null;const el=bookObjectRef.current;const target=el.getBoundingClientRect();if(!target.width||!target.height)return;const dx=source.left-target.left,dy=source.top-target.top,sx=source.width/target.width,sy=source.height/target.height;el.style.transformOrigin='0 0';el.style.transform='rotateX(5deg) rotateZ(-2deg)';const animation=el.animate([{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy}) rotateX(5deg) rotateZ(-2deg)`},{transform:'translate3d(0,0,0) scale(1) rotateX(5deg) rotateZ(-2deg)'}],{duration:1350,easing:'cubic-bezier(.2,.76,.18,1)',fill:'both'});animation.onfinish=()=>{el.style.transform='rotateX(5deg) rotateZ(-2deg)';el.style.transformOrigin='center center';animation.cancel()};return()=>animation.cancel()},[viewerPhase,bookStep]);
-  useLayoutEffect(()=>{
-    if(viewerPhase!=='book'||bookStep<=0||bookStep>bookPhotos.length)return;
-    const stage=document.querySelector('.memory-book-stage');
-    const book=openBookRef.current;
-    const photo=book?.querySelector('[data-book-photo="'+(bookStep-1)+'"]');
-    if(!stage||!book||!photo)return;
-
-    // Always measure the page layout before camera zoom/translation.
-    // Measuring the previous transformed position causes cumulative drift.
-    const oldTransform=book.style.getPropertyValue('transform');
-    const oldTransformPriority=book.style.getPropertyPriority('transform');
-    const oldTransition=book.style.getPropertyValue('transition');
-    const oldTransitionPriority=book.style.getPropertyPriority('transition');
-    book.style.setProperty('transition','none','important');
-    book.style.setProperty('transform','none','important');
-    book.getBoundingClientRect();
-
-    const stageRect=stage.getBoundingClientRect();
-    const bookRect=book.getBoundingClientRect();
-    const photoRect=photo.getBoundingClientRect();
-
-    if(oldTransform)book.style.setProperty('transform',oldTransform,oldTransformPriority);
-    else book.style.removeProperty('transform');
-    if(oldTransition)book.style.setProperty('transition',oldTransition,oldTransitionPriority);
-    else book.style.removeProperty('transition');
-
-    if(!stageRect.width||!bookRect.width||!photoRect.width)return;
-    const targetScale=Math.min((stageRect.width*.76)/photoRect.width,(stageRect.height*.66)/photoRect.height,4.2);
-    const stageCenterX=stageRect.left+stageRect.width/2;
-    const stageCenterY=stageRect.top+stageRect.height/2;
-    const bookCenterX=bookRect.left+bookRect.width/2;
-    const bookCenterY=bookRect.top+bookRect.height/2;
-    const photoCenterX=photoRect.left+photoRect.width/2;
-    const photoCenterY=photoRect.top+photoRect.height/2;
-
-    book.style.setProperty('--book-focus-x',(stageCenterX-bookCenterX-(photoCenterX-bookCenterX)*targetScale)+'px');
-    book.style.setProperty('--book-focus-y',(stageCenterY-bookCenterY-(photoCenterY-bookCenterY)*targetScale)+'px');
-    book.style.setProperty('--book-focus-scale',String(targetScale));
-  },[viewerPhase,bookStep,bookSpread,viewer?.photos?.length]);
   useEffect(()=>{if(!viewer||viewerPhase!=='intro'||viewer.album.slug==='us-at-graduation')return;const t=window.setTimeout(()=>setViewerPhase('photo'),4200);return()=>window.clearTimeout(t)},[viewer,viewerPhase]);
   useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(1);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer,viewerPhase,isTransitioning,index]);
   useEffect(()=>()=>{if(fadeTimerRef.current)window.clearInterval(fadeTimerRef.current);audioRefs.current.forEach(a=>{if(a){a.pause();a.removeAttribute('src')}})},[]);
