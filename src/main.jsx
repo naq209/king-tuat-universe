@@ -308,7 +308,7 @@ function App(){
     const tilt=((seed%37)-18); // -18deg to +18deg, always below the 20deg limit
     const width=84+(Math.floor(seed/37)%17); // 84%–100% of its grid cell
     const alignments=['start','center','end'];
-    return {'--book-photo-tilt':tilt+'deg',width:width+'%',justifySelf:alignments[Math.floor(seed/629)%3]};
+    return {'--book-photo-tilt':tilt+'deg','--book-photo-width':width+'%',justifySelf:alignments[Math.floor(seed/629)%3]};
   }
   function advanceBook(){
     if(!viewer||isTransitioning)return;
