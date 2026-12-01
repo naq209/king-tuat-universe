@@ -200,7 +200,7 @@ function App(){
     const {error:se}=await supabase.from('site_settings').upsert({key:'soundtrack_url',value:url,updated_at:new Date().toISOString()});
     if(se){notify(se.message);return}setMusicUrl(url);setMusicEnabled(true);notify('Đã cập nhật nhạc nền.');
   }
-  function openAlbum(album){const list=getAlbumPhotos(album.id);if(!list.length){notify('Album này chưa có ảnh.');return}const isBook=album.slug==='us-at-graduation';setViewer({album,photos:list});setIndex(0);setBookStep(0);setBookSpread(0);setPlaying(false);setIsTransitioning(false);setViewerPhase(isBook?'book':'intro')}
+  function openAlbum(album){const list=getAlbumPhotos(album.id);if(!list.length){notify('Album này chưa có ảnh.');return}const isBook=album.slug==='us-at-graduation';setViewer({album,photos:list});setIndex(0);setBookStep(isBook?-1:0);setBookSpread(0);setPlaying(false);setIsTransitioning(false);setViewerPhase(isBook?'book':'intro')}
   function closeViewer(){setViewer(null);setIsTransitioning(false);setBookStep(0);setBookSpread(0);setViewerPhase('photo')}
   function beginPhotoJourney(){setViewerPhase('photo')}
   function move(delta=1){if(!viewer||isTransitioning||viewerPhase!=='photo')return;if(index>=viewer.photos.length-1){setViewerPhase('outro');return}setIsTransitioning(true);window.setTimeout(()=>{setIndex(i=>Math.min(i+1,viewer.photos.length-1));setIsTransitioning(false)},620)}
@@ -211,6 +211,8 @@ function App(){
   function advanceBook(){
     if(!viewer||isTransitioning)return;
     const spreadEnd=bookPhotos.length;
+    if(bookStep===-1){setIsTransitioning(true);setBookStep(-2);window.setTimeout(()=>{setBookStep(0);setIsTransitioning(false)},1450);return}
+    if(bookStep===-2)return;
     if(bookStep===0){if(!spreadEnd){setViewerPhase('outro');return}setBookStep(1);setIndex(bookStart);return}
     if(bookStep>0&&bookStep<spreadEnd){setIsTransitioning(true);window.setTimeout(()=>{setBookStep(step=>step+1);setIndex(bookStart+bookStep);setIsTransitioning(false)},1080);return}
     if(bookStep===spreadEnd){setIsTransitioning(true);window.setTimeout(()=>{setBookStep(spreadEnd+1);setIsTransitioning(false)},1080);return}
