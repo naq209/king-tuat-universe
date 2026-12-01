@@ -302,13 +302,17 @@ function App(){
   const bookLeftPhotos=bookPhotos.slice(0,bookLeftCount);
   const bookRightPhotos=bookPhotos.slice(bookLeftCount);
   function bookPhotoLayout(photo,index){
-    // Stable per-photo styling: the same uploaded image keeps its own
-    // scrapbook tilt and width whenever React re-renders or the book is reopened.
+    // Hand-placed scrapbook positions: deliberately staggered rather than row-aligned.
+    // Rotation signs alternate to prevent neighboring photos leaning the same way.
+    const positions=[
+      {x:3,y:7,w:34,a:-13},{x:39,y:19,w:35,a:8},{x:70,y:5,w:27,a:-16},
+      {x:7,y:57,w:31,a:11},{x:39,y:63,w:34,a:-6},{x:70,y:49,w:27,a:15}
+    ];
+    const p=positions[index%positions.length];
     const seed=String(photo.id||photo.storage_path||index).split('').reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7);
-    const tilt=((seed%37)-18); // -18deg to +18deg, always below the 20deg limit
-    const width=84+(Math.floor(seed/37)%17); // 84%–100% of its grid cell
-    const alignments=['start','center','end'];
-    return {'--book-photo-tilt':tilt+'deg','--book-photo-width':width+'%',justifySelf:alignments[Math.floor(seed/629)%3]};
+    const width=p.w+(seed%5)-2;
+    const tilt=p.a+((Math.floor(seed/11)%5)-2);
+    return {'--book-photo-tilt':tilt+'deg','--book-photo-width':width+'%','--book-photo-x':p.x+'%','--book-photo-y':p.y+'%'};
   }
   function advanceBook(){
     if(!viewer||isTransitioning)return;
