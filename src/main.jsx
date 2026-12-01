@@ -58,7 +58,7 @@ function App(){
   const bookMorphSourceRef=useRef(null), bookObjectRef=useRef(null);
   const openBookRef=useRef(null);
   const [session,setSession]=useState(null), [isAdmin,setIsAdmin]=useState(false), [adminOpen,setAdminOpen]=useState(false);
-  const [email,setEmail]=useState(''), [notice,setNotice]=useState(''), [loading,setLoading]=useState(false);
+  const [email,setEmail]=useState(''), [password,setPassword]=useState(''), [recoveryPassword,setRecoveryPassword]=useState(''), [recoveryMode,setRecoveryMode]=useState(false), [notice,setNotice]=useState(''), [loading,setLoading]=useState(false);
   const [musicUrl,setMusicUrl]=useState(''), [musicEnabled,setMusicEnabled]=useState(false);
   const [introReady,setIntroReady]=useState(false), [story,setStory]=useState(null), [storyStep,setStoryStep]=useState(0);
   const [visited,setVisited]=useState({});
@@ -76,7 +76,7 @@ function App(){
   useEffect(()=>{
     if(!supabase)return;
     supabase.auth.getSession().then(({data})=>setSession(data.session));
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==='PASSWORD_RECOVERY')setRecoveryMode(true)});
     return ()=>subscription.unsubscribe();
   },[]);
   useEffect(()=>{if(!supabase)return;loadPublic();},[]);
@@ -132,7 +132,9 @@ function App(){
   const getAlbumPhotos=(albumId)=>photos.filter(p=>p.album_id===albumId).sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)||new Date(a.created_at)-new Date(b.created_at));
   const visibleAlbums=active==='all'?albums:albums.filter(a=>a.id===active);
   const photoCount=photos.length;
-  async function signIn(e){e.preventDefault();if(!configured)return;setLoading(true);const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin}});setLoading(false);notify(error?error.message:'Đã gửi liên kết đăng nhập tới email của bạn. Hãy kiểm tra hộp thư.');}
+  async function signIn(e){e.preventDefault();if(!configured)return;setLoading(true);const {error}=await supabase.auth.signInWithPassword({email,password});setLoading(false);if(error)notify('Không thể đăng nhập: '+error.message);else{setPassword('');notify('Đăng nhập thành công.')}}
+  async function sendPasswordReset(){if(!configured||!email){notify('Hãy nhập email quản trị trước.');return}setLoading(true);const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});setLoading(false);notify(error?'Không thể gửi email đặt lại mật khẩu: '+error.message:'Đã gửi email tạo mật khẩu. Hãy mở email và làm theo liên kết.');}
+  async function saveNewPassword(e){e.preventDefault();if(recoveryPassword.length<6){notify('Mật khẩu cần ít nhất 6 ký tự.');return}setLoading(true);const {error}=await supabase.auth.updateUser({password:recoveryPassword});setLoading(false);if(error){notify('Không thể lưu mật khẩu: '+error.message);return}setRecoveryMode(false);setRecoveryPassword('');notify('Đã tạo mật khẩu mới. Bạn có thể đăng nhập bằng email và mật khẩu.');}
   async function signOut(){await supabase.auth.signOut();setSession(null);setIsAdmin(false);notify('Đã đăng xuất.')}
   async function uploadPhotos(e){
     const files=[...e.target.files||[]];if(!files.length)return;
@@ -283,7 +285,8 @@ function App(){
 
     {adminOpen&&<div className="admin-overlay" onClick={()=>setAdminOpen(false)}><div className="admin-panel" onClick={e=>e.stopPropagation()}><div className="admin-head"><div><div className="eyebrow"><ShieldCheck size={13}/> PRIVATE STUDIO</div><h2>Admin space</h2><p>Chỉ thành viên được cấp quyền mới có thể quản lý kỷ niệm.</p></div><button className="close" onClick={()=>setAdminOpen(false)}><X/></button></div>
       {!configured?<div className="setup-note"><b>Chưa kết nối Supabase</b><p>Website đang ở chế độ xem trước. Hãy cấu hình biến môi trường theo README để bật đăng nhập và lưu ảnh trực tuyến.</p></div>
-      :!session?<form className="login-form" onSubmit={signIn}><label>Email quản trị</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/><button className="solid" disabled={loading}>{loading?'Đang gửi...':'Gửi liên kết đăng nhập'}</button><small>Đăng nhập không có nghĩa là tự động có quyền đăng ảnh. Tài khoản phải được thêm vào danh sách admin.</small></form>
+      :recoveryMode?<form className="login-form" onSubmit={saveNewPassword}><label>Mật khẩu mới</label><input type="password" required minLength={6} autoComplete="new-password" value={recoveryPassword} onChange={e=>setRecoveryPassword(e.target.value)} placeholder="Ít nhất 6 ký tự"/><button className="solid" disabled={loading}>{loading?'Đang lưu...':'Lưu mật khẩu mới'}</button></form>
+      :!session?<form className="login-form" onSubmit={signIn}><label>Email quản trị</label><input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/><label>Mật khẩu</label><input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mật khẩu quản trị"/><button className="solid" disabled={loading}>{loading?'Đang đăng nhập...':'Đăng nhập'}</button><button type="button" className="outline" disabled={loading} onClick={sendPasswordReset}>Chưa có mật khẩu? Tạo / đặt lại mật khẩu qua email</button><small>Mật khẩu quản trị độc lập với mật khẩu Gmail. Chỉ tài khoản đã được cấp quyền mới vào được Admin Space.</small></form>
       :!isAdmin?<div className="setup-note"><b>Tài khoản chưa được cấp quyền</b><p>Bạn đã đăng nhập bằng {session.user.email}, nhưng chưa nằm trong danh sách quản trị. Hãy nhờ chủ website cấp quyền trong Supabase.</p><button className="outline" onClick={signOut}>Đăng xuất</button></div>
       :<div className="admin-content"><div className="signed-in"><span><ShieldCheck size={16}/> Admin verified · {session.user.email}</span><button onClick={signOut}><LogOut size={14}/> Sign out</button></div>
         <h3><Camera size={17}/> Member portraits</h3><p className="muted">Thay ảnh hiển thị của từng thành viên. Ảnh mới sẽ xuất hiện công khai trên hồ sơ thành viên sau khi lưu thành công.</p><div className="member-admin-list">{members.map(member=><div className="member-admin-row" key={member.name}><img src={getMemberImage(member)} alt={member.name} loading="lazy" decoding="async"/><div className="member-admin-name"><input className="member-name-input" aria-label={`Tên ${member.name}`} value={memberNameDrafts[member.name]??member.name} disabled={loading} onChange={e=>setMemberNameDrafts(current=>({...current,[member.name]:e.target.value}))}/><span>{member.role}</span><button className="member-name-save" disabled={loading||(memberNameDrafts[member.name]??member.name).trim()===member.name} onClick={()=>saveMemberName(member)}><Save size={12}/> Save name</button></div><label className="member-image-upload"><ImagePlus size={14}/> Change<input type="file" accept="image/*" disabled={loading} onChange={e=>{const file=e.target.files?.[0];if(file)uploadMemberPhoto(member,file);e.target.value='';}}/></label></div>)}</div>
