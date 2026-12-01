@@ -291,7 +291,11 @@ function App(){
   function move(delta=1){if(!viewer||isTransitioning||viewerPhase!=='photo')return;if(index>=viewer.photos.length-1){setViewerPhase('outro');return}setIsTransitioning(true);window.setTimeout(()=>{setIndex(i=>Math.min(i+1,viewer.photos.length-1));setIsTransitioning(false)},620)}
   const currentPhoto=viewer?.photos[index];
   const isGraduationBook=viewer?.album.slug==='us-at-graduation';
-  const photosPerSpread=12;
+  const totalBookPhotos=viewer?.photos.length||0;
+  const spreadCount=Math.max(1,Math.ceil(totalBookPhotos/12));
+  // Distribute the complete album across similarly sized spreads so the last
+  // spread does not end up with just one or two leftover photographs.
+  const photosPerSpread=totalBookPhotos?Math.ceil(totalBookPhotos/spreadCount):12;
   const bookStart=bookSpread*photosPerSpread;
   const bookPhotos=viewer?.photos.slice(bookStart,bookStart+photosPerSpread)||[];
   const bookLeftCount=Math.ceil(bookPhotos.length/2);
