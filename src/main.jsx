@@ -279,7 +279,7 @@ function App(){
   function handleBookClick(e){e.stopPropagation();if(suppressBookClickRef.current){suppressBookClickRef.current=false;return}advanceBook()}
   return <div className="app">
     {!hasEntered&&<div className={`entry-gate ${gateLeaving?"entry-gate-leaving":""}`}><div className="entry-gate-content"><p>What brings you here?</p><button onClick={enterKingTuat}>Come Meet Us All <span>↗</span></button></div><div className="entry-gate-glow"/></div>}
-        <nav className="nav arrival-nav"><a className="brand" href="#"><span>KING</span> <i>TUẤT</i></a><button className="admin-trigger" onClick={()=>setAdminOpen(true)} aria-label="Admin"><LockKeyhole size={14}/></button></nav>
+        <nav className="nav arrival-nav"><a className="brand" href="/" aria-label="KING TUẤT — Trang chủ"><img className="brand-logo" src="/king-tuat-logo.png" alt="" /><span>KING</span> <i>TUẤT</i></a><button className="admin-trigger" onClick={()=>setAdminOpen(true)} aria-label="Admin"><LockKeyhole size={14}/></button></nav>
     <header className="welcome-stage">
       <div className="welcome-inner">
         <div className="welcome-mark">K · T <span>THIRTEEN SOULS / ONE STORY</span></div>
