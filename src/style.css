@@ -1123,3 +1123,41 @@ button:focus-visible, a:focus-visible {
 @media(max-width:520px){
   .reorder-actions .photo-replace-button{width:27px;height:27px;flex-basis:27px}
 }
+
+
+/* Graduation book: dense, balanced photo pages (4–5 real photos per page).
+   Empty photo placeholders are never rendered; each page grids only its actual images. */
+.memory-book-stage .open-book .book-page{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  align-content:stretch!important;
+  justify-content:stretch!important;
+}
+.memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(5)){
+  grid-template-rows:repeat(3,minmax(0,1fr))!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb{
+  grid-column:auto!important;
+  grid-row:auto!important;
+  min-height:0!important;
+  min-width:0!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb:nth-child(3):last-child,
+.memory-book-stage .open-book .book-page .book-thumb:nth-child(5){
+  grid-column:1 / -1!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb img{
+  width:100%!important;
+  height:calc(100% - 13px)!important;
+  object-fit:contain!important;
+}
+.memory-book-stage .open-book[data-focus="6"],
+.memory-book-stage .open-book[data-focus="7"],
+.memory-book-stage .open-book[data-focus="8"],
+.memory-book-stage .open-book[data-focus="9"],
+.memory-book-stage .open-book[data-focus="10"]{
+  transform:translate3d(var(--book-focus-x,0px),var(--book-focus-y,0px),0) scale(var(--book-focus-scale,1))!important;
+  transform-origin:center center!important;
+  transition:transform 1.12s cubic-bezier(.42,0,.58,1)!important;
+}
