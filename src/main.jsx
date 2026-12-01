@@ -111,8 +111,8 @@ function App(){
     const scale=Math.min((stageRect.width*.76)/photo.offsetWidth,(stageRect.height*.66)/photo.offsetHeight,4.2);
     const stageCenterX=stageRect.left+stageRect.width/2;
     const stageCenterY=stageRect.top+stageRect.height/2;
-    const bookCenterScreenX=bookRect.left+bookRect.width/2;
-    const bookCenterScreenY=bookRect.top+bookRect.height/2;
+    const bookCenterScreenX=stageCenterX;
+    const bookCenterScreenY=stageCenterY;
     const x=stageCenterX-bookCenterScreenX-(photoCenterX-bookCenterX)*scale;
     const y=stageCenterY-bookCenterScreenY-(photoCenterY-bookCenterY)*scale;
     book.style.setProperty('--book-focus-x',x+'px');
