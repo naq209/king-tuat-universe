@@ -54,7 +54,7 @@ const beginPages=[
 
 function App(){
   const [albums,setAlbums]=useState(fallbackAlbums), [photos,setPhotos]=useState([]), [members,setMembers]=useState(demoMembers), [memberNameDrafts,setMemberNameDrafts]=useState({}), [active,setActive]=useState('all');
-  const [viewer,setViewer]=useState(null), [index,setIndex]=useState(0), [playing,setPlaying]=useState(false), [viewerPhase,setViewerPhase]=useState('photo'), [isTransitioning,setIsTransitioning]=useState(false), [bookStep,setBookStep]=useState(0), [bookSpread,setBookSpread]=useState(0), [bookOpeningFlash,setBookOpeningFlash]=useState(false);
+  const [viewer,setViewer]=useState(null), [index,setIndex]=useState(0), [playing,setPlaying]=useState(false), [viewerPhase,setViewerPhase]=useState('photo'), [isTransitioning,setIsTransitioning]=useState(false), [bookInputLocked,setBookInputLocked]=useState(false), [bookStep,setBookStep]=useState(0), [bookSpread,setBookSpread]=useState(0), [bookOpeningFlash,setBookOpeningFlash]=useState(false);
   const bookMorphSourceRef=useRef(null), bookObjectRef=useRef(null);
   const openBookRef=useRef(null);
   const [session,setSession]=useState(null), [isAdmin,setIsAdmin]=useState(false), [isOwner,setIsOwner]=useState(false), [adminOpen,setAdminOpen]=useState(false);
@@ -317,7 +317,7 @@ function App(){
     return {'--book-photo-tilt':tilt+'deg','--book-photo-width':width+'%','--book-photo-x':safeX+'%','--book-photo-y':y+'%'};
   }
   function advanceBook(){
-    if(!viewer||isTransitioning)return;
+    if(!viewer||isTransitioning||bookInputLocked)return;
     const spreadEnd=bookPhotos.length;
     if(bookStep===-1){setIsTransitioning(true);setBookOpeningFlash(true);setBookStep(-2);window.setTimeout(()=>setBookStep(0),1700);window.setTimeout(()=>{setIsTransitioning(false);setBookOpeningFlash(false)},2650);return}
     if(bookStep===-2)return;
@@ -325,7 +325,10 @@ function App(){
     if(bookStep>0&&bookStep<spreadEnd){setBookStep(step=>step+1);setIndex(bookStart+bookStep);return}
     if(bookStep===spreadEnd){
       // First tap after the final photo only returns the camera to the full spread.
+      // Lock input until the 1.12s camera transform has fully settled.
+      setBookInputLocked(true);
       setBookStep(spreadEnd+1);
+      window.setTimeout(()=>setBookInputLocked(false),1350);
       return;
     }
     if(bookStep===spreadEnd+1){
