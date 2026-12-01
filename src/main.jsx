@@ -92,6 +92,33 @@ function App(){
   useEffect(()=>{if(adminOpen&&isOwner)loadAdminList();},[adminOpen,isOwner]);
   useEffect(()=>{if(!viewer||!playing)return;const t=setInterval(()=>setIndex(i=>(i+1)%viewer.photos.length),5200);return()=>clearInterval(t)},[viewer,playing]);
   useLayoutEffect(()=>{if(viewerPhase!=='book'||bookStep!==-1||!bookMorphSourceRef.current||!bookObjectRef.current)return;const source=bookMorphSourceRef.current;bookMorphSourceRef.current=null;const el=bookObjectRef.current;const target=el.getBoundingClientRect();if(!target.width||!target.height)return;const dx=source.left-target.left,dy=source.top-target.top,sx=source.width/target.width,sy=source.height/target.height;el.style.transformOrigin='0 0';el.style.transform='rotateX(5deg) rotateZ(-2deg)';const animation=el.animate([{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy}) rotateX(5deg) rotateZ(-2deg)`},{transform:'translate3d(0,0,0) scale(1) rotateX(5deg) rotateZ(-2deg)'}],{duration:1350,easing:'cubic-bezier(.2,.76,.18,1)',fill:'both'});animation.onfinish=()=>{el.style.transform='rotateX(5deg) rotateZ(-2deg)';el.style.transformOrigin='center center';animation.cancel()};return()=>animation.cancel()},[viewerPhase,bookStep]);
+  useLayoutEffect(()=>{
+    if(viewerPhase!=='book'||bookStep<=0||bookStep>bookPhotos.length)return;
+    const stage=document.querySelector('.memory-book-stage');
+    const book=openBookRef.current;
+    const photo=book?.querySelector('[data-book-photo="'+(bookStep-1)+'"]');
+    if(!stage||!book||!photo)return;
+    const page=photo.parentElement;
+    if(!page)return;
+    // offset* values describe the original page layout and ignore the
+    // previous camera transform, so each target is measured consistently.
+    const photoCenterX=page.offsetLeft+photo.offsetLeft+photo.offsetWidth/2;
+    const photoCenterY=page.offsetTop+photo.offsetTop+photo.offsetHeight/2;
+    const bookCenterX=book.offsetWidth/2;
+    const bookCenterY=book.offsetHeight/2;
+    const stageRect=stage.getBoundingClientRect();
+    const bookRect=book.getBoundingClientRect();
+    const scale=Math.min((stageRect.width*.76)/photo.offsetWidth,(stageRect.height*.66)/photo.offsetHeight,4.2);
+    const stageCenterX=stageRect.left+stageRect.width/2;
+    const stageCenterY=stageRect.top+stageRect.height/2;
+    const bookCenterScreenX=bookRect.left+bookRect.width/2;
+    const bookCenterScreenY=bookRect.top+bookRect.height/2;
+    const x=stageCenterX-bookCenterScreenX-(photoCenterX-bookCenterX)*scale;
+    const y=stageCenterY-bookCenterScreenY-(photoCenterY-bookCenterY)*scale;
+    book.style.setProperty('--book-focus-x',x+'px');
+    book.style.setProperty('--book-focus-y',y+'px');
+    book.style.setProperty('--book-focus-scale',String(scale));
+  },[viewerPhase,bookStep,bookSpread,viewer?.photos?.length]);
   useEffect(()=>{if(!viewer||viewerPhase!=='intro'||viewer.album.slug==='us-at-graduation')return;const t=window.setTimeout(()=>setViewerPhase('photo'),4200);return()=>window.clearTimeout(t)},[viewer,viewerPhase]);
   useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(1);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer,viewerPhase,isTransitioning,index]);
   useEffect(()=>()=>{if(fadeTimerRef.current)window.clearInterval(fadeTimerRef.current);audioRefs.current.forEach(a=>{if(a){a.pause();a.removeAttribute('src')}})},[]);
