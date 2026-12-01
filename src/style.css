@@ -1161,3 +1161,56 @@ button:focus-visible, a:focus-visible {
   transform-origin:center center!important;
   transition:transform 1.12s cubic-bezier(.42,0,.58,1)!important;
 }
+
+
+/* Adaptive Graduation spreads: up to six genuine photographs per page.
+   The six-photo layout uses a balanced 3 × 2 grid; smaller pages keep the
+   more spacious two-column composition. */
+.memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)){
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+  gap:clamp(5px,.85vw,10px)!important;
+}
+.memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)) .book-thumb:nth-child(5){
+  grid-column:auto!important;
+}
+.memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)) .book-thumb{
+  grid-column:auto!important;
+  grid-row:auto!important;
+}
+.memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)) .book-thumb img{
+  border-width:2px!important;
+}
+.memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)) .book-thumb small{
+  font-size:clamp(5px,.58vw,7px)!important;
+  letter-spacing:.25px!important;
+}
+@media(max-width:650px){
+  .memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)){
+    gap:4px!important;
+    padding:7px!important;
+  }
+  .memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)) .book-thumb img{
+    border-width:1.5px!important;
+  }
+}
+
+/* A lighter, compositor-friendly page turn for mobile Safari. */
+.memory-book-stage .open-book.book-turning .book-page.book-right{
+  z-index:5!important;
+  transform-origin:left center!important;
+  transform-style:preserve-3d!important;
+  backface-visibility:hidden!important;
+  -webkit-backface-visibility:hidden!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  will-change:transform;
+  animation:king-tuat-page-turn 1.05s cubic-bezier(.35,0,.2,1) both!important;
+}
+@keyframes king-tuat-page-turn{
+  0%{transform:perspective(1100px) rotateY(0deg)}
+  100%{transform:perspective(1100px) rotateY(-158deg)}
+}
+.memory-book-stage.book-moving .open-book.book-turning .book-page.book-right{
+  box-shadow:inset -14px 0 20px rgba(40,25,12,.18);
+}
