@@ -920,3 +920,25 @@ button:focus-visible, a:focus-visible {
 @media(prefers-reduced-motion:reduce){
   .memory-book-stage .open-book{transition:none!important;will-change:auto}
 }
+
+
+/* Owner-only administrator management */
+.admin-management{margin:26px 0 30px;padding:22px;border:1px solid rgba(211,174,102,.3);background:linear-gradient(145deg,rgba(211,174,102,.07),rgba(255,255,255,.015));border-radius:14px}
+.admin-management-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.admin-management-heading h3{margin:7px 0 5px!important}
+.admin-management-heading .muted{margin:0}
+.admin-invite-form{margin:20px 0 22px;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:10px}
+.admin-invite-form>div{display:flex;gap:9px;margin-top:8px}
+.admin-invite-form input{flex:1;min-width:0}
+.admin-invite-form small{display:block;margin-top:10px;color:rgba(255,255,255,.52);line-height:1.6}
+.admin-list-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px}
+.admin-list-title span{color:rgba(255,255,255,.48);font-size:11px}
+.admin-management-list{display:grid;gap:8px}
+.admin-management-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:9px}
+.admin-management-row>div{display:grid;gap:5px;min-width:0}
+.admin-management-row>div b{font-size:13px;overflow-wrap:anywhere}
+.admin-management-row>div span{font-size:9px;letter-spacing:1.5px;color:#d5b56a}
+.revoke-admin{border:1px solid rgba(210,110,100,.4);background:transparent;color:#e6a29a;border-radius:6px;padding:8px 10px;font-size:10px;letter-spacing:.4px;cursor:pointer;white-space:nowrap}
+.revoke-admin:hover{background:rgba(210,110,100,.12)}
+.revoke-admin:disabled,.admin-management button:disabled{opacity:.45;cursor:wait}
+@media(max-width:560px){.admin-management{padding:14px}.admin-invite-form>div{flex-direction:column}.admin-management-row{align-items:flex-start;flex-direction:column}.revoke-admin{align-self:flex-end}}
