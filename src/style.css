@@ -1292,7 +1292,7 @@ button:focus-visible, a:focus-visible {
   top:var(--book-photo-y,6%)!important;
   width:var(--book-photo-width,32%)!important;
   height:auto!important;
-  max-height:48%!important;
+  max-height:40%!important;
   min-height:0!important;
   display:flex!important;
   flex-direction:column!important;
@@ -1321,7 +1321,7 @@ button:focus-visible, a:focus-visible {
 }
 @media(max-width:650px){
   .memory-book-stage .open-book .book-page .book-thumb{
-    max-height:48%!important;
+    max-height:40%!important;
   }
   .memory-book-stage .open-book .book-page .book-thumb img{border-width:1.5px!important}
 }
