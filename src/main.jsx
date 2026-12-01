@@ -252,7 +252,7 @@ function App(){
     if(!musicEnabled||deck!==engine.active||engine.crossfading||!audio||!Number.isFinite(audio.duration)||audio.duration<=0)return;
     if(audio.duration-audio.currentTime<=3.05){
       const nextDeck=1-deck,nextIndex=(engine.index+1)%musicPlaylist.length,nextAudio=musicAudioRefs.current[nextDeck];if(!nextAudio||!musicPlaylist.length)return;
-      engine.crossfading=true;nextAudio.src=musicPlaylist[nextIndex].url;nextAudio.load();nextAudio.volume=0;
+      engine.crossfading=true;if(engine.raf)cancelAnimationFrame(engine.raf);engine.raf=null;nextAudio.src=musicPlaylist[nextIndex].url;nextAudio.load();nextAudio.volume=0;
       nextAudio.play().then(()=>{const started=performance.now(),oldVolume=audio.volume;const fade=now=>{const p=Math.min(1,(now-started)/3000);audio.volume=oldVolume*(1-p);nextAudio.volume=.28*p;if(p<1)engine.raf=requestAnimationFrame(fade);else{audio.pause();audio.volume=0;engine.active=nextDeck;engine.index=nextIndex;engine.crossfading=false;engine.raf=null;setCurrentMusicIndex(nextIndex)}};engine.raf=requestAnimationFrame(fade)}).catch(()=>{engine.crossfading=false});
     }
   }
