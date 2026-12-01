@@ -1020,3 +1020,52 @@ button:focus-visible, a:focus-visible {
   transform-origin:center center!important;
   transition:transform 1.12s cubic-bezier(.42,0,.58,1)!important;
 }
+
+
+/* Graduation: keep the printed spread and photo frames proportionally locked
+   when Safari changes viewport dimensions after device rotation. */
+.memory-book-stage .open-book{
+  width:min(94vw, calc(72vh * 1.52), 1080px)!important;
+  height:auto!important;
+  aspect-ratio:1.52 / 1!important;
+  flex:0 0 auto!important;
+  contain:layout paint;
+}
+.memory-book-stage .open-book .book-page{
+  width:auto!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(0,1fr))!important;
+}
+.memory-book-stage .open-book .book-thumb{
+  min-width:0!important;
+  min-height:0!important;
+  width:auto!important;
+  height:auto!important;
+  aspect-ratio:auto!important;
+  align-self:stretch!important;
+}
+.memory-book-stage .open-book .book-thumb img{
+  width:100%!important;
+  height:calc(100% - 15px)!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  flex:1 1 auto!important;
+}
+@media(max-width:650px){
+  .memory-book-stage .open-book{
+    width:min(94vw, calc(72vh * 1.52))!important;
+    height:auto!important;
+    aspect-ratio:1.52 / 1!important;
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  .memory-book-stage .open-book{
+    width:min(calc(94vh * 1.52), 1080px)!important;
+    max-height:72vh!important;
+  }
+}
