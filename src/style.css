@@ -836,3 +836,61 @@ button:focus-visible, a:focus-visible {
  .memory-book-stage .open-book[data-focus="4"]{transform:translate3d(-12%,0,0) scale(2.15)!important}
  .memory-book-stage .open-book[data-focus="5"]{transform:translate3d(-37%,0,0) scale(2.15)!important}
 }
+
+
+/* Graduation book: let the surrounding interface breathe in with the morph */
+.cinema-lightbox.phase-book{
+  animation:graduation-lightbox-arrive .72s cubic-bezier(.22,.72,.2,1) both;
+}
+@keyframes graduation-lightbox-arrive{
+  from{opacity:0}
+  to{opacity:1}
+}
+.memory-book-stage .book-topline,
+.memory-book-stage .book-bottomline,
+.memory-book-stage .graduation-open-hint{
+  opacity:0;
+  animation:graduation-ui-fade-in .8s cubic-bezier(.2,.7,.2,1) 1.05s both;
+}
+.memory-book-stage .book-topline{transform:translateY(-9px);animation-name:graduation-topline-in}
+.memory-book-stage .book-bottomline{transform:translateY(9px);animation-name:graduation-bottomline-in}
+@keyframes graduation-ui-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes graduation-topline-in{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes graduation-bottomline-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.memory-book-stage .graduation-open-hint{
+  animation-delay:1.28s;
+  animation-name:graduation-hint-in;
+}
+@keyframes graduation-hint-in{
+  from{opacity:0;transform:translateY(7px);filter:blur(3px)}
+  to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+/* While the hardcover swings open, its instructions gently leave; the spread then arrives. */
+.memory-book-stage.book-moving .book-topline,
+.memory-book-stage.book-moving .book-bottomline,
+.memory-book-stage.book-moving .graduation-open-hint{
+  animation:graduation-ui-fade-out .42s ease both;
+}
+@keyframes graduation-ui-fade-out{
+  from{opacity:1;filter:blur(0)}
+  to{opacity:0;filter:blur(3px)}
+}
+.memory-book-stage .open-book{
+  animation:graduation-spread-reveal .95s cubic-bezier(.2,.72,.2,1) both;
+}
+@keyframes graduation-spread-reveal{
+  from{opacity:0;filter:blur(7px);transform:translateY(12px) scale(.985)}
+  to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}
+}
+.memory-book-stage .open-book + .book-bottomline{
+  animation:graduation-bottomline-in .75s cubic-bezier(.2,.7,.2,1) .28s both;
+}
+@media(prefers-reduced-motion:reduce){
+  .cinema-lightbox.phase-book,
+  .memory-book-stage .book-topline,
+  .memory-book-stage .book-bottomline,
+  .memory-book-stage .graduation-open-hint,
+  .memory-book-stage .open-book{
+    animation:none!important;opacity:1!important;filter:none!important;transform:none!important;
+  }
+}
