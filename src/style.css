@@ -496,3 +496,18 @@ button:focus-visible, a:focus-visible {
 @media(max-width:720px){.members-section{min-height:0;padding:88px 22px 42px}.members-wall{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:26px 16px;min-height:0}.members-heading{grid-column:1/-1;grid-row:auto;margin-bottom:12px}.members-heading h2{font-size:42px;margin:14px 0 10px}.members-heading p{font-size:17px}.member-card:nth-of-type(n){margin-top:0}.member-card:nth-of-type(2n+1){transform:translateY(22px)}.member-meta{margin-top:-38px;padding:18px 7px 8px}.member-meta h3{font-size:18px}.member-meta p{font-size:9px}.members-side-mark{display:none}.members-wall-foot{position:static;grid-column:1/-1;justify-content:flex-end;margin-top:30px;font-size:7px}.members-pagination{margin-top:42px}.members-pagination i{width:28px;height:28px}}
 @media(max-width:380px){.members-wall{gap:23px 12px}.members-heading h2{font-size:37px}.member-meta h3{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.member-card,.member-photo,.member-photo img{transition:none!important}}
+
+
+/* SCROLL-LINKED LUXURY DESK OBJECTS — pen and open book */
+.scroll-art{--scroll-progress:0;position:fixed;z-index:0;inset:0;overflow:hidden;pointer-events:none;opacity:.62;mix-blend-mode:screen;contain:layout paint;}
+.scroll-art-book{position:absolute;width:clamp(380px,57vw,850px);height:auto;right:clamp(-150px,-5vw,-40px);top:clamp(220px,37vh,390px);transform-origin:58% 50%;transform:translate3d(calc(var(--scroll-progress)*-12vw),calc(var(--scroll-progress)*-48vh),0) rotate(calc(-13deg + var(--scroll-progress)*24deg)) scale(calc(1 - var(--scroll-progress)*.17));filter:drop-shadow(0 28px 42px rgba(0,0,0,.72));will-change:transform;}
+.scroll-art-pen{position:absolute;width:clamp(360px,61vw,900px);height:auto;left:clamp(-150px,-4vw,-35px);top:clamp(150px,26vh,300px);transform-origin:48% 50%;transform:translate3d(calc(var(--scroll-progress)*24vw),calc(var(--scroll-progress)*68vh),0) rotate(calc(-24deg - var(--scroll-progress)*29deg)) scale(calc(1 - var(--scroll-progress)*.1));filter:drop-shadow(0 18px 24px rgba(0,0,0,.8));will-change:transform;}
+.scroll-art-light{position:absolute;inset:-25%;background:linear-gradient(112deg,transparent 34%,rgba(255,235,190,.025) 42%,rgba(255,230,170,.14) 47%,rgba(255,255,235,.035) 50%,transparent 58%);transform:translateX(calc(-18% + var(--scroll-progress)*36%));mix-blend-mode:screen;}
+.scroll-art-glint{position:absolute;inset:0;background:radial-gradient(ellipse at calc(24% + var(--scroll-progress)*42%) calc(25% + var(--scroll-progress)*35%),rgba(244,213,153,.15),transparent 25%);mix-blend-mode:screen;}
+.welcome-stage{background:transparent;z-index:1}
+.arrival-nav{z-index:8}
+.welcome-inner{z-index:2}
+.story-space{background:radial-gradient(ellipse at 50% 45%,rgba(32,26,16,.94) 0%,rgba(11,11,9,.97) 55%,rgba(5,5,5,.98) 100%);backdrop-filter:blur(5px)}
+.members-section{z-index:1}
+@media(max-width:700px){.scroll-art{opacity:.43}.scroll-art-book{width:clamp(330px,96vw,570px);right:-44%;top:35vh;transform:translate3d(calc(var(--scroll-progress)*-10vw),calc(var(--scroll-progress)*-38vh),0) rotate(calc(-17deg + var(--scroll-progress)*22deg)) scale(calc(1 - var(--scroll-progress)*.15))}.scroll-art-pen{width:clamp(330px,100vw,590px);left:-48%;top:20vh;transform:translate3d(calc(var(--scroll-progress)*35vw),calc(var(--scroll-progress)*65vh),0) rotate(calc(-26deg - var(--scroll-progress)*25deg)) scale(calc(1 - var(--scroll-progress)*.1))}.scroll-art-light{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.scroll-art-book,.scroll-art-pen,.scroll-art-light,.scroll-art-glint{transform:none!important;will-change:auto}}
