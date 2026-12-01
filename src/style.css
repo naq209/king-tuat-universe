@@ -1277,3 +1277,51 @@ button:focus-visible, a:focus-visible {
     border-width:2px!important;
   }
 }
+
+
+/* Freeform scrapbook composition: scatter the photos across each page instead
+   of lining them up in a rigid grid. Each image keeps its own intrinsic ratio. */
+.memory-book-stage .open-book .book-page{
+  display:block!important;
+  position:relative!important;
+  overflow:hidden!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb{
+  position:absolute!important;
+  left:var(--book-photo-x,4%)!important;
+  top:var(--book-photo-y,6%)!important;
+  width:var(--book-photo-width,32%)!important;
+  height:auto!important;
+  max-height:48%!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  transform:rotate(var(--book-photo-tilt,0deg))!important;
+  transform-origin:center center!important;
+  z-index:2!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  flex:0 1 auto!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb small{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:9px!important;
+  margin-top:3px!important;
+  text-align:center!important;
+}
+@media(max-width:650px){
+  .memory-book-stage .open-book .book-page .book-thumb{
+    max-height:48%!important;
+  }
+  .memory-book-stage .open-book .book-page .book-thumb img{border-width:1.5px!important}
+}
