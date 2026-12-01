@@ -942,3 +942,11 @@ button:focus-visible, a:focus-visible {
 .revoke-admin:hover{background:rgba(210,110,100,.12)}
 .revoke-admin:disabled,.admin-management button:disabled{opacity:.45;cursor:wait}
 @media(max-width:560px){.admin-management{padding:14px}.admin-invite-form>div{flex-direction:column}.admin-management-row{align-items:flex-start;flex-direction:column}.revoke-admin{align-self:flex-end}}
+
+
+/* Ordered soundtrack playlist */
+.admin-music-list{display:flex;flex-direction:column;gap:8px;margin:14px 0 22px}
+.admin-music-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(198,166,107,.2);border-radius:9px;background:rgba(255,255,255,.025);color:#d7cbb5}
+.admin-music-row>strong{color:#c6a66b;font:600 12px Manrope,sans-serif}
+.admin-music-row>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px Manrope,sans-serif}
+@media(max-width:520px){.admin-music-row{grid-template-columns:22px minmax(0,1fr) auto;gap:6px;padding:8px}.admin-music-row .reorder-actions{gap:3px}.admin-music-row .reorder-actions button{width:26px;height:26px}}
