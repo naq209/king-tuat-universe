@@ -450,3 +450,12 @@ button:focus-visible, a:focus-visible {
 .member-image-upload input{display:none!important}
 .member-image-upload:has(input:disabled){opacity:.5;pointer-events:none}
 @media(max-width:380px){.member-admin-row{gap:7px;padding:7px}.member-admin-row>img{width:42px;height:52px;flex-basis:42px}.member-image-upload{padding:8px 7px!important;font-size:8px}}
+
+/* Member name editor in admin */
+.member-name-input{width:100%;min-width:0;padding:4px 0;border:0;border-bottom:1px solid rgba(198,166,107,.22);border-radius:0;background:transparent;color:#eadfc9;font:500 17px 'Cormorant Garamond',serif;outline:none;transition:border-color .25s,box-shadow .25s}
+.member-name-input:focus{border-color:#d9bd83;box-shadow:0 1px 0 rgba(217,189,131,.22)}
+.member-name-input:disabled{opacity:.65}
+.member-name-save{display:inline-flex;align-items:center;align-self:flex-start;gap:5px;margin-top:5px;padding:5px 8px;border:1px solid rgba(198,166,107,.28);border-radius:2px;background:rgba(198,166,107,.06);color:#cdb27e;font:600 8px Manrope,sans-serif;letter-spacing:.5px;cursor:pointer;transition:all .25s}
+.member-name-save:hover:not(:disabled){transform:translateY(-1px);border-color:#d9bd83;background:rgba(198,166,107,.14)}
+.member-name-save:disabled{opacity:.28;cursor:not-allowed}
+.member-admin-name{gap:5px}
