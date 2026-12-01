@@ -53,7 +53,7 @@ const beginPages=[
 ];
 
 function App(){
-  const [albums,setAlbums]=useState(fallbackAlbums), [photos,setPhotos]=useState([]), [members,setMembers]=useState(demoMembers), [active,setActive]=useState('all');
+  const [albums,setAlbums]=useState(fallbackAlbums), [photos,setPhotos]=useState([]), [members,setMembers]=useState(demoMembers), [memberNameDrafts,setMemberNameDrafts]=useState({}), [active,setActive]=useState('all');
   const [viewer,setViewer]=useState(null), [index,setIndex]=useState(0), [playing,setPlaying]=useState(false), [viewerPhase,setViewerPhase]=useState('photo'), [isTransitioning,setIsTransitioning]=useState(false);
   const [session,setSession]=useState(null), [isAdmin,setIsAdmin]=useState(false), [adminOpen,setAdminOpen]=useState(false);
   const [email,setEmail]=useState(''), [notice,setNotice]=useState(''), [loading,setLoading]=useState(false);
@@ -91,7 +91,7 @@ function App(){
 
   async function loadPublic(){
     if(!supabase)return;
-    const [{data:a,error:ae},{data:p,error:pe},{data:s}] = await Promise.all([
+    const [{data:a,error:ae},{data:p,error:pe},{data:s},{data:m,error:me}] = await Promise.all([
       supabase.from('albums').select('*').order('sort_order'),
       supabase.from('photos').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:true}),
       supabase.from('site_settings').select('*').eq('key','soundtrack_url').maybeSingle(),
@@ -100,7 +100,7 @@ function App(){
     if(!ae&&a){setAlbums(a);setSelectedAlbum(current=>current||a[0]?.id||'');}
     if(!pe&&p)setPhotos(p);
     if(s?.value){setMusicUrl(s.value);setMusicEnabled(true)}
-    if(m?.value){try{const savedMembers=JSON.parse(m.value);if(Array.isArray(savedMembers)&&savedMembers.length)setMembers(savedMembers)}catch(error){console.error('Could not read member profiles',error)}}
+    if(!me&&m?.value){try{const savedMembers=JSON.parse(m.value);if(Array.isArray(savedMembers)&&savedMembers.length){setMembers(savedMembers);setMemberNameDrafts({})}}catch(error){console.error('Could not read member profiles',error)}}
   }
   async function checkAdmin(){
     const {data,error}=await supabase.from('admin_members').select('user_id').eq('user_id',session.user.id).maybeSingle();
@@ -172,7 +172,22 @@ function App(){
     const updatedMembers=members.map(item=>item.name===member.name?{...item,image:path}:item);
     const {error:saveError}=await supabase.from('site_settings').upsert({key:'member_profiles',value:JSON.stringify(updatedMembers),updated_at:new Date().toISOString()});
     if(saveError){await supabase.storage.from('memories').remove([path]);setLoading(false);notify('Không thể lưu ảnh thành viên: '+saveError.message);return}
-    setMembers(updatedMembers);setLoading(false);notify(`Đã cập nhật ảnh ${member.name}.`);
+    setMembers(updatedMembers);setLoading(false);await loadPublic();notify(`Đã cập nhật ảnh ${member.name}.`);
+  }
+  async function saveMemberName(member){
+    if(!isAdmin)return;
+    const nextName=(memberNameDrafts[member.name]??member.name).trim();
+    if(!nextName){notify('Tên thành viên không được để trống.');return}
+    if(nextName===member.name){notify('Tên chưa có thay đổi.');return}
+    if(members.some(item=>item.name.toLowerCase()===nextName.toLowerCase()&&item.name!==member.name)){notify('Tên này đã được dùng cho thành viên khác.');return}
+    const updatedMembers=members.map(item=>item.name===member.name?{...item,name:nextName}:item);
+    setLoading(true);
+    const {error}=await supabase.from('site_settings').upsert({key:'member_profiles',value:JSON.stringify(updatedMembers),updated_at:new Date().toISOString()});
+    setLoading(false);
+    if(error){notify('Không thể lưu tên thành viên: '+error.message);return}
+    setMembers(updatedMembers);
+    setMemberNameDrafts(current=>{const next={...current};delete next[member.name];return next});
+    notify(`Đã đổi tên thành ${nextName}.`);
   }
   async function uploadMusic(e){
     const file=e.target.files?.[0];if(!file)return;
@@ -229,7 +244,7 @@ function App(){
       :!session?<form className="login-form" onSubmit={signIn}><label>Email quản trị</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/><button className="solid" disabled={loading}>{loading?'Đang gửi...':'Gửi liên kết đăng nhập'}</button><small>Đăng nhập không có nghĩa là tự động có quyền đăng ảnh. Tài khoản phải được thêm vào danh sách admin.</small></form>
       :!isAdmin?<div className="setup-note"><b>Tài khoản chưa được cấp quyền</b><p>Bạn đã đăng nhập bằng {session.user.email}, nhưng chưa nằm trong danh sách quản trị. Hãy nhờ chủ website cấp quyền trong Supabase.</p><button className="outline" onClick={signOut}>Đăng xuất</button></div>
       :<div className="admin-content"><div className="signed-in"><span><ShieldCheck size={16}/> Admin verified · {session.user.email}</span><button onClick={signOut}><LogOut size={14}/> Sign out</button></div>
-        <h3><Camera size={17}/> Member portraits</h3><p className="muted">Thay ảnh hiển thị của từng thành viên. Ảnh mới sẽ xuất hiện công khai trên hồ sơ thành viên sau khi lưu thành công.</p><div className="member-admin-list">{members.map(member=><div className="member-admin-row" key={member.name}><img src={getMemberImage(member)} alt={member.name}/><div className="member-admin-name"><b>{member.name}</b><span>{member.role}</span></div><label className="member-image-upload"><ImagePlus size={14}/> Change<input type="file" accept="image/*" disabled={loading} onChange={e=>{const file=e.target.files?.[0];if(file)uploadMemberPhoto(member,file);e.target.value='';}}/></label></div>)}</div>
+        <h3><Camera size={17}/> Member portraits</h3><p className="muted">Thay ảnh hiển thị của từng thành viên. Ảnh mới sẽ xuất hiện công khai trên hồ sơ thành viên sau khi lưu thành công.</p><div className="member-admin-list">{members.map(member=><div className="member-admin-row" key={member.name}><img src={getMemberImage(member)} alt={member.name}/><div className="member-admin-name"><input className="member-name-input" aria-label={`Tên ${member.name}`} value={memberNameDrafts[member.name]??member.name} disabled={loading} onChange={e=>setMemberNameDrafts(current=>({...current,[member.name]:e.target.value}))}/><span>{member.role}</span><button className="member-name-save" disabled={loading||(memberNameDrafts[member.name]??member.name).trim()===member.name} onClick={()=>saveMemberName(member)}><Save size={12}/> Save name</button></div><label className="member-image-upload"><ImagePlus size={14}/> Change<input type="file" accept="image/*" disabled={loading} onChange={e=>{const file=e.target.files?.[0];if(file)uploadMemberPhoto(member,file);e.target.value='';}}/></label></div>)}</div>
         <h3><ImagePlus size={17}/> Upload photos</h3><label>Choose album</label><select value={selectedAlbum||albums[0]?.id||''} onChange={e=>setSelectedAlbum(e.target.value)}>{albums.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select><label>Caption (optional)</label><input value={caption} onChange={e=>setCaption(e.target.value)} placeholder="A little note about this moment..."/><label className="upload-button"><Upload size={16}/> Choose photos<input ref={fileRef} type="file" accept="image/*" multiple onChange={uploadPhotos}/></label>
         <h3><ArrowUpDown size={17}/> Arrange album photos</h3><p className="muted">Chọn album ở phía trên, sau đó dùng mũi tên để đưa ảnh lên trước hoặc xuống sau. Thứ tự này cũng là thứ tự trình chiếu.</p><div className="reorder-album-list">{getAlbumPhotos(selectedAlbum||albums[0]?.id).map((p,i)=><div className="reorder-photo" key={p.id}><span className="reorder-number">{String(i+1).padStart(2,'0')}</span><img src={getImage(p.storage_path)} alt={p.caption||'Album photo'}/><div className="reorder-title-edit"><input aria-label="Photo title" value={photoTitles[p.id]??p.caption??''} onChange={e=>setPhotoTitles(current=>({...current,[p.id]:e.target.value}))} placeholder="Nhập title cho ảnh..."/><button className="save-photo-title" disabled={loading||(photoTitles[p.id]??p.caption??'')===(p.caption??'')} onClick={()=>savePhotoTitle(p)} title="Save title"><Save size={14}/></button></div><div className="reorder-actions"><button disabled={loading||i===0} onClick={()=>reorderPhoto(p.id,-1)} title="Move up" aria-label="Move up"><ArrowUp size={15}/></button><button disabled={loading||i===getAlbumPhotos(selectedAlbum||albums[0]?.id).length-1} onClick={()=>reorderPhoto(p.id,1)} title="Move down" aria-label="Move down"><ArrowDown size={15}/></button></div></div>)}{getAlbumPhotos(selectedAlbum||albums[0]?.id).length===0&&<p className="muted">Album này chưa có ảnh để sắp xếp.</p>}</div>
         <h3><Plus size={17}/> Create an album</h3><form onSubmit={createAlbum}><input required value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Album name"/><input value={newDesc} onChange={e=>setNewDesc(e.target.value)} placeholder="Short description"/><button className="solid">Create album</button></form>
