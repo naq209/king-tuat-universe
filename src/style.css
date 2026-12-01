@@ -950,3 +950,12 @@ button:focus-visible, a:focus-visible {
 .admin-music-row>strong{color:#c6a66b;font:600 12px Manrope,sans-serif}
 .admin-music-row>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 12px Manrope,sans-serif}
 @media(max-width:520px){.admin-music-row{grid-template-columns:22px minmax(0,1fr) auto;gap:6px;padding:8px}.admin-music-row .reorder-actions{gap:3px}.admin-music-row .reorder-actions button{width:26px;height:26px}}
+
+
+/* Owner soundtrack volume control */
+.owner-music-volume{margin:22px 0;padding:16px;border:1px solid rgba(198,166,107,.25);border-radius:10px;background:rgba(198,166,107,.045)}
+.owner-music-volume h3{margin-top:0}
+.volume-control{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.volume-control input[type=range]{flex:1;min-width:140px;accent-color:#c6a66b;cursor:pointer}
+.volume-control strong{min-width:42px;color:#d9bd83;font:600 14px Manrope,sans-serif}
+.volume-control button{white-space:nowrap}
