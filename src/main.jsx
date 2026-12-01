@@ -108,7 +108,8 @@ function App(){
     const bookCenterY=book.offsetHeight/2;
     const stageRect=stage.getBoundingClientRect();
     const bookRect=book.getBoundingClientRect();
-    const scale=Math.min((stageRect.width*.76)/photo.offsetWidth,(stageRect.height*.66)/photo.offsetHeight,4.2);
+    const baseScale=Math.min((stageRect.width*.88)/photo.offsetWidth,(stageRect.height*.78)/photo.offsetHeight,5.2);
+     const scale=Math.min(baseScale*(bookStep===1&&bookSpread>0?1.12:1),5.2);
     const stageCenterX=stageRect.left+stageRect.width/2;
     const stageCenterY=stageRect.top+stageRect.height/2;
     const bookCenterScreenX=stageCenterX;
