@@ -1221,3 +1221,59 @@ button:focus-visible, a:focus-visible {
   transform-origin:center center!important;
   transition:transform 1.12s cubic-bezier(.42,0,.58,1)!important;
 }
+
+
+/* Handmade graduation scrapbook: photo frames follow each uploaded image's
+   intrinsic ratio, never stretch or crop it to fit a changing grid cell. */
+.memory-book-stage .open-book .book-page .book-thumb{
+  position:relative!important;
+  width:var(--book-photo-width,92%)!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:100%!important;
+  align-self:center!important;
+  justify-self:center;
+  overflow:visible!important;
+  transform:rotate(var(--book-photo-tilt,0deg))!important;
+  transform-origin:center center!important;
+  transition:transform .35s ease;
+  gap:4px!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:auto!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  flex:0 1 auto!important;
+  border:3px solid #fff8e9!important;
+  background:#e8dcc7!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb small{
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:9px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)){
+  grid-auto-rows:minmax(0,1fr)!important;
+}
+.memory-book-stage .open-book .book-page:has(.book-thumb:nth-child(6)) .book-thumb{
+  grid-column:auto!important;
+  grid-row:auto!important;
+}
+@media(max-width:650px){
+  .memory-book-stage .open-book .book-page .book-thumb{
+    gap:3px!important;
+  }
+  .memory-book-stage .open-book .book-page .book-thumb img{
+    border-width:2px!important;
+  }
+}
