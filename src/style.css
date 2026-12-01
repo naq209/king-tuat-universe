@@ -777,20 +777,17 @@ button:focus-visible, a:focus-visible {
 .memory-book-stage .open-book .book-thumb img{border:4px solid #f0dfc7!important;box-shadow:0 5px 13px #4b211f55!important}
 
 
-/* Smooth FLIP-style travel: the book starts at the clicked album card and
-   lands in the center at its final reading size, without a second scale jump. */
+/* The book is positioned at its final size; JS FLIP animates from the
+   exact clicked cover rectangle to this measured rectangle. */
 .memory-book-stage{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
 .graduation-opening-scene{perspective:1700px}
 .graduation-book-object{
   width:min(64vw,380px);height:min(54vh,420px);
   min-width:205px;min-height:275px;
-  animation:graduation-card-to-center 1.35s cubic-bezier(.2,.76,.18,1) both!important;
+  animation:none!important;
+  transform:rotateX(5deg) rotateZ(-2deg);
+  transform-origin:center center;
   will-change:transform;
-}
-@keyframes graduation-card-to-center{
-  0%{transform:translate3d(var(--book-origin-x,0px),var(--book-origin-y,0px),0) scale(var(--book-origin-sx,.5),var(--book-origin-sy,.5)) rotateX(5deg) rotateZ(-2deg)}
-  72%{transform:translate3d(0,0,0) scale(1.025) rotateX(5deg) rotateZ(-2deg)}
-  100%{transform:translate3d(0,0,0) scale(1) rotateX(5deg) rotateZ(-2deg)}
 }
 @media(max-width:650px){
  .graduation-book-object{width:min(64vw,380px);height:min(54vh,420px)}
