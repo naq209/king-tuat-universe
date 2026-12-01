@@ -521,3 +521,51 @@ button:focus-visible, a:focus-visible {
 .scroll-art-light{background:linear-gradient(112deg,transparent 28%,rgba(255,235,190,.025) 39%,rgba(255,230,170,.22) 46%,rgba(255,255,235,.075) 49%,rgba(255,230,170,.025) 53%,transparent 64%);filter:blur(1px);}
 .scroll-art-glint{background:radial-gradient(ellipse at calc(24% + var(--scroll-progress)*42%) calc(25% + var(--scroll-progress)*35%),rgba(255,224,166,.22),transparent 27%),linear-gradient(125deg,transparent 43%,rgba(255,241,207,.09) 48%,transparent 52%);}
 @media(max-width:700px){.scroll-art{perspective:900px}.scroll-art-book{transform:perspective(850px) translate3d(calc(var(--scroll-progress)*-10vw),calc(var(--scroll-progress)*-38vh),calc(var(--scroll-progress)*-55px)) rotateX(calc(14deg - var(--scroll-progress)*10deg)) rotateY(calc(-19deg + var(--scroll-progress)*13deg)) rotateZ(calc(-17deg + var(--scroll-progress)*22deg)) scale(calc(1 - var(--scroll-progress)*.15))}.scroll-art-pen{transform:perspective(780px) translate3d(calc(var(--scroll-progress)*35vw),calc(var(--scroll-progress)*65vh),calc(45px - var(--scroll-progress)*80px)) rotateX(calc(20deg - var(--scroll-progress)*13deg)) rotateY(calc(-25deg + var(--scroll-progress)*17deg)) rotateZ(calc(-26deg - var(--scroll-progress)*25deg)) scale(calc(1 - var(--scroll-progress)*.1))}}
+
+
+/* MOBILE PERFORMANCE SAFETY — reduce GPU-heavy paint work during scrolling */
+@media (max-width: 720px) {
+  /* SVG turbulence/noise layers are decorative and expensive to repaint while scrolling. */
+  .app:before,
+  .welcome-grain {
+    display: none !important;
+    background-image: none !important;
+    filter: none !important;
+  }
+
+  /* Avoid large blur surfaces composited over a moving page. */
+  .nav,
+  .story-space,
+  .photo-count,
+  .cover-open {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* Keep the gold editorial look without repeatedly filtering every portrait pixel. */
+  .member-photo img,
+  .member-card:hover .member-photo img,
+  .member-admin-row > img {
+    filter: none !important;
+  }
+
+  .members-section:before,
+  .members-section:after,
+  .welcome-glow,
+  .entry-gate-glow {
+    filter: none !important;
+  }
+
+  /* Do not keep off-screen decorative transitions promoted during long scrolls. */
+  .member-card,
+  .member-photo,
+  .member-photo img,
+  .album-card,
+  .album-cover img {
+    will-change: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
