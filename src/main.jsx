@@ -216,6 +216,7 @@ function App(){
   async function saveMusicPlaylist(next){
     const {error}=await supabase.from('site_settings').upsert({key:'soundtrack_playlist',value:JSON.stringify(next),updated_at:new Date().toISOString()});
     if(error){notify('Không thể lưu danh sách nhạc: '+error.message);return false}
+    const activeId=musicPlaylist[musicEngineRef.current.index]?.id;const preservedIndex=next.findIndex(track=>track.id===activeId);if(preservedIndex>=0){musicEngineRef.current.index=preservedIndex;setCurrentMusicIndex(preservedIndex)}
     setMusicPlaylist(next);setMusicUrl(next[0]?.url||'');return true;
   }
   async function uploadMusic(e){
