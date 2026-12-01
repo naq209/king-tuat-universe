@@ -1069,3 +1069,39 @@ button:focus-visible, a:focus-visible {
     max-height:72vh!important;
   }
 }
+
+
+/* Graduation reading layout: intentionally optimized for landscape screens.
+   The spread becomes wider and flatter, while portrait remains a compact fallback. */
+@media (orientation:landscape) and (max-height:600px){
+  .memory-book-stage{
+    padding:clamp(8px,2.2vh,18px) clamp(12px,3vw,34px)!important;
+  }
+  .memory-book-stage .open-book{
+    width:min(94vw, calc(82vh * 1.82), 1120px)!important;
+    height:auto!important;
+    aspect-ratio:1.82 / 1!important;
+    max-height:82vh!important;
+  }
+  .memory-book-stage .open-book .book-page{
+    padding:clamp(9px,1.8vw,20px)!important;
+    gap:clamp(6px,1vw,12px)!important;
+  }
+  .memory-book-stage .open-book .book-thumb img{
+    object-fit:contain!important;
+    background:#e8dcc7!important;
+  }
+  .memory-book-stage .open-book .book-thumb small{
+    font-size:clamp(6px,.85vw,9px)!important;
+    height:clamp(9px,1.8vh,13px)!important;
+    line-height:clamp(9px,1.8vh,13px)!important;
+  }
+}
+@media (orientation:landscape) and (max-height:430px){
+  .memory-book-stage .open-book{
+    width:min(96vw, calc(86vh * 1.82), 1120px)!important;
+    max-height:86vh!important;
+  }
+  .memory-book-stage .book-topline,
+  .memory-book-stage .book-bottomline{font-size:clamp(6px,1.45vh,9px)!important}
+}
