@@ -959,3 +959,10 @@ button:focus-visible, a:focus-visible {
 .volume-control input[type=range]{flex:1;min-width:140px;accent-color:#c6a66b;cursor:pointer}
 .volume-control strong{min-width:42px;color:#d9bd83;font:600 14px Manrope,sans-serif}
 .volume-control button{white-space:nowrap}
+
+
+/* KING TUẤT brand mark */
+.brand{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;transition:opacity .25s,transform .25s}
+.brand:hover{opacity:.9;transform:translateY(-1px)}
+.brand-logo{width:34px;height:34px;object-fit:contain;display:block;filter:drop-shadow(0 0 7px rgba(214,174,94,.24))}
+@media(max-width:520px){.brand{gap:7px}.brand-logo{width:29px;height:29px}}
