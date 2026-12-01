@@ -1325,3 +1325,30 @@ button:focus-visible, a:focus-visible {
   }
   .memory-book-stage .open-book .book-page .book-thumb img{border-width:1.5px!important}
 }
+
+
+/* Airier four-photo pages: preserve a clear gutter beside the book spine.
+   Photos are positioned freely within each page's safe area. */
+.memory-book-stage .open-book .book-page{
+  overflow:hidden!important;
+  position:relative!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb{
+  left:var(--book-photo-x,5%)!important;
+  top:var(--book-photo-y,9%)!important;
+  width:var(--book-photo-width,36%)!important;
+  max-width:42%!important;
+  max-height:39%!important;
+}
+.memory-book-stage .open-book .book-page .book-thumb img{
+  width:100%!important;
+  height:auto!important;
+  max-height:calc(100% - 12px)!important;
+  object-fit:contain!important;
+}
+@media(max-width:650px){
+  .memory-book-stage .open-book .book-page .book-thumb{
+    max-width:43%!important;
+    max-height:39%!important;
+  }
+}
