@@ -98,14 +98,37 @@ function App(){
     const book=openBookRef.current;
     const photo=book?.querySelector('[data-book-photo="'+(bookStep-1)+'"]');
     if(!stage||!book||!photo)return;
-    const stageRect=stage.getBoundingClientRect(),bookRect=book.getBoundingClientRect(),photoRect=photo.getBoundingClientRect();
+
+    // Always measure the page layout before camera zoom/translation.
+    // Measuring the previous transformed position causes cumulative drift.
+    const oldTransform=book.style.getPropertyValue('transform');
+    const oldTransformPriority=book.style.getPropertyPriority('transform');
+    const oldTransition=book.style.getPropertyValue('transition');
+    const oldTransitionPriority=book.style.getPropertyPriority('transition');
+    book.style.setProperty('transition','none','important');
+    book.style.setProperty('transform','none','important');
+    book.getBoundingClientRect();
+
+    const stageRect=stage.getBoundingClientRect();
+    const bookRect=book.getBoundingClientRect();
+    const photoRect=photo.getBoundingClientRect();
+
+    if(oldTransform)book.style.setProperty('transform',oldTransform,oldTransformPriority);
+    else book.style.removeProperty('transform');
+    if(oldTransition)book.style.setProperty('transition',oldTransition,oldTransitionPriority);
+    else book.style.removeProperty('transition');
+
     if(!stageRect.width||!bookRect.width||!photoRect.width)return;
     const targetScale=Math.min((stageRect.width*.76)/photoRect.width,(stageRect.height*.66)/photoRect.height,4.2);
-    const sx=stageRect.left+stageRect.width/2,sy=stageRect.top+stageRect.height/2;
-    const bx=bookRect.left+bookRect.width/2,by=bookRect.top+bookRect.height/2;
-    const px=photoRect.left+photoRect.width/2,py=photoRect.top+photoRect.height/2;
-    book.style.setProperty('--book-focus-x',(sx-bx-(px-bx)*targetScale)+'px');
-    book.style.setProperty('--book-focus-y',(sy-by-(py-by)*targetScale)+'px');
+    const stageCenterX=stageRect.left+stageRect.width/2;
+    const stageCenterY=stageRect.top+stageRect.height/2;
+    const bookCenterX=bookRect.left+bookRect.width/2;
+    const bookCenterY=bookRect.top+bookRect.height/2;
+    const photoCenterX=photoRect.left+photoRect.width/2;
+    const photoCenterY=photoRect.top+photoRect.height/2;
+
+    book.style.setProperty('--book-focus-x',(stageCenterX-bookCenterX-(photoCenterX-bookCenterX)*targetScale)+'px');
+    book.style.setProperty('--book-focus-y',(stageCenterY-bookCenterY-(photoCenterY-bookCenterY)*targetScale)+'px');
     book.style.setProperty('--book-focus-scale',String(targetScale));
   },[viewerPhase,bookStep,bookSpread,viewer?.photos?.length]);
   useEffect(()=>{if(!viewer||viewerPhase!=='intro'||viewer.album.slug==='us-at-graduation')return;const t=window.setTimeout(()=>setViewerPhase('photo'),4200);return()=>window.clearTimeout(t)},[viewer,viewerPhase]);
