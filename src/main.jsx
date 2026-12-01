@@ -306,7 +306,7 @@ function App(){
     // Rotation signs alternate to prevent neighboring photos leaning the same way.
     const positions=[
       {x:3,y:7,w:34,a:-13},{x:39,y:19,w:35,a:8},{x:70,y:5,w:27,a:-16},
-      {x:7,y:57,w:31,a:11},{x:39,y:63,w:34,a:-6},{x:70,y:49,w:27,a:15}
+      {x:7,y:53,w:31,a:11},{x:39,y:57,w:34,a:-6},{x:70,y:47,w:27,a:15}
     ];
     const p=positions[index%positions.length];
     const seed=String(photo.id||photo.storage_path||index).split('').reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7);
