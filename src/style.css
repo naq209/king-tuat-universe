@@ -1105,3 +1105,21 @@ button:focus-visible, a:focus-visible {
   .memory-book-stage .book-topline,
   .memory-book-stage .book-bottomline{font-size:clamp(6px,1.45vh,9px)!important}
 }
+
+
+/* Replace an existing album image from the device, alongside photo ordering controls. */
+.reorder-actions .photo-replace-button{
+  width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;
+  border:1px solid rgba(198,166,107,.28);border-radius:50%;
+  background:transparent;color:#d7c08f;cursor:pointer;
+  transition:all .28s;position:relative;margin:0;padding:0;
+}
+.reorder-actions .photo-replace-button:hover{
+  transform:translateY(-2px);border-color:#e5c782;
+  background:rgba(198,166,107,.12);box-shadow:0 5px 15px rgba(198,166,107,.12);
+}
+.reorder-actions .photo-replace-button input{display:none}
+.reorder-actions .photo-replace-button:has(input:disabled){opacity:.35;pointer-events:none}
+@media(max-width:520px){
+  .reorder-actions .photo-replace-button{width:27px;height:27px;flex-basis:27px}
+}
