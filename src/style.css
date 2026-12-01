@@ -1008,3 +1008,9 @@ button:focus-visible, a:focus-visible {
 .memory-book-stage .open-book .book-thumb{z-index:2}
 .memory-book-stage .open-book .book-thumb img{background:#e8dcc7!important;border-color:#fff8e9!important;box-shadow:0 4px 12px rgba(57,38,20,.24)!important}
 @media(max-width:650px){.memory-book-stage .open-book{border-width:1px!important}.memory-book-stage .open-book .book-page:before{inset:6px}}
+
+
+/* Treasure reveal: warm full-screen light, animated only with opacity for Safari. */
+.treasure-flash{position:fixed;inset:0;z-index:99999;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#fffef5 0%,#fff8df 42%,#f9e6b9 100%);opacity:0;animation:treasure-reveal-flash 2.65s linear both}
+@keyframes treasure-reveal-flash{0%{opacity:0}28.3%{opacity:.99}66%{opacity:.99}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.treasure-flash{animation-duration:.01ms}}
