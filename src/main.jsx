@@ -225,9 +225,13 @@ function App(){
     </div>}
     <div className={introReady?"blackout gone":"blackout"} aria-hidden="true"/>
     <section className="members-section" id="members">
-      <div className="members-heading"><div><span className="members-eyebrow">THE PEOPLE BEHIND THE STORY</span><h2>Thirteen souls.<br/><em>One unforgettable story.</em></h2><p>Every face holds a chapter. Every chapter belongs here.</p></div><span className="members-count">13 <i>MEMBERS</i></span></div>
-      <div className="members-grid">{members.map((member,i)=><article className={`member-card member-card-${i+1}`} key={member.name}><div className="member-photo"><img src={getMemberImage(member)} alt={member.name} loading="lazy"/><span className="member-index">{String(i+1).padStart(2,'0')}</span></div><div className="member-meta"><h3>{member.name}</h3><p>{member.role}</p></div></article>)}</div>
-      <div className="members-footnote"><span>KING TUẤT · THE PEOPLE BEHIND THE STORY</span><span>01 — 13</span></div>
+      <div className="members-wall">
+        <div className="members-heading"><div><span className="members-eyebrow">THE PEOPLE BEHIND THE STORY</span><h2>THE PEOPLE<br/><em>BEHIND THE STORY</em></h2><p>13 souls. 1 journey. A timeless bond.</p></div></div>
+        {members.map((member,i)=><article className={`member-card member-card-${i+1}`} key={member.name}><div className="member-photo"><img src={getMemberImage(member)} alt={member.name} loading="lazy"/><span className="member-index">{String(i+1).padStart(2,'0')}</span></div><div className="member-meta"><h3>{member.name}</h3><p>✦ {member.role}</p></div></article>)}
+        <div className="members-side-mark">✦ <span>KING TUẤT</span></div>
+        <div className="members-wall-foot"><span>KING TUẤT · FOREVER TOGETHER</span><span>✧ &nbsp; ✦ &nbsp; ✧</span></div>
+      </div>
+      <div className="members-pagination"><span>01 / 13</span><i>←</i><i>→</i></div>
     </section>
     <main id="albums">
       <section className="section-head reveal"><div><div className="eyebrow">THE KING TUẤT ARCHIVE</div><h2>The memories</h2><p>Mỗi album là một chương nhỏ trong câu chuyện của chúng ta.</p></div><div className="stat"><b>{photoCount}</b><span>photos saved</span></div></section>
