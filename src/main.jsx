@@ -59,16 +59,15 @@ function App(){
   const openBookRef=useRef(null);
   const [session,setSession]=useState(null), [isAdmin,setIsAdmin]=useState(false), [adminOpen,setAdminOpen]=useState(false);
   const [email,setEmail]=useState(''), [notice,setNotice]=useState(''), [loading,setLoading]=useState(false);
-  const [musicUrl,setMusicUrl]=useState(''), [musicEnabled,setMusicEnabled]=useState(false), [musicPlaylist,setMusicPlaylist]=useState([]), [currentMusicIndex,setCurrentMusicIndex]=useState(0);
-  const musicAudioRefs=useRef([]), musicEngineRef=useRef({active:0,index:0,crossfading:false,raf:null});
+  const [musicUrl,setMusicUrl]=useState(''), [musicEnabled,setMusicEnabled]=useState(false);
   const [introReady,setIntroReady]=useState(false), [story,setStory]=useState(null), [storyStep,setStoryStep]=useState(0);
   const [visited,setVisited]=useState({});
   const [hasEntered,setHasEntered]=useState(false);
   const [gateLeaving,setGateLeaving]=useState(false);
-  function enterKingTuat(){setGateLeaving(true);setHasEntered(true);if(musicPlaylist.length){setMusicEnabled(true);startMusicPlaylist(0,0)}}
+  function enterKingTuat(){setGateLeaving(true);window.setTimeout(()=>setHasEntered(true),850)}
   const [newTitle,setNewTitle]=useState(''), [newDesc,setNewDesc]=useState('');
   const [selectedAlbum,setSelectedAlbum]=useState(''), [caption,setCaption]=useState(''), [photoTitles,setPhotoTitles]=useState({});
-  const fileRef=useRef(null), musicRef=useRef(null), bookTouchStartRef=useRef(null), suppressBookClickRef=useRef(false);
+  const audioRef=useRef(null), fileRef=useRef(null), musicRef=useRef(null), bookTouchStartRef=useRef(null), suppressBookClickRef=useRef(false);
   const notify=(s)=>{setNotice(s);setTimeout(()=>setNotice(''),4200)};
 
   useEffect(()=>{const timer=setTimeout(()=>setIntroReady(true),1000);return()=>clearTimeout(timer)},[]);
@@ -109,7 +108,7 @@ function App(){
   },[viewerPhase,bookStep,bookSpread,bookPhotos.length]);
   useEffect(()=>{if(!viewer||viewerPhase!=='intro'||viewer.album.slug==='us-at-graduation')return;const t=window.setTimeout(()=>setViewerPhase('photo'),4200);return()=>window.clearTimeout(t)},[viewer,viewerPhase]);
   useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(1);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer,viewerPhase,isTransitioning,index]);
-  useEffect(()=>{if(!musicEnabled){musicAudioRefs.current.forEach(a=>a?.pause());if(musicEngineRef.current.raf)cancelAnimationFrame(musicEngineRef.current.raf)}else if(hasEntered&&musicPlaylist.length&&!musicAudioRefs.current[musicEngineRef.current.active]?.src){startMusicPlaylist(0,0)}},[musicEnabled,hasEntered,musicPlaylist.length]);
+  useEffect(()=>{if(audioRef.current){audioRef.current.volume=.28;if(musicEnabled&&musicUrl)audioRef.current.play().catch(()=>{});else audioRef.current.pause()}},[musicEnabled,musicUrl]);
 
   async function loadPublic(){
     if(!supabase)return;
@@ -121,9 +120,7 @@ function App(){
     ]);
     if(!ae&&a){setAlbums(a);setSelectedAlbum(current=>current||a[0]?.id||'');}
     if(!pe&&p)setPhotos(p);
-    const {data:playlistSetting}=await supabase.from('site_settings').select('*').eq('key','soundtrack_playlist').maybeSingle();
-    if(playlistSetting?.value){try{const parsed=JSON.parse(playlistSetting.value);if(Array.isArray(parsed)){setMusicPlaylist(parsed);setMusicUrl(parsed[0]?.url||'')}}catch(error){console.error('Could not read soundtrack playlist',error)}}
-    else if(s?.value){setMusicUrl(s.value);setMusicPlaylist([{id:'legacy-track',name:'Soundtrack',url:s.value,path:null}])}
+    if(s?.value){setMusicUrl(s.value);setMusicEnabled(true)}
     if(!me&&m?.value){try{const savedMembers=JSON.parse(m.value);if(Array.isArray(savedMembers)&&savedMembers.length){setMembers(savedMembers);setMemberNameDrafts({})}}catch(error){console.error('Could not read member profiles',error)}}
   }
   async function checkAdmin(){
@@ -213,53 +210,14 @@ function App(){
     setMemberNameDrafts(current=>{const next={...current};delete next[member.name];return next});
     notify(`Đã đổi tên thành ${nextName}.`);
   }
-  async function saveMusicPlaylist(next){
-    const {error}=await supabase.from('site_settings').upsert({key:'soundtrack_playlist',value:JSON.stringify(next),updated_at:new Date().toISOString()});
-    if(error){notify('Không thể lưu danh sách nhạc: '+error.message);return false}
-    const activeId=musicPlaylist[musicEngineRef.current.index]?.id;const preservedIndex=next.findIndex(track=>track.id===activeId);if(preservedIndex>=0){musicEngineRef.current.index=preservedIndex;setCurrentMusicIndex(preservedIndex)}
-    setMusicPlaylist(next);setMusicUrl(next[0]?.url||'');return true;
-  }
   async function uploadMusic(e){
-    const files=[...e.target.files||[]].filter(file=>file.type.startsWith('audio/'));if(!files.length)return;
-    setLoading(true);const next=[...musicPlaylist];let added=0;
-    for(const file of files){
-      const path=`soundtrack/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'-')}`;
-      const {error}=await supabase.storage.from('soundtrack').upload(path,file,{upsert:false});
-      if(error){notify('Không tải được '+file.name+': '+error.message);continue}
-      const url=supabase.storage.from('soundtrack').getPublicUrl(path).data.publicUrl;
-      next.push({id:crypto.randomUUID(),name:file.name.replace(/\.[^.]+$/,''),url,path});added++;
-    }
-    const saved=await saveMusicPlaylist(next);setLoading(false);e.target.value='';if(saved)notify(`Đã thêm ${added} bản nhạc vào playlist.`);
-  }
-  async function reorderMusic(index,delta){
-    const next=[...musicPlaylist],to=index+delta;if(to<0||to>=next.length)return;
-    [next[index],next[to]]=[next[to],next[index]];if(await saveMusicPlaylist(next))notify('Đã cập nhật thứ tự phát nhạc.');
-  }
-  async function deleteMusicTrack(track){
-    if(!confirm(`Xóa bản nhạc “${track.name}” khỏi playlist?`))return;
-    const next=musicPlaylist.filter(item=>item.id!==track.id);if(track.path)await supabase.storage.from('soundtrack').remove([track.path]);
-    if(await saveMusicPlaylist(next)){setCurrentMusicIndex(0);musicAudioRefs.current.forEach(a=>{if(a){a.pause();a.removeAttribute('src');a.load()}});musicEngineRef.current={active:0,index:0,crossfading:false,raf:null};notify('Đã xóa bản nhạc.')}
-  }
-  function startMusicPlaylist(index=0,deck=0){
-    if(!musicPlaylist.length)return;const audio=musicAudioRefs.current[deck];if(!audio)return;
-    const safeIndex=((index%musicPlaylist.length)+musicPlaylist.length)%musicPlaylist.length,engine=musicEngineRef.current;
-    if(engine.raf)cancelAnimationFrame(engine.raf);musicAudioRefs.current.forEach((item,i)=>{if(item&&i!==deck){item.pause();item.volume=0}});
-    engine.active=deck;engine.index=safeIndex;engine.crossfading=false;setCurrentMusicIndex(safeIndex);
-    audio.src=musicPlaylist[safeIndex].url;audio.load();audio.volume=0;
-    audio.play().then(()=>{const started=performance.now();const fade=now=>{const p=Math.min(1,(now-started)/3000);audio.volume=.28*p;if(p<1)engine.raf=requestAnimationFrame(fade);else engine.raf=null};engine.raf=requestAnimationFrame(fade)}).catch(()=>notify('Trình duyệt chưa cho phép phát nhạc. Hãy bấm Play music để thử lại.'));
-  }
-  function handleMusicTimeUpdate(deck){
-    const engine=musicEngineRef.current,audio=musicAudioRefs.current[deck];
-    if(!musicEnabled||deck!==engine.active||engine.crossfading||!audio||!Number.isFinite(audio.duration)||audio.duration<=0)return;
-    if(audio.duration-audio.currentTime<=3.05){
-      const nextDeck=1-deck,nextIndex=(engine.index+1)%musicPlaylist.length,nextAudio=musicAudioRefs.current[nextDeck];if(!nextAudio||!musicPlaylist.length)return;
-      engine.crossfading=true;if(engine.raf)cancelAnimationFrame(engine.raf);engine.raf=null;nextAudio.src=musicPlaylist[nextIndex].url;nextAudio.load();nextAudio.volume=0;
-      nextAudio.play().then(()=>{const started=performance.now(),oldVolume=audio.volume;const fade=now=>{const p=Math.min(1,(now-started)/3000);audio.volume=oldVolume*(1-p);nextAudio.volume=.28*p;if(p<1)engine.raf=requestAnimationFrame(fade);else{audio.pause();audio.volume=0;engine.active=nextDeck;engine.index=nextIndex;engine.crossfading=false;engine.raf=null;setCurrentMusicIndex(nextIndex)}};engine.raf=requestAnimationFrame(fade)}).catch(()=>{engine.crossfading=false});
-    }
-  }
-  function handleMusicEnded(deck){
-    const engine=musicEngineRef.current;if(deck!==engine.active||engine.crossfading||!musicPlaylist.length)return;
-    startMusicPlaylist((engine.index+1)%musicPlaylist.length,1-deck);
+    const file=e.target.files?.[0];if(!file)return;
+    const path=`soundtrack/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'-')}`;
+    const {error}=await supabase.storage.from('soundtrack').upload(path,file,{upsert:true});
+    if(error){notify(error.message);return}
+    const url=supabase.storage.from('soundtrack').getPublicUrl(path).data.publicUrl;
+    const {error:se}=await supabase.from('site_settings').upsert({key:'soundtrack_url',value:url,updated_at:new Date().toISOString()});
+    if(se){notify(se.message);return}setMusicUrl(url);setMusicEnabled(true);notify('Đã cập nhật nhạc nền.');
   }
   function openAlbum(album,originEl){const list=getAlbumPhotos(album.id);if(!list.length){notify('Album này chưa có ảnh.');return}const isBook=album.slug==='us-at-graduation';bookMorphSourceRef.current=isBook&&originEl?(()=>{const r=originEl.getBoundingClientRect();return{left:r.left,top:r.top,width:r.width,height:r.height}})():null;setViewer({album,photos:list});setIndex(0);setBookStep(isBook?-1:0);setBookSpread(0);setPlaying(false);setIsTransitioning(false);setViewerPhase(isBook?'book':'intro')}
   function closeViewer(){setViewer(null);setIsTransitioning(false);setBookStep(0);setBookSpread(0);setViewerPhase('photo')}
@@ -332,12 +290,12 @@ function App(){
         <h3><ImagePlus size={17}/> Upload photos</h3><label>Choose album</label><select value={selectedAlbum||albums[0]?.id||''} onChange={e=>setSelectedAlbum(e.target.value)}>{albums.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select><label>Caption (optional)</label><input value={caption} onChange={e=>setCaption(e.target.value)} placeholder="A little note about this moment..."/><label className="upload-button"><Upload size={16}/> Choose photos<input ref={fileRef} type="file" accept="image/*" multiple onChange={uploadPhotos}/></label>
         <h3><ArrowUpDown size={17}/> Arrange album photos</h3><p className="muted">Chọn album ở phía trên, sau đó dùng mũi tên để đưa ảnh lên trước hoặc xuống sau. Thứ tự này cũng là thứ tự trình chiếu.</p><div className="reorder-album-list">{getAlbumPhotos(selectedAlbum||albums[0]?.id).map((p,i)=><div className="reorder-photo" key={p.id}><span className="reorder-number">{String(i+1).padStart(2,'0')}</span><img src={getImage(p.storage_path)} alt={p.caption||'Album photo'} loading="lazy" decoding="async"/><div className="reorder-title-edit"><input aria-label="Photo title" value={photoTitles[p.id]??p.caption??''} onChange={e=>setPhotoTitles(current=>({...current,[p.id]:e.target.value}))} placeholder="Nhập title cho ảnh..."/><button className="save-photo-title" disabled={loading||(photoTitles[p.id]??p.caption??'')===(p.caption??'')} onClick={()=>savePhotoTitle(p)} title="Save title"><Save size={14}/></button></div><div className="reorder-actions"><button disabled={loading||i===0} onClick={()=>reorderPhoto(p.id,-1)} title="Move up" aria-label="Move up"><ArrowUp size={15}/></button><button disabled={loading||i===getAlbumPhotos(selectedAlbum||albums[0]?.id).length-1} onClick={()=>reorderPhoto(p.id,1)} title="Move down" aria-label="Move down"><ArrowDown size={15}/></button></div></div>)}{getAlbumPhotos(selectedAlbum||albums[0]?.id).length===0&&<p className="muted">Album này chưa có ảnh để sắp xếp.</p>}</div>
         <h3><Plus size={17}/> Create an album</h3><form onSubmit={createAlbum}><input required value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Album name"/><input value={newDesc} onChange={e=>setNewDesc(e.target.value)} placeholder="Short description"/><button className="solid">Create album</button></form>
-        <h3><Music2 size={17}/> Soundtrack playlist</h3><p className="muted">Tải nhiều bản nhạc và sắp xếp thứ tự phát. Bản số 01 sẽ phát ngay khi khách bấm “Come Meet Us All”. Mỗi bài fade-in 3 giây và fade-out 3 giây; hai bài chồng nhẹ lên nhau để không có khoảng lặng.</p><label className="upload-button"><Music2 size={16}/> Add audio tracks<input type="file" accept="audio/*" multiple disabled={loading} onChange={uploadMusic}/></label><div className="music-admin-list">{musicPlaylist.map((track,i)=><div className="music-admin-row" key={track.id}><span className="music-order">{String(i+1).padStart(2,'0')}</span><Music2 size={15}/><span className="music-track-name" title={track.name}>{track.name}</span><div className="music-track-actions"><button disabled={loading||i===0} onClick={()=>reorderMusic(i,-1)} title="Move up"><ArrowUp size={14}/></button><button disabled={loading||i===musicPlaylist.length-1} onClick={()=>reorderMusic(i,1)} title="Move down"><ArrowDown size={14}/></button><button disabled={loading} onClick={()=>deleteMusicTrack(track)} title="Delete"><Trash2 size={14}/></button></div></div>)}{musicPlaylist.length===0&&<p className="muted">Chưa có bản nhạc nào. Bản nhạc đầu tiên được thêm sẽ phát đầu tiên.</p>}</div>
+        <h3><Music2 size={17}/> Soundtrack</h3><p className="muted">Tải lên bản nhạc mà nhóm bạn có quyền sử dụng. Khách truy cập có thể bật nhạc bằng nút bên dưới.</p><label className="upload-button"><Music2 size={16}/> Upload audio<input type="file" accept="audio/*" onChange={uploadMusic}/></label>
         <h3><Trash2 size={17}/> Recent photos</h3><div className="admin-photo-list">{photos.slice(0,12).map(p=><div key={p.id}><img src={getImage(p.storage_path)} loading="lazy" decoding="async" alt=""/><span>{albums.find(a=>a.id===p.album_id)?.title||'Album'}</span><button onClick={()=>deletePhoto(p)} title="Delete"><Trash2 size={14}/></button></div>)}</div>
       </div>}
       <div className="admin-foot">Public can view · Approved admins can upload and manage</div>
     </div></div>}
-    {musicPlaylist.length>0&&<><audio ref={el=>musicAudioRefs.current[0]=el} preload="auto" onTimeUpdate={()=>handleMusicTimeUpdate(0)} onEnded={()=>handleMusicEnded(0)}/><audio ref={el=>musicAudioRefs.current[1]=el} preload="auto" onTimeUpdate={()=>handleMusicTimeUpdate(1)} onEnded={()=>handleMusicEnded(1)}/>{hasEntered&&<button className="music-fab" onClick={()=>{if(musicEnabled)setMusicEnabled(false);else{setMusicEnabled(true);const engine=musicEngineRef.current,a=musicAudioRefs.current[engine.active];if(a?.src){a.play().catch(()=>{});a.volume=.28}else startMusicPlaylist(currentMusicIndex,engine.active)}}} title="Toggle soundtrack">{musicEnabled?<Pause size={17}/>:<Music2 size={17}/>}<span>{musicEnabled?'Music on':'Play music'}</span></button>}</>}
+    {musicUrl&&<><audio ref={audioRef} src={musicUrl} loop/><button className="music-fab" onClick={()=>setMusicEnabled(v=>!v)} title="Toggle soundtrack">{musicEnabled?<Pause size={17}/>:<Music2 size={17}/>}<span>{musicEnabled?'Music on':'Play music'}</span></button></>}
     {notice&&<div className="toast">{notice}</div>}
     {!configured&&<div className="preview-banner">PREVIEW MODE · Connect Supabase to publish real albums and uploads</div>}
   </div>
