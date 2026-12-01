@@ -966,3 +966,34 @@ button:focus-visible, a:focus-visible {
 .brand:hover{opacity:.9;transform:translateY(-1px)}
 .brand-logo{width:34px;height:34px;object-fit:contain;display:block;filter:drop-shadow(0 0 7px rgba(214,174,94,.24))}
 @media(max-width:520px){.brand{gap:7px}.brand-logo{width:29px;height:29px}}
+
+
+/* Safari-friendly Graduation rendering: preserve visual detail while reducing live filters during 3D motion. */
+.cinema-lightbox.phase-book{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(5,5,7,.97)!important}
+.graduation-book-object{filter:none!important;-webkit-filter:none!important;transform-style:preserve-3d}
+.graduation-page-block{box-shadow:10px 16px 22px rgba(0,0,0,.42)!important}
+.graduation-cover-hinge{-webkit-backface-visibility:hidden;backface-visibility:hidden;filter:none!important;-webkit-filter:none!important}
+.memory-book-stage.book-moving .graduation-cover-hinge{will-change:transform;animation:graduation-cover-open 1.68s cubic-bezier(.42,0,.22,1) forwards!important}
+@keyframes graduation-cover-open{0%{transform:translateZ(8px) rotateY(0deg)}38%{transform:translateZ(14px) rotateY(-48deg)}100%{transform:translateZ(0) rotateY(-166deg)}}
+/* Fade UI without animated blur: opacity and transform stay compositor-friendly. */
+.memory-book-stage .graduation-open-hint{animation-name:graduation-hint-in-smooth!important}
+@keyframes graduation-hint-in-smooth{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.memory-book-stage.book-moving .book-topline,.memory-book-stage.book-moving .book-bottomline,.memory-book-stage.book-moving .graduation-open-hint{animation:graduation-ui-fade-out-smooth .38s ease both!important}
+@keyframes graduation-ui-fade-out-smooth{from{opacity:1}to{opacity:0}}
+.memory-book-stage .open-book{animation:graduation-spread-reveal-smooth .7s cubic-bezier(.22,.72,.2,1) both!important}
+@keyframes graduation-spread-reveal-smooth{from{opacity:0}to{opacity:1}}
+.memory-book-stage .open-book.book-reading{animation:none!important}
+.memory-book-stage .book-turning .book-page.book-right{filter:none!important;-webkit-filter:none!important;animation:graduation-page-turn-smooth 1.18s cubic-bezier(.42,0,.22,1) both!important}
+@keyframes graduation-page-turn-smooth{from{transform:perspective(1400px) rotateY(0deg)}to{transform:perspective(1400px) rotateY(-165deg)}}
+@media(max-width:650px){
+ .graduation-book-object{filter:none!important;-webkit-filter:none!important}
+ .memory-book-stage{background:radial-gradient(ellipse at 50% 48%,rgba(151,91,43,.18),transparent 48%),#100c08!important}
+ .memory-book-stage .open-book{will-change:transform}
+}
+@supports (-webkit-touch-callout:none){
+ .cinema-lightbox.phase-book,.admin-overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .graduation-book-object,.graduation-cover-hinge,.memory-book-stage .open-book{-webkit-filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .memory-book-stage.book-moving .graduation-cover-hinge,.memory-book-stage .open-book,.memory-book-stage .book-turning .book-page.book-right{animation:none!important;will-change:auto!important}
+}
