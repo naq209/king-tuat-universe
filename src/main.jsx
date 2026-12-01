@@ -292,7 +292,7 @@ function App(){
     if(bookStep===-1){setIsTransitioning(true);setBookStep(-2);window.setTimeout(()=>{setBookStep(0);setIsTransitioning(false)},1700);return}
     if(bookStep===-2)return;
     if(bookStep===0){if(!spreadEnd){setViewerPhase('outro');return}setBookStep(1);setIndex(bookStart);return}
-    if(bookStep>0&&bookStep<spreadEnd){setIsTransitioning(true);window.setTimeout(()=>{setBookStep(step=>step+1);setIndex(bookStart+bookStep);setIsTransitioning(false)},1080);return}
+    if(bookStep>0&&bookStep<spreadEnd){setBookStep(step=>step+1);setIndex(bookStart+bookStep);return}
     if(bookStep===spreadEnd){setIsTransitioning(true);window.setTimeout(()=>{setBookStep(spreadEnd+1);setIsTransitioning(false)},1080);return}
     if(bookStart+spreadEnd<viewer.photos.length){setIsTransitioning(true);window.setTimeout(()=>{setBookSpread(spread=>spread+1);setBookStep(0);setIndex(bookStart+spreadEnd);setIsTransitioning(false)},1050);return}
     setViewerPhase('outro');
