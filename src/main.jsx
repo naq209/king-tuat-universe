@@ -232,7 +232,14 @@ function App(){
           <filter id="bookShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="13"/></filter>
           <filter id="bookGlow"><feGaussianBlur stdDeviation="5"/></filter>
         </defs>
-        <ellipse cx="385" cy="435" rx="310" ry="35" fill="#000" opacity=".7" filter="url(#bookShadow)"/>
+        <ellipse cx="390" cy="438" rx="306" ry="28" fill="#000" opacity=".82" filter="url(#bookShadow)"/>
+        {/* visible page-block thickness and leather cover edges create a true dimensional silhouette */}
+        <path d="M94 395 Q235 345 374 419 L382 447 Q235 374 96 424Z" fill="#4a351d" stroke="#c39d5d" strokeWidth="2"/>
+        <path d="M382 419 Q527 344 666 370 L673 399 Q526 374 383 447Z" fill="#382817" stroke="#b18a4d" strokeWidth="2"/>
+        <path d="M105 382 Q237 333 371 407 L374 418 Q236 347 99 397Z" fill="#e6d3ac" opacity=".88"/>
+        <path d="M395 407 Q527 333 656 361 L666 370 Q525 344 391 418Z" fill="#d6c095" opacity=".82"/>
+        <path d="M78 142 Q235 85 374 164 L383 434 Q231 350 95 402Z" fill="url(#bookCover)" stroke="#b99557" strokeWidth="4"/>
+        <path d="M682 127 Q526 78 380 164 L383 434 Q526 345 666 391Z" fill="url(#bookCover)" stroke="#c5a66b" strokeWidth="4"/>
         <path d="M78 142 Q235 85 374 164 L383 434 Q231 350 95 402Z" fill="url(#bookCover)" stroke="#b99557" strokeWidth="4"/>
         <path d="M682 127 Q526 78 380 164 L383 434 Q526 345 666 391Z" fill="url(#bookCover)" stroke="#c5a66b" strokeWidth="4"/>
         <path d="M98 155 Q239 105 365 181 L374 405 Q239 340 111 381Z" fill="url(#pageShade)" stroke="#ead7ae" strokeWidth="2"/>
@@ -253,7 +260,14 @@ function App(){
           <filter id="penGlow"><feGaussianBlur stdDeviation="4"/></filter>
         </defs>
         <g transform="translate(28 16) rotate(-8 350 75)">
+          <ellipse cx="358" cy="89" rx="282" ry="13" fill="#000" opacity=".65" filter="url(#penGlow)"/>
+          {/* rounded barrel underside and cylindrical side wall */}
+          <path d="M82 75 Q64 87 82 96 L635 96 Q674 84 635 75Z" fill="#17130c" stroke="#6e542d" strokeWidth="2"/>
           <path d="M82 82 Q64 72 82 61 L635 61 Q674 72 635 84Z" fill="url(#penBody)" stroke="#c4a266" strokeWidth="2"/>
+          <ellipse cx="83" cy="72" rx="18" ry="11" fill="#9a743a" stroke="#e6c887" strokeWidth="2"/>
+          <ellipse cx="635" cy="72" rx="34" ry="12" fill="#4a361b" stroke="#e5c887" strokeWidth="2"/>
+          <path d="M635 61 Q681 71 635 84 L618 73Z" fill="url(#penMetal)" stroke="#e4ca91" strokeWidth="2"/>
+          <path d="M635 61 Q681 71 635 84" fill="none" stroke="#fff2cb" strokeWidth="2"/>
           <path d="M105 62 L605 62" stroke="#fff0c4" strokeWidth="2" opacity=".75" filter="url(#penGlow)"/>
           <path d="M105 62 L605 62" stroke="#f5dfad" strokeWidth="1" opacity=".75"/>
           <path d="M145 60 L145 85 M158 61 L158 84 M585 61 L585 84" stroke="url(#penMetal)" strokeWidth="5"/>
