@@ -289,7 +289,7 @@ function App(){
   function advanceBook(){
     if(!viewer||isTransitioning)return;
     const spreadEnd=bookPhotos.length;
-    if(bookStep===-1){setIsTransitioning(true);setBookStep(-2);window.setTimeout(()=>{setBookStep(0);setIsTransitioning(false)},1450);return}
+    if(bookStep===-1){setIsTransitioning(true);setBookStep(-2);window.setTimeout(()=>{setBookStep(0);setIsTransitioning(false)},1700);return}
     if(bookStep===-2)return;
     if(bookStep===0){if(!spreadEnd){setViewerPhase('outro');return}setBookStep(1);setIndex(bookStart);return}
     if(bookStep>0&&bookStep<spreadEnd){setIsTransitioning(true);window.setTimeout(()=>{setBookStep(step=>step+1);setIndex(bookStart+bookStep);setIsTransitioning(false)},1080);return}
