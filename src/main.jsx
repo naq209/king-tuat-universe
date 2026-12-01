@@ -324,11 +324,15 @@ function App(){
     if(bookStep===0){if(!spreadEnd){setViewerPhase('outro');return}setBookStep(1);setIndex(bookStart);return}
     if(bookStep>0&&bookStep<spreadEnd){setBookStep(step=>step+1);setIndex(bookStart+bookStep);return}
     if(bookStep===spreadEnd){
-      if(bookStart+spreadEnd>=viewer.photos.length){setViewerPhase('outro');return}
-      // Flip the page in the same tap that finishes the spread; keep the old
-      // spread mounted until the 3D turn completes, then reveal the next one.
-      setIsTransitioning(true);
+      // First tap after the final photo only returns the camera to the full spread.
       setBookStep(spreadEnd+1);
+      return;
+    }
+    if(bookStep===spreadEnd+1){
+      // A separate second tap turns the page (or finishes the final spread).
+      if(bookStart+spreadEnd>=viewer.photos.length){setViewerPhase('outro');return}
+      setIsTransitioning(true);
+      setBookStep(spreadEnd+2);
       window.setTimeout(()=>{
         setBookSpread(spread=>spread+1);
         setBookStep(0);
