@@ -920,15 +920,3 @@ button:focus-visible, a:focus-visible {
 @media(prefers-reduced-motion:reduce){
   .memory-book-stage .open-book{transition:none!important;will-change:auto}
 }
-
-
-/* Soundtrack playlist controls */
-.music-admin-list{display:flex;flex-direction:column;gap:7px;margin:12px 0 22px}
-.music-admin-row{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 11px;border:1px solid rgba(211,174,102,.2);background:rgba(255,255,255,.025);border-radius:8px;color:#d8c8a8}
-.music-order{font:600 10px Manrope,sans-serif;letter-spacing:1px;color:#c9a86b;min-width:22px}
-.music-track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12px Manrope,sans-serif;color:#eee4d2}
-.music-track-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.music-track-actions button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid rgba(211,174,102,.2);border-radius:6px;background:rgba(0,0,0,.18);color:#d8bd83;cursor:pointer;transition:background .22s,border-color .22s,color .22s,transform .22s}
-.music-track-actions button:hover:not(:disabled){background:rgba(211,174,102,.16);border-color:#c9a86b;color:#fff0cf;transform:translateY(-1px)}
-.music-track-actions button:disabled{opacity:.28;cursor:not-allowed}
-@media(max-width:520px){.music-admin-row{gap:7px;padding:8px}.music-track-actions{gap:2px}.music-track-actions button{width:25px;height:27px}}
