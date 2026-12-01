@@ -1008,3 +1008,15 @@ button:focus-visible, a:focus-visible {
 .treasure-flash{position:fixed;inset:0;z-index:99999;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,#fffef5 0%,#fff8df 42%,#f9e6b9 100%);opacity:0;animation:treasure-reveal-flash 2.65s linear both}
 @keyframes treasure-reveal-flash{0%{opacity:0}28.3%{opacity:.99}66%{opacity:.99}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.treasure-flash{animation-duration:.01ms}}
+
+
+/* Accurate camera framing from measured photo offsets, including handmade rotations. */
+.memory-book-stage .open-book[data-focus="1"],
+.memory-book-stage .open-book[data-focus="2"],
+.memory-book-stage .open-book[data-focus="3"],
+.memory-book-stage .open-book[data-focus="4"],
+.memory-book-stage .open-book[data-focus="5"]{
+  transform:translate3d(var(--book-focus-x,0px),var(--book-focus-y,0px),0) scale(var(--book-focus-scale,1))!important;
+  transform-origin:center center!important;
+  transition:transform 1.12s cubic-bezier(.42,0,.58,1)!important;
+}
