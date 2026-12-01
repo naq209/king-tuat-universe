@@ -436,3 +436,17 @@ button:focus-visible, a:focus-visible {
 
 /* The welcome gate is the only visible first-visit intro; keep the legacy overlay behind it hidden. */
 .entry-gate~.blackout{display:none!important}
+
+
+/* Admin controls for replacing the 13 member portraits */
+.member-admin-list{display:flex;flex-direction:column;gap:9px;margin:13px 0 28px}
+.member-admin-row{display:flex;align-items:center;gap:11px;padding:9px;background:#0b0b09;border:1px solid rgba(198,166,107,.18);border-radius:3px;min-width:0}
+.member-admin-row>img{width:48px;height:58px;flex:0 0 48px;object-fit:cover;border:1px solid rgba(198,166,107,.32);filter:grayscale(.35) sepia(.12)}
+.member-admin-name{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.member-admin-name b{font:500 17px 'Cormorant Garamond',serif;color:#eadfc9}
+.member-admin-name span{font:400 9px Manrope,sans-serif;color:#938875;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member-image-upload{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;padding:9px 10px!important;margin:0!important;border:1px solid rgba(198,166,107,.4);border-radius:2px;background:rgba(198,166,107,.08);color:#e4d1a9!important;font:600 9px Manrope,sans-serif;letter-spacing:.4px;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.member-image-upload:hover{background:rgba(198,166,107,.16);border-color:#d9bd83;transform:translateY(-1px)}
+.member-image-upload input{display:none!important}
+.member-image-upload:has(input:disabled){opacity:.5;pointer-events:none}
+@media(max-width:380px){.member-admin-row{gap:7px;padding:7px}.member-admin-row>img{width:42px;height:52px;flex-basis:42px}.member-image-upload{padding:8px 7px!important;font-size:8px}}
