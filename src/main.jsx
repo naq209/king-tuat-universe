@@ -334,21 +334,29 @@ function App(){
     if(bookStep===spreadEnd+1){
       // A separate second tap turns the page (or finishes the final spread).
       if(bookStart+spreadEnd>=viewer.photos.length){setViewerPhase('outro');return}
-      // Warm the next spread's images while the current right page is turning,
-      // so the incoming right page is ready on the very first frame.
-      viewer.photos.slice(bookStart+spreadEnd,bookStart+spreadEnd+photosPerSpread).forEach(photo=>{
+      // Decode every incoming photo BEFORE turning the page. Merely assigning
+      // image.src starts a background fetch but does not guarantee Safari has
+      // decoded the bitmap; that caused the blank right page after the leaf turn.
+      setBookInputLocked(true);
+      const nextPhotos=viewer.photos.slice(bookStart+spreadEnd,bookStart+spreadEnd+photosPerSpread);
+      Promise.all(nextPhotos.map(photo=>{
         const image=new window.Image();
         image.decoding='async';
         image.src=getImage(photo.storage_path);
+        return typeof image.decode==='function'
+          ? image.decode().catch(()=>undefined)
+          : new Promise(resolve=>{image.onload=resolve;image.onerror=resolve});
+      })).then(()=>{
+        setIsTransitioning(true);
+        setBookStep(spreadEnd+2);
+        window.setTimeout(()=>{
+          setBookSpread(spread=>spread+1);
+          setBookStep(0);
+          setIndex(bookStart+spreadEnd);
+          setIsTransitioning(false);
+          setBookInputLocked(false);
+        },1050);
       });
-      setIsTransitioning(true);
-      setBookStep(spreadEnd+2);
-      window.setTimeout(()=>{
-        setBookSpread(spread=>spread+1);
-        setBookStep(0);
-        setIndex(bookStart+spreadEnd);
-        setIsTransitioning(false);
-      },1050);
       return;
     }
   }
