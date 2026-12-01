@@ -105,7 +105,7 @@ function App(){
     book.style.setProperty('--book-focus-x',(sx-bx-(px-bx)*targetScale)+'px');
     book.style.setProperty('--book-focus-y',(sy-by-(py-by)*targetScale)+'px');
     book.style.setProperty('--book-focus-scale',String(targetScale));
-  },[viewerPhase,bookStep,bookSpread,bookPhotos.length]);
+  },[viewerPhase,bookStep,bookSpread,viewer?.photos?.length]);
   useEffect(()=>{if(!viewer||viewerPhase!=='intro'||viewer.album.slug==='us-at-graduation')return;const t=window.setTimeout(()=>setViewerPhase('photo'),4200);return()=>window.clearTimeout(t)},[viewer,viewerPhase]);
   useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(1);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer,viewerPhase,isTransitioning,index]);
   useEffect(()=>{if(audioRef.current){audioRef.current.volume=.28;if(musicEnabled&&musicUrl)audioRef.current.play().catch(()=>{});else audioRef.current.pause()}},[musicEnabled,musicUrl]);
