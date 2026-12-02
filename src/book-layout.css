@@ -71,3 +71,12 @@ button,a,input{font:inherit}
 .character-preview{width:68px;height:55px;display:grid;place-items:center;background:#e9ddc8;border:3px solid #fff5e2;font:700 28px 'Cormorant Garamond',serif}
 .character-color{width:100%;height:34px;border:1px solid #b99b6555;background:#17130f;cursor:pointer}
 .character-text-edit{width:100%;padding:9px 10px;border:1px solid #b99b6555;background:#0b0907;color:#f0e2c4;font-size:12px;outline:none}
+
+/* Mutually exclusive editing modes: inactive objects cannot receive touch or drag */
+.layout-page.edit-photo .layout-character{pointer-events:none!important;cursor:default;opacity:.92}
+.layout-page.edit-character .layout-photo{pointer-events:none!important;cursor:default}
+.layout-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 8px}
+.layout-mode-switch button{min-height:42px;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;border:1px solid #b99b654d;background:#100e0b;color:#b7a88e;font-size:8px;font-weight:700;letter-spacing:.75px;cursor:pointer;transition:all .2s ease}
+.layout-mode-switch button.active{border-color:#d2b578;background:linear-gradient(110deg,#b99b6530,#b99b6510);color:#f0d9a6;box-shadow:inset 0 0 0 1px #b99b6522,0 0 14px #b99b6515}
+.layout-mode-switch button:active{transform:translateY(1px)}
+.layout-mode-hint{margin:0 0 13px;color:#a99a7e;font-size:9px;line-height:1.6}
