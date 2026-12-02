@@ -95,7 +95,7 @@ function App(){
       const globalIndex=spread*perSpread+(side==='left'?i:leftCount+i);
       const style=layouts[photo.id]||initialLayout(photo,i,side==='right');
       return <button type="button" key={photo.id} className={'layout-photo '+(selected===photo.id?'selected':'')} style={{left:style.x+'%',top:style.y+'%',width:style.width+'%',transform:'rotate('+style.rotation+'deg)'}} onPointerDown={e=>startDrag(e,photo,side,i)} onClick={()=>setSelected(photo.id)} title="Kéo để di chuyển ảnh">
-        <img src={imageUrl(photo)} alt={photo.caption||'Album photo'} draggable="false"/><span>{photo.caption||'MOMENT '+String(globalIndex+1).padStart(2,'0')}</span><i><Move size={12}/></i>
+        <img src={imageUrl(photo)} alt={photo.caption||'Album photo'} draggable="false"/>{photo.caption?.trim()&&<span>{photo.caption}</span>}<i><Move size={12}/></i>
       </button>
     })}</div>
   }
@@ -104,14 +104,14 @@ function App(){
     {!authorized?<section className="layout-status">{status}<a href="/">Quay về website để đăng nhập Admin</a></section>:<>
       <section className="layout-workspace"><div className="layout-preview-wrap"><div className="layout-spread-nav"><button disabled={spread===0} onClick={()=>{const next=spread-1;setSpread(next);setSelected(photos[next*perSpread]?.id||null)}}><ArrowLeft size={15}/> TRANG TRƯỚC</button><span>SPREAD {spread+1} / {spreadCount}</span><button disabled={spread>=spreadCount-1} onClick={()=>{const next=spread+1;setSpread(next);setSelected(photos[next*perSpread]?.id||null)}}>TRANG SAU <ArrowRight size={15}/></button></div><div className="layout-book">{renderPage(left,'left')}<div className="layout-spine"/>{renderPage(right,'right')}</div><p className="layout-hint">Kéo trực tiếp ảnh trên trang sách để thay đổi vị trí · Chọn ảnh để chỉnh kích cỡ và góc nghiêng</p></div>
       <aside className="layout-controls"><div className="control-heading"><ShieldCheck size={16}/><span>PHOTO SETTINGS</span></div>
-        {selectedPhoto&&current?<><div className="selected-photo"><img src={imageUrl(selectedPhoto)} alt="Selected"/><div><b>{selectedPhoto.caption||'Ảnh '+String(selectedIndex+1).padStart(2,'0')}</b><small>ẢNH {selectedIndex+1} / {photos.length}</small></div></div>
+        {selectedPhoto&&current?<><div className="selected-photo"><img src={imageUrl(selectedPhoto)} alt="Selected"/><div><b>{selectedPhoto.caption?.trim()||'Chưa đặt tiêu đề'}</b><small>ẢNH {selectedIndex+1} / {photos.length}</small></div></div>
           <label>VỊ TRÍ NGANG <strong>{Math.round(current.x)}%</strong></label><input type="range" min="0" max="62" value={current.x} onChange={e=>patchLayout({x:Number(e.target.value)})}/>
           <label>VỊ TRÍ DỌC <strong>{Math.round(current.y)}%</strong></label><input type="range" min="0" max="68" value={current.y} onChange={e=>patchLayout({y:Number(e.target.value)})}/>
           <label><ZoomIn size={13}/> KÍCH CỠ <strong>{Math.round(current.width)}%</strong></label><input type="range" min="18" max="44" value={current.width} onChange={e=>patchLayout({width:Number(e.target.value)})}/>
           <label><RotateCw size={13}/> GÓC NGHIÊNG <strong>{Math.round(current.rotation)}°</strong></label><input type="range" min="-18" max="18" value={current.rotation} onChange={e=>patchLayout({rotation:Number(e.target.value)})}/>
           <button className="reset-photo" onClick={resetSelected}>ĐẶT LẠI ẢNH NÀY</button>
         </>:<p className="layout-empty">Chọn một tấm ảnh trong sách để chỉnh sửa.</p>}
-        <div className="layout-photo-list"><h3>ẢNH TRONG ALBUM</h3>{photos.map((photo,i)=><button key={photo.id} className={selected===photo.id?'active':''} onClick={()=>{setSelected(photo.id);setSpread(Math.floor(i/perSpread))}}><img src={imageUrl(photo)} alt=""/><span>{String(i+1).padStart(2,'0')} · {photo.caption||'Moment'}</span></button>)}</div>
+        <div className="layout-photo-list"><h3>ẢNH TRONG ALBUM</h3>{photos.map((photo,i)=><button key={photo.id} className={selected===photo.id?'active':''} onClick={()=>{setSelected(photo.id);setSpread(Math.floor(i/perSpread))}}><img src={imageUrl(photo)} alt=""/><span>{String(i+1).padStart(2,'0')}{photo.caption?.trim()?` · ${photo.caption}`:''}</span></button>)}</div>
         {notice&&<p className="layout-notice">{notice}</p>}
       </aside></section>
     </>}
