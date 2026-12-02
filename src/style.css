@@ -1407,3 +1407,38 @@ button:focus-visible, a:focus-visible {
   white-space:pre-line;overflow-wrap:anywhere;max-width:92%;pointer-events:none;transform-origin:center center;
   text-shadow:0 1px 2px rgba(69,48,22,.14);
 }
+
+
+/* Graduation viewing mode: enlarge the complete open book instead of zooming
+   the camera into individual photographs. This keeps the original spread
+   visible and avoids magnifying low-resolution image pixels. */
+.memory-book-stage{
+  padding:12px clamp(10px,2.5vw,34px)!important;
+}
+.memory-book-stage .open-book{
+  width:min(94vw,1500px)!important;
+  height:min(78vh,900px)!important;
+  max-width:100%!important;
+  transform:translate3d(0,0,0) scale(1)!important;
+  transform-origin:center center!important;
+  transition:none!important;
+}
+.memory-book-stage .open-book[data-focus]{
+  transform:translate3d(0,0,0) scale(1)!important;
+}
+.memory-book-stage .open-book .book-page{
+  min-width:0;
+}
+.memory-book-stage .open-book .book-thumb{
+  /* Keep the handmade layout and original image ratio at the larger spread size. */
+  max-width:42%!important;
+}
+@media(max-width:650px){
+  .memory-book-stage{padding:8px 7px!important}
+  .memory-book-stage .open-book{
+    width:96vw!important;
+    height:min(72vh,760px)!important;
+  }
+  .memory-book-stage .open-book .book-page{padding:8px!important}
+  .memory-book-stage .open-book .book-thumb{max-width:43%!important}
+}
