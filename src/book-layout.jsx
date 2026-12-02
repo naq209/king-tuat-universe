@@ -59,12 +59,14 @@ function App(){
   const selectedIndex=photos.findIndex(p=>p.id===selected);
   const selectedSpread=selectedIndex<0?spread:Math.floor(selectedIndex/perSpread);
   const selectedPageIndex=selectedIndex<0?0:(selectedIndex-selectedSpread*perSpread);
-  const selectedIsRight=selectedPageIndex>=Math.ceil(Math.min(perSpread,photos.length-selectedSpread*perSpread)/2);
-  const current=selectedPhoto?(layouts[selectedPhoto.id]||initialLayout(selectedPhoto,selectedPageIndex%4,selectedIsRight)):null;
+  const selectedLeftCount=Math.ceil(Math.min(perSpread,photos.length-selectedSpread*perSpread)/2);
+  const selectedIsRight=selectedPageIndex>=selectedLeftCount;
+  const selectedLocalIndex=selectedIsRight?selectedPageIndex-selectedLeftCount:selectedPageIndex;
+  const current=selectedPhoto?(layouts[selectedPhoto.id]||initialLayout(selectedPhoto,selectedLocalIndex%4,selectedIsRight)):null;
   const imageUrl=photo=>supabase.storage.from('memories').getPublicUrl(photo.storage_path).data.publicUrl;
   function patchLayout(patch){
     if(!selectedPhoto)return;
-    setLayouts(prev=>({...prev,[selectedPhoto.id]:{...(prev[selectedPhoto.id]||initialLayout(selectedPhoto,selectedPageIndex%4,selectedIsRight)),...patch}}));
+    setLayouts(prev=>({...prev,[selectedPhoto.id]:{...(prev[selectedPhoto.id]||initialLayout(selectedPhoto,selectedLocalIndex%4,selectedIsRight)),...patch}}));
   }
   function startDrag(e,photo,pageSide,pageIndex){
     e.preventDefault();e.stopPropagation();setSelected(photo.id);
@@ -100,7 +102,7 @@ function App(){
   return <main className="layout-studio">
     <header className="layout-header"><a href="/"><ArrowLeft size={16}/> VỀ WEBSITE</a><div><span>KING TUẤT ARCHIVE</span><h1>Book Layout Studio</h1><p>US AT GRADUATION · CHỈNH BỐ CỤC SÁCH</p></div><button className="save-layout" onClick={save} disabled={!authorized||saving}><Save size={16}/>{saving?'ĐANG LƯU…':'LƯU BỐ CỤC'}</button></header>
     {!authorized?<section className="layout-status">{status}<a href="/">Quay về website để đăng nhập Admin</a></section>:<>
-      <section className="layout-workspace"><div className="layout-preview-wrap"><div className="layout-spread-nav"><button disabled={spread===0} onClick={()=>setSpread(v=>v-1)}><ArrowLeft size={15}/> TRANG TRƯỚC</button><span>SPREAD {spread+1} / {spreadCount}</span><button disabled={spread>=spreadCount-1} onClick={()=>setSpread(v=>v+1)}>TRANG SAU <ArrowRight size={15}/></button></div><div className="layout-book">{renderPage(left,'left')}<div className="layout-spine"/>{renderPage(right,'right')}</div><p className="layout-hint">Kéo trực tiếp ảnh trên trang sách để thay đổi vị trí · Chọn ảnh để chỉnh kích cỡ và góc nghiêng</p></div>
+      <section className="layout-workspace"><div className="layout-preview-wrap"><div className="layout-spread-nav"><button disabled={spread===0} onClick={()=>{const next=spread-1;setSpread(next);setSelected(photos[next*perSpread]?.id||null)}}><ArrowLeft size={15}/> TRANG TRƯỚC</button><span>SPREAD {spread+1} / {spreadCount}</span><button disabled={spread>=spreadCount-1} onClick={()=>{const next=spread+1;setSpread(next);setSelected(photos[next*perSpread]?.id||null)}}>TRANG SAU <ArrowRight size={15}/></button></div><div className="layout-book">{renderPage(left,'left')}<div className="layout-spine"/>{renderPage(right,'right')}</div><p className="layout-hint">Kéo trực tiếp ảnh trên trang sách để thay đổi vị trí · Chọn ảnh để chỉnh kích cỡ và góc nghiêng</p></div>
       <aside className="layout-controls"><div className="control-heading"><ShieldCheck size={16}/><span>PHOTO SETTINGS</span></div>
         {selectedPhoto&&current?<><div className="selected-photo"><img src={imageUrl(selectedPhoto)} alt="Selected"/><div><b>{selectedPhoto.caption||'Ảnh '+String(selectedIndex+1).padStart(2,'0')}</b><small>ẢNH {selectedIndex+1} / {photos.length}</small></div></div>
           <label>VỊ TRÍ NGANG <strong>{Math.round(current.x)}%</strong></label><input type="range" min="0" max="62" value={current.x} onChange={e=>patchLayout({x:Number(e.target.value)})}/>
