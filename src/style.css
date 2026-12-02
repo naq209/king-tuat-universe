@@ -1352,3 +1352,37 @@ button:focus-visible, a:focus-visible {
     max-height:39%!important;
   }
 }
+
+/* Previous-photo control for the graduation book */
+.memory-book-stage .book-top-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.memory-book-stage .book-top-actions button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:30px;
+  border:1px solid rgba(189,165,117,.42);
+  background:rgba(12,10,8,.42);
+  color:#d8c18e;
+  padding:8px 11px;
+  font:600 8px Manrope,sans-serif;
+  letter-spacing:1.2px;
+  transition:background .22s ease,border-color .22s ease,opacity .22s ease,transform .22s ease;
+}
+.memory-book-stage .book-top-actions .book-previous-button:not(:disabled):hover{
+  background:rgba(189,165,117,.16);
+  border-color:#d8c18e;
+  transform:translateY(-1px);
+}
+.memory-book-stage .book-top-actions button:disabled{
+  opacity:.3;
+  cursor:not-allowed;
+}
+@media(max-width:650px){
+  .memory-book-stage .book-top-actions{gap:5px}
+  .memory-book-stage .book-top-actions button{padding:7px 8px;font-size:7px;letter-spacing:.8px}
+}
