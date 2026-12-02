@@ -21,7 +21,7 @@ button,a,input{font:inherit}
 .layout-page:before{content:"";position:absolute;inset:9px;border:1px solid #b8955c88;pointer-events:none;z-index:1}
 .layout-page.left{border-radius:5px 0 0 5px}.layout-page.right{border-radius:0 5px 5px 0}
 .layout-spine{position:absolute;z-index:4;left:50%;top:0;bottom:0;width:14px;transform:translateX(-50%);background:linear-gradient(90deg,#82643b,#f4e6c8 48%,#8d7047);box-shadow:0 0 15px #5d482a88;pointer-events:none}
-.layout-photo{position:absolute;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px 4px 3px;border:1px solid #fff9e9;background:#fff8e9;box-shadow:0 7px 16px #47351e44;cursor:grab;touch-action:none;z-index:2;transform-origin:center center;color:#59482d}
+.layout-photo{position:absolute;max-height:40%;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px 4px 3px;border:1px solid #fff9e9;background:#fff8e9;box-shadow:0 7px 16px #47351e44;cursor:grab;touch-action:none;z-index:2;transform-origin:center center;color:#59482d}
 .layout-photo:active{cursor:grabbing}
 .layout-photo.selected{outline:2px solid #b28a49;outline-offset:3px;z-index:3;box-shadow:0 8px 20px #47351e66,0 0 0 4px #c6a76a44}
 .layout-photo img{display:block;width:100%;height:auto;max-height:calc(100% - 15px);object-fit:contain;pointer-events:none}
