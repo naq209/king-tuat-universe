@@ -80,3 +80,8 @@ button,a,input{font:inherit}
 .layout-mode-switch button.active{border-color:#d2b578;background:linear-gradient(110deg,#b99b6530,#b99b6510);color:#f0d9a6;box-shadow:inset 0 0 0 1px #b99b6522,0 0 14px #b99b6515}
 .layout-mode-switch button:active{transform:translateY(1px)}
 .layout-mode-hint{margin:0 0 13px;color:#a99a7e;font-size:9px;line-height:1.6}
+
+.character-create>textarea,.character-text-edit{display:block;width:100%;min-height:66px;resize:vertical;padding:10px;border:1px solid #b99b6555;background:#0b0907;color:#f0e2c4;font:inherit;font-size:12px;line-height:1.55;outline:none;box-sizing:border-box}
+.character-line-count-label{display:block;margin:10px 0 8px;color:#d6c49f;font-size:9px;letter-spacing:.8px}
+.character-line-count-label input,.character-line-count{display:block;width:100%;margin-top:6px;padding:9px 10px;border:1px solid #b99b6555;background:#0b0907;color:#f0e2c4;font-size:12px;box-sizing:border-box}
+.layout-character{white-space:pre-line;text-align:left;max-width:92%;overflow-wrap:anywhere}
