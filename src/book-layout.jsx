@@ -89,7 +89,7 @@ function App(){
     const{error}=await supabase.from('site_settings').upsert({key:'graduation_book_layout',value:JSON.stringify(layouts),updated_at:new Date().toISOString()});
     setSaving(false);setNotice(error?'Không thể lưu bố cục: '+error.message:'Đã lưu bố cục sách. Website sẽ áp dụng cho khách truy cập.');
   }
-  function resetSelected(){if(!selectedPhoto)return;const base=initialLayout(selectedPhoto,selectedPageIndex%4,selectedIsRight);setLayouts(prev=>({...prev,[selectedPhoto.id]:base}))}
+  function resetSelected(){if(!selectedPhoto)return;const base=initialLayout(selectedPhoto,selectedLocalIndex%4,selectedIsRight);setLayouts(prev=>({...prev,[selectedPhoto.id]:base}))}
   function renderPage(items,side){
     return <div className={'layout-page '+side}>{items.map((photo,i)=>{
       const globalIndex=spread*perSpread+(side==='left'?i:leftCount+i);
