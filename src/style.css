@@ -594,7 +594,7 @@ button:focus-visible, a:focus-visible {
 .book-spine{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:16px;transform:translateX(-50%);background:linear-gradient(90deg,#8c7958,#f0e5ce 48%,#786344);box-shadow:0 0 18px #0005}
 .book-thumb{position:relative;width:70%;height:28%;min-height:0;z-index:1;display:flex;flex-direction:column;gap:5px}
 .book-thumb-2{width:58%;align-self:flex-end}.book-thumb-3{width:68%}.book-thumb-4{width:82%}.book-thumb-5{width:74%}
-.book-thumb img{width:100%;height:calc(100% - 15px);object-fit:cover;box-shadow:0 5px 13px #4b3a2440;border:4px solid #f8f1e4}
+.book-thumb img{display:block;width:100%;height:calc(100% - 15px);max-width:100%;max-height:100%;box-sizing:border-box;object-fit:contain;object-position:center;image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(0);box-shadow:0 5px 13px #4b3a2440;border:4px solid #f8f1e4}
 .book-thumb small{color:#65553b;font:600 7px Manrope,sans-serif;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .book-bottomline{margin-top:22px}.book-bottomline span:nth-child(2){color:#e1d1b0}
 .book-focus-photo{position:absolute;inset:8% 8% 10%;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:book-focus-in .95s cubic-bezier(.2,.7,.18,1) both}
