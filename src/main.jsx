@@ -299,9 +299,22 @@ function App(){
   }
   function goToPreviousBookPhoto(e){
     e?.stopPropagation();
-    if(!viewer||isTransitioning||bookInputLocked||bookFloatingPhoto||bookStep<=0)return;
-    setBookStep(step=>Math.max(0,step-1));
-    setIndex(bookStart+bookStep-2);
+    if(!viewer||isTransitioning||bookInputLocked||bookFloatingPhoto)return;
+    if(bookStep>1){
+      setBookStep(step=>step-1);
+      setIndex(bookStart+bookStep-2);
+      return;
+    }
+    if(bookSpread>0&&(bookStep===0||bookStep===1)){
+      const previousSpread=bookSpread-1;
+      const previousStart=previousSpread*photosPerSpread;
+      const previousCount=Math.min(photosPerSpread,viewer.photos.length-previousStart);
+      setBookInputLocked(true);
+      setBookSpread(previousSpread);
+      setBookStep(previousCount);
+      setIndex(previousStart+previousCount-1);
+      window.setTimeout(()=>setBookInputLocked(false),250);
+    }
   }
   function finishFloatingBookPhoto(e){
     if(!bookFloatingPhoto)return;
