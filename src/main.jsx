@@ -56,7 +56,7 @@ function formatBookCharacterText(value,count=10){const limit=Math.max(1,Number(c
 
 function App(){
   const [albums,setAlbums]=useState(fallbackAlbums), [photos,setPhotos]=useState([]), [members,setMembers]=useState(demoMembers), [memberNameDrafts,setMemberNameDrafts]=useState({}), [active,setActive]=useState('all');
-  const [viewer,setViewer]=useState(null), [index,setIndex]=useState(0), [playing,setPlaying]=useState(false), [viewerPhase,setViewerPhase]=useState('photo'), [isTransitioning,setIsTransitioning]=useState(false), [bookInputLocked,setBookInputLocked]=useState(false), [bookStep,setBookStep]=useState(0), [bookSpread,setBookSpread]=useState(0), [bookOpeningFlash,setBookOpeningFlash]=useState(false), [bookPhotoLayouts,setBookPhotoLayouts]=useState({});
+  const [viewer,setViewer]=useState(null), [index,setIndex]=useState(0), [playing,setPlaying]=useState(false), [viewerPhase,setViewerPhase]=useState('photo'), [isTransitioning,setIsTransitioning]=useState(false), [bookInputLocked,setBookInputLocked]=useState(false), [bookStep,setBookStep]=useState(0), [bookSpread,setBookSpread]=useState(0), [bookOpeningFlash,setBookOpeningFlash]=useState(false), [bookPhotoLayouts,setBookPhotoLayouts]=useState({}), [bookFloatingPhoto,setBookFloatingPhoto]=useState(null);
   const bookMorphSourceRef=useRef(null), bookObjectRef=useRef(null);
   const openBookRef=useRef(null);
   const [session,setSession]=useState(null), [isAdmin,setIsAdmin]=useState(false), [isOwner,setIsOwner]=useState(false), [adminOpen,setAdminOpen]=useState(false);
@@ -94,34 +94,7 @@ function App(){
   useEffect(()=>{if(adminOpen&&isOwner)loadAdminList();},[adminOpen,isOwner]);
   useEffect(()=>{if(!viewer||!playing)return;const t=setInterval(()=>setIndex(i=>(i+1)%viewer.photos.length),5200);return()=>clearInterval(t)},[viewer,playing]);
   useLayoutEffect(()=>{if(viewerPhase!=='book'||bookStep!==-1||!bookMorphSourceRef.current||!bookObjectRef.current)return;const source=bookMorphSourceRef.current;bookMorphSourceRef.current=null;const el=bookObjectRef.current;const target=el.getBoundingClientRect();if(!target.width||!target.height)return;const dx=source.left-target.left,dy=source.top-target.top,sx=source.width/target.width,sy=source.height/target.height;el.style.transformOrigin='0 0';el.style.transform='rotateX(5deg) rotateZ(-2deg)';const animation=el.animate([{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy}) rotateX(5deg) rotateZ(-2deg)`},{transform:'translate3d(0,0,0) scale(1) rotateX(5deg) rotateZ(-2deg)'}],{duration:1350,easing:'cubic-bezier(.2,.76,.18,1)',fill:'both'});animation.onfinish=()=>{el.style.transform='rotateX(5deg) rotateZ(-2deg)';el.style.transformOrigin='center center';animation.cancel()};return()=>animation.cancel()},[viewerPhase,bookStep]);
-  useLayoutEffect(()=>{
-    if(viewerPhase!=='book'||bookStep<=0||bookStep>bookPhotos.length)return;
-    const stage=document.querySelector('.memory-book-stage');
-    const book=openBookRef.current;
-    const photo=book?.querySelector('[data-book-photo="'+(bookStep-1)+'"]');
-    if(!stage||!book||!photo)return;
-    const page=photo.parentElement;
-    if(!page)return;
-    // offset* values describe the original page layout and ignore the
-    // previous camera transform, so each target is measured consistently.
-    const photoCenterX=page.offsetLeft+photo.offsetLeft+photo.offsetWidth/2;
-    const photoCenterY=page.offsetTop+photo.offsetTop+photo.offsetHeight/2;
-    const bookCenterX=book.offsetWidth/2;
-    const bookCenterY=book.offsetHeight/2;
-    const stageRect=stage.getBoundingClientRect();
-    const bookRect=book.getBoundingClientRect();
-    const baseScale=Math.min((stageRect.width*.88)/photo.offsetWidth,(stageRect.height*.78)/photo.offsetHeight,5.2);
-     const scale=Math.min(baseScale*(bookStep===1&&bookSpread>0?1.12:1),5.2);
-    const stageCenterX=stageRect.left+stageRect.width/2;
-    const stageCenterY=stageRect.top+stageRect.height/2;
-    const bookCenterScreenX=stageCenterX;
-    const bookCenterScreenY=stageCenterY;
-    const x=stageCenterX-bookCenterScreenX-(photoCenterX-bookCenterX)*scale;
-    const y=stageCenterY-bookCenterScreenY-(photoCenterY-bookCenterY)*scale;
-    book.style.setProperty('--book-focus-x',x+'px');
-    book.style.setProperty('--book-focus-y',y+'px');
-    book.style.setProperty('--book-focus-scale',String(scale));
-  },[viewerPhase,bookStep,bookSpread,viewer?.photos?.length]);
+
   useEffect(()=>{if(!viewer||viewerPhase!=='intro'||viewer.album.slug==='us-at-graduation')return;const t=window.setTimeout(()=>setViewerPhase('photo'),4200);return()=>window.clearTimeout(t)},[viewer,viewerPhase]);
   useEffect(()=>{if(!viewer)return;const onKey=e=>{if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(1);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[viewer,viewerPhase,isTransitioning,index]);
   useEffect(()=>()=>{if(fadeTimerRef.current)window.clearInterval(fadeTimerRef.current);audioRefs.current.forEach(a=>{if(a){a.pause();a.removeAttribute('src')}})},[]);
@@ -326,25 +299,18 @@ function App(){
   }
   function goToPreviousBookPhoto(e){
     e?.stopPropagation();
-    if(!viewer||isTransitioning||bookInputLocked||bookStep<0)return;
-    // Within a spread, simply move the camera back to the preceding photo.
-    if(bookStep>1&&bookStep<=bookPhotos.length+1){
-      const previousStep=Math.min(bookStep-1,bookPhotos.length);
-      setBookStep(previousStep);
-      setIndex(bookStart+previousStep-1);
-      return;
-    }
-    // At the beginning of a spread, step back to the final photo of the
-    // preceding spread, keeping the same focused-photo interaction.
-    if(bookSpread>0&&(bookStep===0||bookStep===1)){
-      const previousSpread=bookSpread-1;
-      const previousStart=previousSpread*photosPerSpread;
-      const previousCount=Math.min(photosPerSpread,viewer.photos.length-previousStart);
-      setBookInputLocked(true);
-      setBookSpread(previousSpread);
-      setBookStep(previousCount);
-      setIndex(previousStart+previousCount-1);
-      window.setTimeout(()=>setBookInputLocked(false),250);
+    if(!viewer||isTransitioning||bookInputLocked||bookFloatingPhoto||bookStep<=0)return;
+    setBookStep(step=>Math.max(0,step-1));
+    setIndex(bookStart+bookStep-2);
+  }
+  function finishFloatingBookPhoto(e){
+    if(!bookFloatingPhoto)return;
+    if(bookFloatingPhoto.phase==='opening'){
+      setBookFloatingPhoto(current=>current?{...current,phase:'open'}:null);
+    }else if(bookFloatingPhoto.phase==='closing'){
+      setBookFloatingPhoto(null);
+      setBookStep(step=>step+1);
+      setIndex(bookStart+bookStep);
     }
   }
   function advanceBook(){
@@ -352,36 +318,53 @@ function App(){
     const spreadEnd=bookPhotos.length;
     if(bookStep===-1){setIsTransitioning(true);setBookOpeningFlash(true);setBookStep(-2);window.setTimeout(()=>setBookStep(0),1700);window.setTimeout(()=>{setIsTransitioning(false);setBookOpeningFlash(false)},2650);return}
     if(bookStep===-2)return;
-    if(bookStep===0){if(!spreadEnd){setViewerPhase('outro');return}setBookStep(1);setIndex(bookStart);return}
-    if(bookStep>0&&bookStep<spreadEnd){setBookStep(step=>step+1);setIndex(bookStart+bookStep);return}
-    if(bookStep===spreadEnd||bookStep===spreadEnd+1){
-      // A separate second tap turns the page (or finishes the final spread).
-      if(bookStart+spreadEnd>=viewer.photos.length){setViewerPhase('outro');return}
-      // Decode every incoming photo BEFORE turning the page. Merely assigning
-      // image.src starts a background fetch but does not guarantee Safari has
-      // decoded the bitmap; that caused the blank right page after the leaf turn.
-      setBookInputLocked(true);
-      const nextPhotos=viewer.photos.slice(bookStart+spreadEnd,bookStart+spreadEnd+photosPerSpread);
-      Promise.all(nextPhotos.map(photo=>{
-        const image=new window.Image();
-        image.decoding='async';
-        image.src=getImage(photo.storage_path);
-        return typeof image.decode==='function'
-          ? image.decode().catch(()=>undefined)
-          : new Promise(resolve=>{image.onload=resolve;image.onerror=resolve});
-      })).then(()=>{
-        setIsTransitioning(true);
-        setBookStep(spreadEnd+2);
-        window.setTimeout(()=>{
-          setBookSpread(spread=>spread+1);
-          setBookStep(0);
-          setIndex(bookStart+spreadEnd);
-          setIsTransitioning(false);
-          setBookInputLocked(false);
-        },1050);
+    if(bookFloatingPhoto){
+      if(bookFloatingPhoto.phase==='open')setBookFloatingPhoto(current=>current?{...current,phase:'closing'}:null);
+      return;
+    }
+    if(bookStep<spreadEnd){
+      const stage=document.querySelector('.memory-book-stage');
+      const book=openBookRef.current;
+      const thumb=book?.querySelector('[data-book-photo="'+bookStep+'"]');
+      const image=thumb?.querySelector('img');
+      if(!stage||!thumb||!image)return;
+      const rect=image.getBoundingClientRect();
+      const stageRect=stage.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      const ratio=(image.naturalWidth&&image.naturalHeight)?image.naturalWidth/image.naturalHeight:rect.width/rect.height;
+      const maxW=Math.min(stageRect.width*.88,1200);
+      const maxH=Math.min(stageRect.height*.78,850);
+      let targetW=maxW,targetH=targetW/ratio;
+      if(targetH>maxH){targetH=maxH;targetW=targetH*ratio}
+      setBookFloatingPhoto({
+        photo:bookPhotos[bookStep],
+        rect:{left:rect.left-stageRect.left,top:rect.top-stageRect.top,width:rect.width,height:rect.height},
+        target:{width:targetW,height:targetH},
+        phase:'opening'
       });
       return;
     }
+    if(bookStart+spreadEnd>=viewer.photos.length){setViewerPhase('outro');return}
+    setBookInputLocked(true);
+    const nextPhotos=viewer.photos.slice(bookStart+spreadEnd,bookStart+spreadEnd+photosPerSpread);
+    Promise.all(nextPhotos.map(photo=>{
+      const image=new window.Image();
+      image.decoding='async';
+      image.src=getImage(photo.storage_path);
+      return typeof image.decode==='function'
+        ? image.decode().catch(()=>undefined)
+        : new Promise(resolve=>{image.onload=resolve;image.onerror=resolve});
+    })).then(()=>{
+      setIsTransitioning(true);
+      setBookStep(spreadEnd+2);
+      window.setTimeout(()=>{
+        setBookSpread(spread=>spread+1);
+        setBookStep(0);
+        setIndex(bookStart+spreadEnd);
+        setIsTransitioning(false);
+        setBookInputLocked(false);
+      },1050);
+    });
   }
   function handleBookTouchStart(e){bookTouchStartRef.current=e.touches?.[0]?.clientX??null}
   function handleBookTouchEnd(e){if(bookTouchStartRef.current===null)return;const delta=(e.changedTouches?.[0]?.clientX??bookTouchStartRef.current)-bookTouchStartRef.current;bookTouchStartRef.current=null;if(Math.abs(delta)>38){e.stopPropagation();suppressBookClickRef.current=true;advanceBook();window.setTimeout(()=>{suppressBookClickRef.current=false},450)}}
@@ -424,7 +407,7 @@ function App(){
     </main>
     <footer className="reveal">KING TUẤT · DIFFERENT PATHS, ONE UNFORGETTABLE STORY</footer>
 
-    {viewer&&<div className={`lightbox cinema-lightbox phase-${viewerPhase}`} onClick={isGraduationBook&&viewerPhase==='book'?advanceBook:viewerPhase==='intro'?beginPhotoJourney:viewerPhase==='outro'?closeViewer:()=>move(1)}><div className="viewer cinema-viewer">{viewerPhase==='book'?<div className={`memory-book-stage ${bookStep>0&&bookStep<=bookPhotos.length?'book-focused':''} ${isTransitioning?'book-moving':''}`} onClick={handleBookClick} onTouchStart={handleBookTouchStart} onTouchEnd={handleBookTouchEnd}><div className="book-topline"><span>US AT GRADUATION</span><div className="book-top-actions">{bookStep>=0&&<button className="book-previous-button" disabled={isTransitioning||bookInputLocked||(bookSpread===0&&bookStep<=1)} onClick={goToPreviousBookPhoto}><ArrowLeft size={12}/> ẢNH TRƯỚC</button>}<button onClick={e=>{e.stopPropagation();closeViewer()}}>CLOSE ×</button></div></div>{bookStep<0?<div className="graduation-opening-scene"><div className="graduation-book-object" ref={bookObjectRef}><div className="graduation-page-block"><div className="graduation-inside-left"/><div className="graduation-inside-right"/></div><div className="graduation-cover-hinge"><div className="graduation-cover-face"><span>KING TUẤT ARCHIVE</span><strong>US AT<br/>GRADUATION</strong><i>THE CLASS OF MEMORIES</i></div><div className="graduation-cover-back"/></div><div className="graduation-closed-spine"/></div><p className="graduation-open-hint">TAP TO OPEN THE BOOK</p></div>:<div ref={openBookRef} className={`open-book ${(bookStep>0||bookSpread>0)?'book-reading':''} ${isTransitioning&&bookStep>bookPhotos.length?'book-turning':''}`} data-focus={bookStep>0&&bookStep<=bookPhotos.length?bookStep:0} key={bookSpread}><div className="book-page book-left">{bookLeftPhotos.map((p,i)=><div className={`book-thumb book-thumb-${i+1}`} data-book-photo={i} key={p.id} style={bookPhotoLayout(p,i,false)}><img src={getImage(p.storage_path)} alt={p.caption||''} loading="eager" decoding="async" fetchPriority="high"/>{p.caption?.trim()&&<small>{p.caption}</small>}</div>)}{bookLeftCharacters.map(ch=><div key={ch.id} className="book-character" style={{left:ch.x+'%',top:ch.y+'%',fontSize:ch.size+'cqw',color:ch.color,transform:'rotate('+ch.rotation+'deg)'}}>{formatBookCharacterText(ch.text,ch.charsPerLine||10)}</div>)}</div><div className="book-spine"/><div className="book-page book-right">{bookRightPhotos.map((p,i)=><div className={`book-thumb book-thumb-${bookLeftCount+i+1}`} data-book-photo={bookLeftCount+i} key={p.id} style={bookPhotoLayout(p,i,true)}><img src={getImage(p.storage_path)} alt={p.caption||''} loading="eager" decoding="async" fetchPriority="high"/>{p.caption?.trim()&&<small>{p.caption}</small>}</div>)}{bookRightCharacters.map(ch=><div key={ch.id} className="book-character" style={{left:ch.x+'%',top:ch.y+'%',fontSize:ch.size+'cqw',color:ch.color,transform:'rotate('+ch.rotation+'deg)'}}>{formatBookCharacterText(ch.text,ch.charsPerLine||10)}</div>)}</div></div>}<div className="book-bottomline"><span>{String(bookStep<0?0:Math.min(bookStart+Math.max(bookStep,1),viewer.photos.length)).padStart(2,'0')} / {String(viewer.photos.length).padStart(2,'0')}</span><span>{bookStep<0?'TAP TO OPEN THE BOOK':bookStep===0?'TAP OR SWIPE TO BEGIN':bookStep<=bookPhotos.length?'TAP TO VIEW THE NEXT PHOTO':bookStart+photosPerSpread<viewer.photos.length?'TAP TO TURN THE PAGE':'THE END OF THIS CHAPTER'}</span><span>SPREAD {bookSpread+1}</span></div></div>:viewerPhase==='intro'?<div className="cinema-intro"><div className="cinema-intro-inner"><span className="cinema-eyebrow">KING TUẤT ARCHIVE · {viewer.album.title.toUpperCase()}</span><h2>{viewer.album.title}</h2><p className="cinema-intro-line">A Journey Through the Moments</p><span className="cinema-intro-hint">A COLLECTION OF MOMENTS, MEMORIES & MILESTONES</span></div></div>:viewerPhase==='outro'?<div className="cinema-outro"><span className="cinema-eyebrow">KING TUẤT · {viewer.album.title.toUpperCase()}</span><h2>Some moments<br/><em>never leave us.</em></h2><span className="cinema-intro-hint">CLICK TO RETURN TO THE ARCHIVE</span></div>:<><div className={`viewer-stage cinema-stage ${isTransitioning?'photo-leaving':''}`}><img key={currentPhoto?.id} src={getImage(currentPhoto?.storage_path)} alt={currentPhoto?.caption||''}/></div><div className="cinema-top" onClick={e=>e.stopPropagation()}><div><small>KING TUẤT ARCHIVE</small><h2>{viewer.album.title}</h2></div><button className="cinema-close" onClick={e=>{e.stopPropagation();closeViewer()}} aria-label="Close album"><X size={19}/></button></div><div className="cinema-bottom"><span>{String(index+1).padStart(2,'0')} <i>/</i> {String(viewer.photos.length).padStart(2,'0')}</span><div className="cinema-progress"><span style={{width:`${(index+1)/viewer.photos.length*100}%`}}/></div>{currentPhoto?.caption?.trim()&&<span className="cinema-caption">{currentPhoto.caption}</span>}</div></>}</div></div>}{bookOpeningFlash&&<div className="treasure-flash" aria-hidden="true"/>}
+    {viewer&&<div className={`lightbox cinema-lightbox phase-${viewerPhase}`} onClick={isGraduationBook&&viewerPhase==='book'?advanceBook:viewerPhase==='intro'?beginPhotoJourney:viewerPhase==='outro'?closeViewer:()=>move(1)}><div className="viewer cinema-viewer">{viewerPhase==='book'?<div className={`memory-book-stage ${bookFloatingPhoto?'book-has-floating-photo':''} ${isTransitioning?'book-moving':''}`} onClick={handleBookClick} onTouchStart={handleBookTouchStart} onTouchEnd={handleBookTouchEnd}><div className="book-topline"><span>US AT GRADUATION</span><div className="book-top-actions">{bookStep>=0&&<button className="book-previous-button" disabled={isTransitioning||bookInputLocked||(bookSpread===0&&bookStep<=1)} onClick={goToPreviousBookPhoto}><ArrowLeft size={12}/> ẢNH TRƯỚC</button>}<button onClick={e=>{e.stopPropagation();closeViewer()}}>CLOSE ×</button></div></div>{bookStep<0?<div className="graduation-opening-scene"><div className="graduation-book-object" ref={bookObjectRef}><div className="graduation-page-block"><div className="graduation-inside-left"/><div className="graduation-inside-right"/></div><div className="graduation-cover-hinge"><div className="graduation-cover-face"><span>KING TUẤT ARCHIVE</span><strong>US AT<br/>GRADUATION</strong><i>THE CLASS OF MEMORIES</i></div><div className="graduation-cover-back"/></div><div className="graduation-closed-spine"/></div><p className="graduation-open-hint">TAP TO OPEN THE BOOK</p></div>:<div ref={openBookRef} className={`open-book ${(bookStep>0||bookSpread>0)?'book-reading':''} ${isTransitioning&&bookStep>bookPhotos.length?'book-turning':''}`} data-focus={0} key={bookSpread}><div className="book-page book-left">{bookLeftPhotos.map((p,i)=><div className={`book-thumb book-thumb-${i+1}`} data-book-photo={i} key={p.id} style={bookPhotoLayout(p,i,false)}><img src={getImage(p.storage_path)} alt={p.caption||''} loading="eager" decoding="async" fetchPriority="high"/>{p.caption?.trim()&&<small>{p.caption}</small>}</div>)}{bookLeftCharacters.map(ch=><div key={ch.id} className="book-character" style={{left:ch.x+'%',top:ch.y+'%',fontSize:ch.size+'cqw',color:ch.color,transform:'rotate('+ch.rotation+'deg)'}}>{formatBookCharacterText(ch.text,ch.charsPerLine||10)}</div>)}</div><div className="book-spine"/><div className="book-page book-right">{bookRightPhotos.map((p,i)=><div className={`book-thumb book-thumb-${bookLeftCount+i+1}`} data-book-photo={bookLeftCount+i} key={p.id} style={bookPhotoLayout(p,i,true)}><img src={getImage(p.storage_path)} alt={p.caption||''} loading="eager" decoding="async" fetchPriority="high"/>{p.caption?.trim()&&<small>{p.caption}</small>}</div>)}{bookRightCharacters.map(ch=><div key={ch.id} className="book-character" style={{left:ch.x+'%',top:ch.y+'%',fontSize:ch.size+'cqw',color:ch.color,transform:'rotate('+ch.rotation+'deg)'}}>{formatBookCharacterText(ch.text,ch.charsPerLine||10)}</div>)}</div></div>}{bookFloatingPhoto&&<div className={`book-photo-float ${bookFloatingPhoto.phase}`} onAnimationEnd={finishFloatingBookPhoto} style={{'--source-left':bookFloatingPhoto.rect.left+'px','--source-top':bookFloatingPhoto.rect.top+'px','--source-width':bookFloatingPhoto.rect.width+'px','--source-height':bookFloatingPhoto.rect.height+'px','--target-width':bookFloatingPhoto.target.width+'px','--target-height':bookFloatingPhoto.target.height+'px'}}><img src={getImage(bookFloatingPhoto.photo.storage_path)} alt={bookFloatingPhoto.photo.caption||''}/>{bookFloatingPhoto.photo.caption?.trim()&&<small>{bookFloatingPhoto.photo.caption}</small>}</div>}<div className="book-bottomline"><span>{String(bookStep<0?0:Math.min(bookStart+Math.max(bookStep,bookFloatingPhoto?1:0),viewer.photos.length)).padStart(2,'0')} / {String(viewer.photos.length).padStart(2,'0')}</span><span>{bookStep<0?'TAP TO OPEN THE BOOK':bookStep===0?'TAP TO LIFT THE FIRST PHOTO':bookStep<bookPhotos.length?'TAP TO LIFT THE NEXT PHOTO':bookStart+photosPerSpread<viewer.photos.length?'TAP TO TURN THE PAGE':'THE END OF THIS CHAPTER'}</span><span>SPREAD {bookSpread+1}</span></div></div>:viewerPhase==='intro'?<div className="cinema-intro"><div className="cinema-intro-inner"><span className="cinema-eyebrow">KING TUẤT ARCHIVE · {viewer.album.title.toUpperCase()}</span><h2>{viewer.album.title}</h2><p className="cinema-intro-line">A Journey Through the Moments</p><span className="cinema-intro-hint">A COLLECTION OF MOMENTS, MEMORIES & MILESTONES</span></div></div>:viewerPhase==='outro'?<div className="cinema-outro"><span className="cinema-eyebrow">KING TUẤT · {viewer.album.title.toUpperCase()}</span><h2>Some moments<br/><em>never leave us.</em></h2><span className="cinema-intro-hint">CLICK TO RETURN TO THE ARCHIVE</span></div>:<><div className={`viewer-stage cinema-stage ${isTransitioning?'photo-leaving':''}`}><img key={currentPhoto?.id} src={getImage(currentPhoto?.storage_path)} alt={currentPhoto?.caption||''}/></div><div className="cinema-top" onClick={e=>e.stopPropagation()}><div><small>KING TUẤT ARCHIVE</small><h2>{viewer.album.title}</h2></div><button className="cinema-close" onClick={e=>{e.stopPropagation();closeViewer()}} aria-label="Close album"><X size={19}/></button></div><div className="cinema-bottom"><span>{String(index+1).padStart(2,'0')} <i>/</i> {String(viewer.photos.length).padStart(2,'0')}</span><div className="cinema-progress"><span style={{width:`${(index+1)/viewer.photos.length*100}%`}}/></div>{currentPhoto?.caption?.trim()&&<span className="cinema-caption">{currentPhoto.caption}</span>}</div></>}</div></div>}{bookOpeningFlash&&<div className="treasure-flash" aria-hidden="true"/>}
 
     {adminOpen&&<div className="admin-overlay" onClick={()=>setAdminOpen(false)}><div className="admin-panel" onClick={e=>e.stopPropagation()}><div className="admin-head"><div><div className="eyebrow"><ShieldCheck size={13}/> PRIVATE STUDIO</div><h2>Admin space</h2><p>Chỉ thành viên được cấp quyền mới có thể quản lý kỷ niệm.</p></div><button className="close" onClick={()=>setAdminOpen(false)}><X/></button></div>
       {!configured?<div className="setup-note"><b>Chưa kết nối Supabase</b><p>Website đang ở chế độ xem trước. Hãy cấu hình biến môi trường theo README để bật đăng nhập và lưu ảnh trực tuyến.</p></div>
