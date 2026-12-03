@@ -1656,3 +1656,32 @@ button:focus-visible, a:focus-visible {
   backface-visibility:hidden;
   -webkit-backface-visibility:hidden;
 }
+
+
+/* During a page turn, the incoming spread is already underneath the old
+   spread. Only the old right-hand sheet rotates away, revealing the next
+   pair of pages and its still-locked white photo mounts. */
+.memory-book-stage .book-next-underlay{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  z-index:1!important;
+  transform:translate3d(-50%,-50%,0)!important;
+  pointer-events:none!important;
+  animation:none!important;
+  opacity:1!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+.memory-book-stage .open-book:not(.book-next-underlay){
+  position:relative;
+  z-index:2;
+}
+.memory-book-stage .book-next-underlay .book-page{
+  transform:none!important;
+  backface-visibility:visible!important;
+  -webkit-backface-visibility:visible!important;
+}
+.memory-book-stage .book-next-underlay .book-thumb img{
+  opacity:1!important;
+}
