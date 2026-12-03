@@ -133,7 +133,7 @@ function App(){
   async function inviteAdmin(e){
     e.preventDefault();const target=adminEmail.trim().toLowerCase();if(!target)return;
     setAdminBusy(true);
-    const {data,error}=await supabase.functions.invoke('admin-management',{body:{action:'invite',email:target,redirectTo:window.location.origin}});
+    const {data,error}=await supabase.functions.invoke('admin-management',{body:{action:'invite',email:target,redirectTo:'https://kingtuat.io.vn'}});
     setAdminBusy(false);
     if(error||!data?.ok){notify(await adminFunctionError(error,data,'Không thể cấp quyền Admin.'));return;}
     setAdminEmail('');
