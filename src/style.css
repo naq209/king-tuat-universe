@@ -1570,3 +1570,17 @@ button:focus-visible, a:focus-visible {
 .book-photo-float.open .book-photo-float-image{transition:opacity .38s ease-out!important}
 .book-photo-float.closing .book-photo-float-image{transition:opacity .12s linear!important}
 .book-photo-float .book-photo-unlock{display:none!important}
+
+
+/* Keep the lifted frame at its destination after the opening animation.
+   Otherwise removing the opening keyframe snaps it back to the book. */
+.book-photo-float.open{
+  transform:translate3d(var(--move-x),var(--move-y),0)
+    rotate(0deg) scale(var(--scale-x),var(--scale-y));
+}
+.book-photo-float.opening{
+  animation:book-photo-lift-smooth .82s cubic-bezier(.2,.76,.18,1) both!important;
+}
+.book-photo-float.closing{
+  animation:book-photo-return-smooth .72s cubic-bezier(.42,0,.58,1) both!important;
+}
