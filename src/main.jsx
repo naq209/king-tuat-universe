@@ -379,19 +379,11 @@ function App(){
     setIsTransitioning(true);
     setBookStep(spreadEnd+2);
     const turnStarted=performance.now();
-    const nextPhotos=viewer.photos.slice(bookStart+spreadEnd,bookStart+spreadEnd+photosPerSpread);
+    // The incoming spread is mounted beneath the turning page in the same
+    // render, so its own eager <img> elements load in parallel with the turn.
+    // Do not create duplicate Image objects or wait for decoding: every print
+    // is covered by its white lock until the visitor opens it.
     const minimumTurn=new Promise(resolve=>window.setTimeout(resolve,1050));
-    // Let the first animation frame paint before starting the incoming image
-    // requests. The white photo locks hide unfinished images, so decoding them
-    // must never hold the page-turn animation at its final frame.
-    window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
-      nextPhotos.forEach(photo=>{
-        const image=new window.Image();
-        image.decoding='async';
-        image.src=getImage(photo.storage_path);
-        if(typeof image.decode==='function') image.decode().catch(()=>undefined);
-      });
-    }));
     minimumTurn.then(()=>{
       setBookSpread(spread=>spread+1);
       setBookStep(0);
