@@ -120,8 +120,28 @@ function App(){
     const {data,error}=await supabase.from('admin_members').select('user_id,role').eq('user_id',session.user.id).maybeSingle();
     setIsAdmin(!error&&!!data);setIsOwner(!error&&data?.role==='owner');
   }
-  async function loadAdminList(){if(!isOwner||!session)return;setAdminBusy(true);const {data,error}=await supabase.functions.invoke('admin-management',{body:{action:'list'}});setAdminBusy(false);if(error||!data?.ok){notify(data?.error||error?.message||'Không thể tải danh sách Admin.');return;}setAdminList(data.admins||[]);}
-  async function inviteAdmin(e){e.preventDefault();const target=adminEmail.trim().toLowerCase();if(!target)return;setAdminBusy(true);const {data,error}=await supabase.functions.invoke('admin-management',{body:{action:'invite',email:target,redirectTo:window.location.origin}});setAdminBusy(false);if(error||!data?.ok){notify(data?.error||error?.message||'Không thể gửi lời mời Admin.');return;}setAdminEmail('');notify(`Đã gửi lời mời quản trị đến ${target}.`);await loadAdminList();}
+  async function adminFunctionError(error,data,fallback){
+    if(data?.error)return data.error;
+    const context=error?.context;
+    if(context&&typeof context.clone==='function'){
+      const payload=await context.clone().json().catch(()=>null);
+      if(payload?.error)return payload.error;
+    }
+    return error?.message||fallback;
+  }
+  async function loadAdminList(){if(!isOwner||!session)return;setAdminBusy(true);const {data,error}=await supabase.functions.invoke('admin-management',{body:{action:'list'}});setAdminBusy(false);if(error||!data?.ok){notify(await adminFunctionError(error,data,'Không thể tải danh sách Admin.'));return;}setAdminList(data.admins||[]);}
+  async function inviteAdmin(e){
+    e.preventDefault();const target=adminEmail.trim().toLowerCase();if(!target)return;
+    setAdminBusy(true);
+    const {data,error}=await supabase.functions.invoke('admin-management',{body:{action:'invite',email:target,redirectTo:window.location.origin}});
+    setAdminBusy(false);
+    if(error||!data?.ok){notify(await adminFunctionError(error,data,'Không thể cấp quyền Admin.'));return;}
+    setAdminEmail('');
+    if(data.alreadyAdmin)notify(`${target} đã có quyền quản trị.`);
+    else if(data.granted)notify(`Đã cấp quyền Admin cho tài khoản ${target}.`);
+    else notify(`Đã gửi lời mời quản trị đến ${target}.`);
+    await loadAdminList();
+  }
   async function revokeAdmin(userId,emailAddress){if(!confirm(`Thu hồi quyền quản trị của ${emailAddress}?`))return;setAdminBusy(true);const {data,error}=await supabase.functions.invoke('admin-management',{body:{action:'revoke',userId}});setAdminBusy(false);if(error||!data?.ok){notify(data?.error||error?.message||'Không thể thu hồi quyền.');return;}notify(`Đã thu hồi quyền Admin của ${emailAddress}.`);await loadAdminList();}
   const getImage=(path)=>path&&supabase?supabase.storage.from('memories').getPublicUrl(path).data.publicUrl:null;
   const getMemberImage=(member)=>member.image?.startsWith('http')?member.image:getImage(member.image)||'';
