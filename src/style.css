@@ -1584,3 +1584,44 @@ button:focus-visible, a:focus-visible {
 .book-photo-float.closing{
   animation:book-photo-return-smooth .72s cubic-bezier(.42,0,.58,1) both!important;
 }
+
+
+/* Match the floating photo's white mat to the thin printed border on the page.
+   The image occupies almost the entire frame, so its border stays proportional
+   to the original print instead of becoming a thick white card at screen size. */
+.book-photo-float{
+  padding:0!important;
+  background:#fffdf8!important;
+}
+.book-photo-float .book-photo-float-image{
+  left:1.35%!important;
+  top:1.35%!important;
+  width:97.3%!important;
+  height:97.3%!important;
+  object-fit:contain!important;
+  background:transparent!important;
+}
+
+/* Reveal the matching print underneath as the frame returns. In the final
+   part of the movement, softly blur and dissolve the floating layer into it,
+   masking tiny sub-pixel alignment differences on Safari. */
+.book-photo-float.closing{
+  animation:book-photo-return-blend .78s cubic-bezier(.42,0,.58,1) both!important;
+}
+@keyframes book-photo-return-blend{
+  0%{
+    transform:translate3d(var(--move-x),var(--move-y),0)
+      rotate(0deg) scale(var(--scale-x),var(--scale-y));
+    filter:blur(0);
+    opacity:1;
+  }
+  78%{
+    filter:blur(0);
+    opacity:1;
+  }
+  100%{
+    transform:translate3d(0,0,0) rotate(-5deg) scale(.96);
+    filter:blur(4px);
+    opacity:0;
+  }
+}
