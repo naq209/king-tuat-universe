@@ -1755,3 +1755,28 @@ button:focus-visible, a:focus-visible {
     height:min(62vh,500px)!important;
   }
 }
+
+
+/* Shared frame: both spreads inherit the same exact position and dimensions. */
+.memory-book-stage .book-spread-stack{
+  position:relative!important;flex:0 0 auto!important;
+  width:min(94vw,1500px)!important;height:min(78vh,900px)!important;
+  max-width:100%!important;margin:0!important;isolation:isolate;
+}
+.memory-book-stage .book-spread-stack>.open-book{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:100%!important;margin:0!important;box-sizing:border-box!important;
+}
+.memory-book-stage .book-spread-stack>.open-book.book-next-underlay{
+  z-index:1!important;transform:none!important;overflow:hidden!important;
+  filter:none!important;box-shadow:none!important;
+}
+.memory-book-stage .book-spread-stack>.open-book:not(.book-next-underlay){
+  z-index:2!important;transform:none!important;
+}
+@media(max-width:650px){
+  .memory-book-stage .book-spread-stack{width:96vw!important;height:min(72vh,760px)!important}
+}
+.memory-book-stage .open-book.book-turning .book-page.book-right{
+  filter:none!important;-webkit-filter:none!important;
+}
