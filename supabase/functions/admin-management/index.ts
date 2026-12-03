@@ -76,10 +76,28 @@ Deno.serve(async (req: Request) => {
       });
       if (usersError) throw usersError;
       const existing = usersData.users.find((user) => (user.email || "").toLowerCase() === email);
+
+      // If this email already has a Supabase account, grant admin access to that
+      // existing user instead of trying to send a second invitation.
       if (existing) {
-        return respond({ ok: false, error: "This email already has an account. Use a new email address for an invitation." }, 409);
+        const { data: currentMember, error: memberLookupError } = await service
+          .from("admin_members").select("user_id,role").eq("user_id", existing.id).maybeSingle();
+        if (memberLookupError) throw memberLookupError;
+        if (currentMember) {
+          return respond({ ok: true, alreadyAdmin: true, invited: {
+            user_id: existing.id, email, role: currentMember.role,
+          } });
+        }
+        const { error: grantError } = await service.from("admin_members").insert({
+          user_id: existing.id, role: "admin",
+        });
+        if (grantError) throw grantError;
+        return respond({ ok: true, granted: true, invited: {
+          user_id: existing.id, email, role: "admin",
+        } });
       }
 
+      // New email: create the Supabase account and send the normal invitation.
       const redirectTo = typeof body.redirectTo === "string" ? body.redirectTo : undefined;
       const { data: invited, error: inviteError } = await service.auth.admin.inviteUserByEmail(
         email, redirectTo ? { redirectTo } : undefined,
