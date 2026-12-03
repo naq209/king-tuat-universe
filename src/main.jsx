@@ -333,7 +333,7 @@ function App(){
     if(bookStep===-1){setIsTransitioning(true);setBookOpeningFlash(true);setBookStep(-2);window.setTimeout(()=>setBookStep(0),1700);window.setTimeout(()=>{setIsTransitioning(false);setBookOpeningFlash(false)},2650);return}
     if(bookStep===-2)return;
     if(bookFloatingPhoto){
-      if(bookFloatingPhoto.phase==='open')setBookFloatingPhoto(current=>current?{...current,phase:'closing'}:null);
+      if(bookFloatingPhoto.phase==='open'){setBookRevealedPhotos(current=>current.includes(bookFloatingPhoto.photo.id)?current:[...current,bookFloatingPhoto.photo.id]);setBookFloatingPhoto(current=>current?{...current,phase:'closing'}:null);}
       return;
     }
     if(bookStep<spreadEnd){
