@@ -1736,3 +1736,22 @@ button:focus-visible, a:focus-visible {
     height:min(72vh,760px)!important;
   }
 }
+
+
+/* Enlarge the closed Graduation book so it feels immersive on desktop,
+   while keeping the full cover, spine and opening hint inside the viewport. */
+.memory-book-stage .graduation-opening-scene{
+  gap:clamp(14px,2.4vh,24px)!important;
+}
+.memory-book-stage .graduation-book-object{
+  width:min(48vw,520px)!important;
+  height:min(68vh,560px)!important;
+  min-width:0!important;
+  min-height:0!important;
+}
+@media(max-width:650px){
+  .memory-book-stage .graduation-book-object{
+    width:min(78vw,430px)!important;
+    height:min(62vh,500px)!important;
+  }
+}
