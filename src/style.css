@@ -1625,3 +1625,34 @@ button:focus-visible, a:focus-visible {
     opacity:0;
   }
 }
+
+
+/* Keep the turning sheet on a lightweight compositor layer. The spread's
+   drop-shadow and clipping can force Safari to flatten/repaint the 3D page
+   around the halfway point of its rotation. */
+.memory-book-stage .open-book.book-turning{
+  filter:none!important;
+  -webkit-filter:none!important;
+  overflow:visible!important;
+  transform-style:preserve-3d!important;
+}
+.memory-book-stage .open-book.book-turning .book-page.book-right{
+  z-index:8!important;
+  transform-origin:left center!important;
+  transform-style:preserve-3d!important;
+  backface-visibility:hidden!important;
+  -webkit-backface-visibility:hidden!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  box-shadow:none!important;
+  will-change:transform!important;
+  animation:king-tuat-page-turn-optimized 1.05s cubic-bezier(.35,0,.2,1) both!important;
+}
+@keyframes king-tuat-page-turn-optimized{
+  0%{transform:translateZ(0) perspective(1100px) rotateY(0deg)}
+  100%{transform:translateZ(0) perspective(1100px) rotateY(-158deg)}
+}
+.memory-book-stage .open-book.book-turning .book-page.book-right *{
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
