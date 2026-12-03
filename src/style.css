@@ -1543,3 +1543,30 @@ button:focus-visible, a:focus-visible {
 @media(max-width:650px){
   .book-photo-float .book-photo-unlock{left:5px;right:5px;top:5px;bottom:24px}
 }
+
+/* Two-layer photo lift: the white print frame travels alone. The decoded
+   photograph stays hidden inside it until the frame has fully settled. */
+.book-photo-float{
+  background:#fffdf8!important;
+  padding:clamp(7px,1.15vw,15px)!important;
+  overflow:hidden!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.58),0 0 0 1px rgba(215,190,143,.72)!important;
+}
+.book-photo-float .book-photo-float-image{
+  position:absolute!important;left:8%!important;top:8%!important;
+  width:84%!important;height:84%!important;padding:0!important;
+  object-fit:contain!important;background:transparent!important;
+  opacity:0!important;transition:opacity .32s ease-out!important;
+  will-change:opacity;
+}
+.book-photo-float.open .book-photo-float-image,
+.book-photo-float.closing .book-photo-float-image{opacity:1!important}
+.book-photo-float small{
+  position:absolute!important;left:8%!important;right:8%!important;
+  bottom:3px!important;padding:0!important;color:#65553b!important;
+  font-size:clamp(7px,.8vw,10px)!important;
+}
+.book-photo-float.opening .book-photo-float-image{opacity:0!important}
+.book-photo-float.open .book-photo-float-image{transition:opacity .38s ease-out!important}
+.book-photo-float.closing .book-photo-float-float-image{transition:opacity .12s linear!important}
+.book-photo-float .book-photo-unlock{display:none!important}
