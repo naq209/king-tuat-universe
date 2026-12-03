@@ -1568,5 +1568,5 @@ button:focus-visible, a:focus-visible {
 }
 .book-photo-float.opening .book-photo-float-image{opacity:0!important}
 .book-photo-float.open .book-photo-float-image{transition:opacity .38s ease-out!important}
-.book-photo-float.closing .book-photo-float-float-image{transition:opacity .12s linear!important}
+.book-photo-float.closing .book-photo-float-image{transition:opacity .12s linear!important}
 .book-photo-float .book-photo-unlock{display:none!important}
