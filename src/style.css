@@ -1496,12 +1496,12 @@ button:focus-visible, a:focus-visible {
   animation:book-photo-return .72s cubic-bezier(.42,0,.58,1) both;
 }
 @keyframes book-photo-lift{
-  from{left:var(--source-left);top:var(--source-top);width:var(--source-width);height:var(--source-height);transform:rotate(-5deg) scale(.96);opacity:.9}
+  from{left:var(--source-left);top:var(--source-top);width:var(--source-width);height:var(--source-height);transform:rotate(var(--source-rotation,-5deg)) scale(.96);opacity:.9}
   to{left:50%;top:50%;width:var(--target-width);height:var(--target-height);transform:translate(-50%,-50%) rotate(0) scale(1);opacity:1}
 }
 @keyframes book-photo-return{
   from{left:50%;top:50%;width:var(--target-width);height:var(--target-height);transform:translate(-50%,-50%) rotate(0) scale(1);opacity:1}
-  to{left:var(--source-left);top:var(--source-top);width:var(--source-width);height:var(--source-height);transform:rotate(-5deg) scale(.96);opacity:.9}
+  to{left:var(--source-left);top:var(--source-top);width:var(--source-width);height:var(--source-height);transform:rotate(var(--source-rotation,-5deg)) scale(.96);opacity:.9}
 }
 @media(max-width:650px){
   .book-photo-float{padding:5px}
@@ -1523,12 +1523,12 @@ button:focus-visible, a:focus-visible {
   animation:book-photo-return-smooth .72s cubic-bezier(.42,0,.58,1) both!important;
 }
 @keyframes book-photo-lift-smooth{
-  from{transform:translate3d(0,0,0) rotate(-5deg) scale(.96);opacity:1}
+  from{transform:translate3d(0,0,0) rotate(var(--source-rotation,-5deg)) scale(.96);opacity:1}
   to{transform:translate3d(var(--move-x),var(--move-y),0) rotate(0) scale(var(--scale-x),var(--scale-y));opacity:1}
 }
 @keyframes book-photo-return-smooth{
   from{transform:translate3d(var(--move-x),var(--move-y),0) rotate(0) scale(var(--scale-x),var(--scale-y));opacity:1}
-  to{transform:translate3d(0,0,0) rotate(-5deg) scale(.96);opacity:1}
+  to{transform:translate3d(0,0,0) rotate(var(--source-rotation,-5deg)) scale(.96);opacity:1}
 }
 .book-photo-float .book-photo-unlock{
   position:absolute;z-index:5;pointer-events:none;
@@ -1620,7 +1620,7 @@ button:focus-visible, a:focus-visible {
     opacity:1;
   }
   100%{
-    transform:translate3d(0,0,0) rotate(-5deg) scale(.96);
+    transform:translate3d(0,0,0) rotate(var(--source-rotation,-5deg)) scale(.96);
     filter:blur(4px);
     opacity:0;
   }
