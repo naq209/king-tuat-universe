@@ -1685,3 +1685,21 @@ button:focus-visible, a:focus-visible {
 .memory-book-stage .book-next-underlay .book-thumb img{
   opacity:1!important;
 }
+
+
+/* A very soft finishing blur as the turning page settles over the next spread.
+   Keep the first 82% crisp so the 3D page stays readable and lightweight. */
+@keyframes king-tuat-page-turn-optimized{
+  0%{
+    transform:translateZ(0) perspective(1100px) rotateY(0deg);
+    filter:blur(0);
+  }
+  82%{
+    transform:translateZ(0) perspective(1100px) rotateY(-130deg);
+    filter:blur(0);
+  }
+  100%{
+    transform:translateZ(0) perspective(1100px) rotateY(-158deg);
+    filter:blur(2px);
+  }
+}
