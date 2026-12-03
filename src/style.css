@@ -1703,3 +1703,36 @@ button:focus-visible, a:focus-visible {
     filter:blur(2px);
   }
 }
+
+
+/* Make the incoming spread occupy the exact same footprint as the live spread.
+   It shares the same responsive width, height, aspect ratio and border-box,
+   so the old pages sit directly over it without a visible offset or scale gap. */
+.memory-book-stage{
+  position:relative!important;
+}
+.memory-book-stage .open-book.book-next-underlay{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:min(94vw,1500px)!important;
+  height:min(78vh,900px)!important;
+  max-width:100%!important;
+  aspect-ratio:auto!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  transform:translate3d(-50%,-50%,0)!important;
+  transform-origin:center center!important;
+  border-radius:5px!important;
+  overflow:hidden!important;
+}
+.memory-book-stage .open-book:not(.book-next-underlay){
+  box-sizing:border-box!important;
+  margin:0!important;
+}
+@media(max-width:650px){
+  .memory-book-stage .open-book.book-next-underlay{
+    width:96vw!important;
+    height:min(72vh,760px)!important;
+  }
+}
