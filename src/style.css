@@ -1507,3 +1507,39 @@ button:focus-visible, a:focus-visible {
   .book-photo-float{padding:5px}
   .book-photo-float small{padding-top:4px;font-size:8px}
 }
+
+
+/* Unlock photos individually: untouched prints stay white, while the selected
+   image reveals its real picture as it lifts. The reveal is never replayed on return. */
+.memory-book-stage .open-book .book-page .book-thumb{position:absolute!important}
+.memory-book-stage .open-book .book-page .book-thumb .book-photo-lock{
+  position:absolute;inset:0;z-index:6;background:#fff;pointer-events:none;
+}
+.book-photo-float{transform-origin:top left!important;will-change:transform!important}
+.book-photo-float.opening{
+  animation:book-photo-lift-smooth .82s cubic-bezier(.2,.76,.18,1) both!important;
+}
+.book-photo-float.closing{
+  animation:book-photo-return-smooth .72s cubic-bezier(.42,0,.58,1) both!important;
+}
+@keyframes book-photo-lift-smooth{
+  from{transform:translate3d(0,0,0) rotate(-5deg) scale(.96);opacity:1}
+  to{transform:translate3d(var(--move-x),var(--move-y),0) rotate(0) scale(var(--scale-x),var(--scale-y));opacity:1}
+}
+@keyframes book-photo-return-smooth{
+  from{transform:translate3d(var(--move-x),var(--move-y),0) rotate(0) scale(var(--scale-x),var(--scale-y));opacity:1}
+  to{transform:translate3d(0,0,0) rotate(-5deg) scale(.96);opacity:1}
+}
+.book-photo-float .book-photo-unlock{
+  position:absolute;z-index:5;pointer-events:none;
+  left:clamp(5px,1vw,13px);right:clamp(5px,1vw,13px);
+  top:clamp(5px,1vw,13px);bottom:30px;background:#fff;
+}
+.book-photo-float.opening .book-photo-unlock{
+  animation:book-photo-unlock-reveal .82s ease-out forwards;
+}
+@keyframes book-photo-unlock-reveal{from{opacity:1}to{opacity:0}}
+.book-photo-float.closing .book-photo-unlock{display:none}
+@media(max-width:650px){
+  .book-photo-float .book-photo-unlock{left:5px;right:5px;top:5px;bottom:24px}
+}
