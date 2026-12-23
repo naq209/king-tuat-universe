@@ -1,0 +1,14 @@
+{
+  "images": {
+    "sizes": [320, 640, 960, 1600],
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "upwqxuclcnerqwjbnfew.supabase.co",
+        "pathname": "^/storage/v1/object/public/memories/.*$"
+      }
+    ],
+    "minimumCacheTTL": 2678400,
+    "formats": ["image/webp"]
+  }
+}

@@ -1,25 +1,10 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{createClient}from'@supabase/supabase-js';
 import{ArrowLeft,ArrowRight,Move,RotateCw,Save,ShieldCheck,ZoomIn,Type,Trash2,Plus,Image as ImageIcon}from'lucide-react';
+import{defaultLayout as initialLayout,photosPerSpread,wrapCharacters as formatCharacterText}from'./lib/bookLayout.js';
+import{supabase}from'./lib/supabase.js';
 import'./book-layout.css';
 
-const url=import.meta.env.VITE_SUPABASE_URL;
-const key=import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase=url&&key?createClient(url,key):null;
-const defaults=[
-  {x:5,y:9,width:38,rotation:-9},
-  {x:53,y:16,width:35,rotation:7},
-  {x:10,y:57,width:37,rotation:6},
-  {x:56,y:59,width:33,rotation:-11}
-];
-function formatCharacterText(value,count=10){const limit=Math.max(1,Number(count)||10);return String(value??'').split('\n').map(line=>{const chars=Array.from(line),rows=[];for(let i=0;i<chars.length;i+=limit)rows.push(chars.slice(i,i+limit).join(''));return rows.join('\n')}).join('\n')}
-function initialLayout(photo,index,right){
-  const p=defaults[index%4];
-  const x=right?[53,10,56,12][index%4]:p.x;
-  const seed=String(photo.id||photo.storage_path||index).split('').reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7);
-  return{x:x,y:p.y+(Math.floor(seed/37)%5)-2,width:p.width+(seed%3)-1,rotation:p.rotation+(Math.floor(seed/11)%3)-1};
-}
 function App(){
   const[session,setSession]=useState(null),[authorized,setAuthorized]=useState(false),[status,setStatus]=useState('Đang xác thực quyền quản trị…');
   const[photos,setPhotos]=useState([]),[layouts,setLayouts]=useState({}),[characters,setCharacters]=useState([]),[spread,setSpread]=useState(0),[selected,setSelected]=useState(null),[selectedCharacter,setSelectedCharacter]=useState(null),[editMode,setEditMode]=useState('photo'),[characterText,setCharacterText]=useState('★'),[characterSide,setCharacterSide]=useState('left'),[characterCharsPerLine,setCharacterCharsPerLine]=useState(10),[saving,setSaving]=useState(false),[notice,setNotice]=useState('');
@@ -51,7 +36,7 @@ function App(){
     const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{if(!next){window.location.href='/';}});
     return()=>{alive=false;subscription.unsubscribe()};
   },[]);
-  const perSpread=useMemo(()=>photos.length?Math.ceil(photos.length/Math.max(1,Math.ceil(photos.length/8))):8,[photos.length]);
+  const perSpread=useMemo(()=>photosPerSpread(photos.length),[photos.length]);
   const spreadCount=Math.max(1,Math.ceil(photos.length/perSpread));
   const spreadPhotos=photos.slice(spread*perSpread,(spread+1)*perSpread);
   const leftCount=Math.ceil(spreadPhotos.length/2);
@@ -114,7 +99,7 @@ function App(){
         <div className="layout-mode-switch" role="group" aria-label="Chế độ chỉnh sửa"><button type="button" className={editMode==='photo'?'active':''} onClick={()=>{setEditMode('photo');setSelectedCharacter(null);if(!selected&&photos[spread*perSpread])setSelected(photos[spread*perSpread].id)}}><ImageIcon size={14}/> CHỈNH SỬA ẢNH</button><button type="button" className={editMode==='character'?'active':''} onClick={()=>{setEditMode('character');setSelected(null)}}><Type size={14}/> CHỈNH SỬA KÝ TỰ</button></div>
         <p className="layout-mode-hint">{editMode==='photo'?'Chế độ ảnh: mọi ký tự được khóa, chỉ có thể chọn và kéo ảnh.':'Chế độ ký tự: mọi ảnh được khóa, chỉ có thể chọn và kéo ký tự.'}</p>
         {editMode==='character'&&<section className="character-create"><h3><Type size={14}/> THÊM KÝ TỰ</h3><textarea value={characterText} onChange={e=>setCharacterText(e.target.value)} rows={3} placeholder="Nhập nội dung ký tự, không giới hạn độ dài"/><label className="character-line-count-label">SỐ LƯỢNG KÝ TỰ TRONG 1 DÒNG<input type="number" min="1" step="1" value={characterCharsPerLine} onChange={e=>setCharacterCharsPerLine(e.target.value)}/></label><div className="character-add-row"><select value={characterSide} onChange={e=>setCharacterSide(e.target.value)}><option value="left">Trang trái</option><option value="right">Trang phải</option></select><button onClick={addCharacter} disabled={!characterText.trim()}><Plus size={14}/> THÊM</button></div><small>Ký tự sẽ được thêm vào spread đang mở</small></section>}
-        {editMode==='character'&&activeCharacter?<><div className="selected-photo"><div className="character-preview" style={{color:activeCharacter.color}}>{activeCharacter.text}</div><div><b>{activeCharacter.text}</b><small>KÝ TỰ · SPREAD {activeCharacter.spread+1}</small></div></div><label>NỘI DUNG KÝ TỰ</label><input className="character-text-edit" value={activeCharacter.text} onChange={e=>patchCharacter({text:e.target.value})}/>
+        {editMode==='character'&&activeCharacter?<><div className="selected-photo"><div className="character-preview" style={{color:activeCharacter.color}}>{activeCharacter.text}</div><div><b>{activeCharacter.text}</b><small>KÝ TỰ · SPREAD {activeCharacter.spread+1}</small></div></div>
           <label>NỘI DUNG KÝ TỰ</label><textarea className="character-text-edit" rows={4} value={activeCharacter.text} onChange={e=>patchCharacter({text:e.target.value})}/><label>SỐ LƯỢNG KÝ TỰ TRONG 1 DÒNG</label><input className="character-line-count" type="number" min="1" step="1" value={activeCharacter.charsPerLine||10} onChange={e=>patchCharacter({charsPerLine:Math.max(1,Number(e.target.value)||1)})}/><label>VỊ TRÍ NGANG <strong>{Math.round(activeCharacter.x)}%</strong></label><input type="range" min="0" max="94" value={activeCharacter.x} onChange={e=>patchCharacter({x:Number(e.target.value)})}/>
           <label>VỊ TRÍ DỌC <strong>{Math.round(activeCharacter.y)}%</strong></label><input type="range" min="0" max="94" value={activeCharacter.y} onChange={e=>patchCharacter({y:Number(e.target.value)})}/>
           <label><ZoomIn size={13}/> KÍCH CỠ <strong>{Math.round(activeCharacter.size)}%</strong></label><input type="range" min="3" max="22" value={activeCharacter.size} onChange={e=>patchCharacter({size:Number(e.target.value)})}/>

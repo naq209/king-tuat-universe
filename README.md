@@ -11,16 +11,17 @@ A public, read-only photo gallery with a private, allow-listed admin studio. Bui
 - Database and Storage Row Level Security policies are defined in `supabase/schema.sql`.
 - The visual redesign changes presentation only; it does not alter the database schema, storage buckets, authentication flow, or photo records.
 
-## Deploy the visual update to the existing Vercel project
+## Deploying
 
-1. Download and extract this project ZIP.
-2. Open the existing GitHub repository `king-tuat-universe`.
-3. Choose **Add file → Upload files**.
-4. Upload the contents of the `our-little-universe-pro` folder, allowing GitHub to replace the existing `src/style.css`, `src/main.jsx`, `index.html`, and `README.md`.
-5. Commit the changes to the `main` branch. Vercel should automatically create a new deployment from the connected repository.
-6. Wait for the Vercel deployment to finish, then refresh the public website.
+Vercel builds every push. A push to `main` updates kingtuat.io.vn; any other branch gets a private preview URL. Keep `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set in the Vercel project, and never expose a Supabase `service_role` key.
 
-Do not delete or replace the Supabase project, and do not change the existing Vercel Environment Variables. Keep `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as they are. Never expose a Supabase `service_role` or secret key.
+## Where things live
+
+- `src/App.jsx`: data loading, music and which view is open (views use the URL hash, e.g. `#/album/us-at-graduation`)
+- `src/components/Book.jsx`: the scrapbook. Sheets stay mounted and only `transform`/`opacity` animate; keep it that way to avoid stutter
+- `src/components/Admin.jsx`: the admin panel, loaded only when opened
+- `src/lib/bookLayout.js`: page geometry shared by the book and `book-layout.html`
+- `vercel.json`: resizes Supabase photos through Vercel Image Optimization
 
 ## Supabase setup (only if this is a fresh installation)
 

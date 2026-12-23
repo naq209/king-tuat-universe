@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://king-tuat-universe.vercel.app/sitemap.xml
+Sitemap: https://kingtuat.io.vn/sitemap.xml

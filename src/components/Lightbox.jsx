@@ -1,0 +1,91 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Download, Pause, Play, Share2, X } from 'lucide-react';
+import { fallbackToOriginal, originalUrl, preload, sizedUrl } from '../lib/images.js';
+import { useDialog, useSwipe } from '../lib/hooks.js';
+
+export default function Lightbox({ title, photos, startId, onClose, notify }) {
+  const root = useRef(null), strip = useRef(null), wanted = useRef(0);
+  const first = Math.max(0, photos.findIndex(p => p.id === startId));
+  const [index, setIndex] = useState(first);
+  const [shown, setShown] = useState(null);     // the photo on screen, already decoded
+  const [before, setBefore] = useState(null);   // fading out underneath
+  const [playing, setPlaying] = useState(false);
+  useDialog(root);
+  const photo = photos[index];
+  const many = photos.length > 1;
+  const move = step => many && setIndex(i => (i + step + photos.length) % photos.length);
+
+  // Swap only once the next photo is decoded, so it never flashes half loaded.
+  useEffect(() => {
+    const ticket = ++wanted.current;
+    preload(photo.storage_path).then(found => {
+      if (ticket !== wanted.current) return;
+      setShown(old => { if (old && old.id !== photo.id) setBefore(old); return { id: photo.id, src: found.src, alt: photo.caption || title }; });
+      if (many) [1, photos.length - 1].forEach(d => preload(photos[(index + d) % photos.length].storage_path));
+    });
+    strip.current?.children[index]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    return () => { wanted.current += 1; };
+  }, [photo.id]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => move(1), 4500);
+    return () => clearTimeout(timer);
+  }, [playing, shown?.id]);
+
+  const actions = useRef({});
+  actions.current = { move, onClose };
+  useEffect(() => {
+    const onKey = e => {
+      if (e.key === 'Escape') actions.current.onClose();
+      if (e.key === 'ArrowRight') actions.current.move(1);
+      if (e.key === 'ArrowLeft') actions.current.move(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const swipe = useSwipe(() => move(1), () => move(-1));
+
+  async function share() {
+    const url = `${window.location.origin}/#/anh/${photo.id}`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'King Tuất', url });
+      else { await navigator.clipboard.writeText(url); notify('Đã chép link ảnh.'); }
+    } catch (error) { if (error.name !== 'AbortError') notify('Không chép được link.'); }
+  }
+
+  return (
+    <div className="lightbox" ref={root} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} {...swipe.handlers}>
+      <header className="view-top">
+        <h2>{title}</h2>
+        <div className="view-controls">
+          <button className="icon-button" onClick={share} aria-label="Chia sẻ ảnh"><Share2 size={17} /></button>
+          <a className="icon-button" href={`${originalUrl(photo.storage_path)}?download=`} aria-label="Tải ảnh gốc"><Download size={17} /></a>
+          <button className="icon-button" onClick={onClose} aria-label="Đóng"><X size={20} /></button>
+        </div>
+      </header>
+      <div className="lightbox-stage" onClick={e => { if (!swipe.swiped.current && e.target === e.currentTarget) onClose(); }}>
+        {before && <img className="lightbox-image leaving" key={`out-${before.id}`} src={before.src} alt="" onAnimationEnd={() => setBefore(null)} />}
+        {shown ? <img className="lightbox-image" key={shown.id} src={shown.src} alt={shown.alt} decoding="sync" /> : <span className="book-wait" role="status">Đang lấy ảnh…</span>}
+        {many && <button className="icon-button side left" onClick={() => move(-1)} aria-label="Ảnh trước"><ChevronLeft size={22} /></button>}
+        {many && <button className="icon-button side right" onClick={() => move(1)} aria-label="Ảnh sau"><ChevronRight size={22} /></button>}
+      </div>
+      <footer className="lightbox-bottom">
+        <p>{photo.caption}</p>
+        {many && (
+          <div className="lightbox-row">
+            <button className="icon-button" onClick={() => setPlaying(p => !p)} aria-label={playing ? 'Dừng trình chiếu' : 'Trình chiếu'}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
+            <div className="lightbox-strip" ref={strip}>
+              {photos.map((p, i) => (
+                <button key={p.id} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={`Ảnh ${i + 1}`}>
+                  <img src={sizedUrl(p.storage_path, 320)} alt="" loading="lazy" onError={fallbackToOriginal(p.storage_path)} />
+                </button>
+              ))}
+            </div>
+            <span className="view-count">{index + 1}/{photos.length}</span>
+          </div>
+        )}
+      </footer>
+    </div>
+  );
+}
