@@ -107,3 +107,10 @@
 @media(max-height:520px) and (orientation:landscape){
   .view-top{padding-block:4px}.view-bottom{padding-block:4px}
 }
+
+/* Warm light breathing behind the viewers. Not only decoration: some laptop GPUs
+   (Intel UHD) doze when a page is still and take 150-450 ms to wake, which shows as
+   a hitch at the start of a turn or lift. A full-screen animation keeps them awake,
+   so keep it covering the whole viewport and running. */
+.book-view::before,.lightbox::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 50% 42%,#7a532433,#3a281214 45%,#0000 100%),#7a532405;will-change:opacity;animation:view-breathe 4.5s ease-in-out infinite alternate}
+@keyframes view-breathe{from{opacity:.25}to{opacity:1}}
