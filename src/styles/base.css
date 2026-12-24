@@ -31,6 +31,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 button:disabled{cursor:not-allowed;opacity:.35}
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+/* Pressing and holding: no highlighted text, no save sheet or drag on photos.
+   Everything stays clickable (Android's image menu: lib/hold.js). Fields and the
+   admin panel still select as usual. */
+body{-webkit-user-select:none;user-select:none}
+input,textarea,[class^=admin]{-webkit-user-select:text;user-select:text}
+button,[role=button],.button,.icon-button,img,a:has(img){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img,a:has(img){-webkit-user-drag:none}
 :focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
 [role=dialog]:focus{outline:none}
 /* Liquid glass, lit by its own lamp: lib/glass.js moves --lx/--ly (where the light
