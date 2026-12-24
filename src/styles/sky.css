@@ -1,0 +1,59 @@
+.sky-view{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sky-port{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.is-flying .sky-port{overflow:hidden}
+.sky-view:not(.is-flying) .sky-port{border-radius:0!important}
+.sky-world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.sky-world>canvas{position:absolute;inset:0;width:100%;height:100%}
+/* Moonlight over the whole screen. It also keeps laptop GPUs awake, see viewer.css. */
+.sky-world::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,#8d9ad01f,#8d9ad005 70%);will-change:opacity;animation:view-breathe 4.5s ease-in-out infinite alternate}
+.sky-frame{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform,opacity}
+.sky-view .view-top,.sky-view .view-bottom{position:relative;z-index:5;animation:fade-in .6s 1.1s ease backwards}
+.sky-view.is-viewing .view-top,.sky-view.is-viewing .view-bottom{opacity:0}
+.sky-view .view-count,.sky-view .view-hint .vi{color:#e2d8c6}
+.sky-view .view-end{background:#000000b3}
+
+.sky-twinkle i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff6df;box-shadow:0 0 6px 1px #ffeec299;opacity:.15;animation:twinkle 4.6s ease-in-out infinite}
+.sky-twinkle i:nth-child(3n){animation-duration:3.3s}.sky-twinkle i:nth-child(4n){animation-duration:6.1s}
+@keyframes twinkle{50%{opacity:.95;transform:scale(1.25)}}
+.sky-meteor{position:absolute;left:78%;top:6%;width:170px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff8e4,#ffe9b900);rotate:-28deg;opacity:0;animation:meteor 11s 4s linear infinite}
+@keyframes meteor{0%{opacity:0;transform:translateX(0)}.8%{opacity:1}7%{opacity:0;transform:translateX(-62vw)}100%{opacity:0;transform:translateX(-62vw)}}
+
+/* A star is a point with a wide, invisible touch area around it. */
+.star{position:absolute;width:48px;height:48px;margin:-24px;display:grid;place-items:center;border-radius:50%}
+.star b{position:relative;width:8px;height:8px;border-radius:50%;background:#f3e3bf;box-shadow:0 0 10px 3px #e8c98488;transition:transform .35s var(--ease)}
+.star b::before,.star b::after{content:"";position:absolute;left:50%;top:50%}
+.star b::before{width:66px;height:66px;margin:-33px;background:radial-gradient(closest-side,#f3d79a66,#f3d79a00);opacity:.35;animation:star-breathe 3.6s calc(var(--i)*-.7s) ease-in-out infinite}
+@keyframes star-breathe{50%{opacity:.9;transform:scale(1.25)}}
+/* The four points it grows once its photo has been seen. */
+.star b::after{width:46px;height:46px;margin:-23px;background:#fff3d4;clip-path:polygon(50% 0,54% 46%,100% 50%,54% 54%,50% 100%,46% 54%,0 50%,46% 46%);opacity:0;transform:scale(.2) rotate(-45deg);transition:opacity .5s ease,transform .9s cubic-bezier(.2,.9,.25,1.25)}
+.star.lit b{background:#fffdf4;box-shadow:0 0 14px 5px #f6dca0b3}
+.star.lit b::after{opacity:1;transform:none}
+.star.next::before{content:"";grid-area:1/1;position:absolute;width:34px;height:34px;border:1.5px solid #f6e4ba;border-radius:50%;animation:star-call 2.4s ease-out infinite}
+@keyframes star-call{from{opacity:.9;transform:scale(.35)}to{opacity:0;transform:scale(1.35)}}
+.star.faint b{width:4px;height:4px;opacity:.6;box-shadow:none}.star.faint b::before{display:none}.star.faint b::after{width:22px;height:22px;margin:-11px}
+.star.faint.lit b{opacity:1}
+@media(hover:hover){button.star:hover b{transform:scale(1.5)}}
+button.star:active b{transform:scale(.8)}
+.star:focus-visible{outline:2px solid var(--gold-light);outline-offset:-4px}
+
+.sky-line{position:absolute;height:0;transform-origin:0 0;pointer-events:none}
+.sky-line i{display:block;height:2px;margin-top:-1px;border-radius:2px;background:#f0dbab;box-shadow:0 0 8px 1px #e8c98480;opacity:0;transform:scaleX(0);transform-origin:0 50%;transition:transform 1s .35s cubic-bezier(.4,.05,.2,1),opacity .3s .35s}
+.sky-line.on i{opacity:.85;transform:none}
+.is-whole .sky-line i{animation:line-glow 3.2s .4s ease-in-out infinite alternate}
+@keyframes line-glow{from{opacity:.7}to{opacity:1}}
+.sky-view .icon-button.is-tick{background:linear-gradient(135deg,#f6e9cb,#d9bd86);border-color:#fff3d4;color:#1a1206}
+
+/* The window on the home page, and the same frame in flight. */
+.sky-cover{position:relative;display:block;width:min(66%,330px);aspect-ratio:.8;border-radius:50% 50% 0 0/40% 40% 0 0;box-shadow:0 0 60px -8px #e8c9843d,0 34px 60px #000;transition:transform .6s var(--ease)}
+.sky-cover canvas{display:block;width:100%;height:100%;border-radius:inherit}
+.window-frame{position:absolute;inset:0;border-radius:50% 50% 0 0/40% 40% 0 0;border:7px solid #d6b983;box-shadow:inset 0 0 0 2px #59431b,inset 0 0 26px 4px #000a,0 0 0 2px #6b5226}
+.window-frame i:first-child{position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px;background:linear-gradient(90deg,#8f713a,#ecd6a6,#8f713a)}
+.window-frame i:last-child{position:absolute;left:0;right:0;top:42%;height:5px;background:linear-gradient(#ecd6a6,#8f713a)}
+.sky-cover::after,.sky-frame .window-frame::after{content:"";position:absolute;left:-16px;right:-16px;bottom:-14px;height:14px;border-radius:3px;background:linear-gradient(#f0dcb0,#a98a50 70%,#6b5226)}
+.sky-frame .window-frame::after{left:-23px;right:-23px;bottom:-21px}
+@media(hover:hover){.feature:hover .sky-cover{transform:translateY(-8px) scale(1.03)}}
+
+@media(max-width:760px){
+  .sky-view .view-bottom{grid-template-columns:1fr auto}
+  .sky-view .view-hint{grid-column:1/-1;grid-row:1;justify-self:center;text-align:center}
+}

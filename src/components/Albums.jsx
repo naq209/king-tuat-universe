@@ -3,11 +3,23 @@ import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { pair } from '../content.js';
 import Bi from './Bi.jsx';
 import { BookCover } from './Book.jsx';
+import { SkyCover } from './NightSky.jsx';
 import { MapCover } from './MapSheet.jsx';
 
-export default function Albums({ albums, photosOf, viewOf, trial, onOpen }) {
-  // Once someone has tried the sample map, its album shows the map too.
-  const has = a => photosOf(a.id).length > 0 || a.slug === trial;
+const words = {
+  book: n => ['Open the book', `Mở sách, ${n} tấm ảnh`],
+  map: n => (n ? ['Unfold the map', `Mở bản đồ, ${n} tấm ảnh`] : ['Try the sample map', 'Mở bản đồ thử']),
+  sky: n => (n ? ['Look up', `Ngước nhìn trời, ${n} tấm ảnh`] : ['Try the sample sky', 'Xem bầu trời thử']),
+};
+function Cover({ kind, album, count }) {
+  if (kind === 'map') return <MapCover slug={album.slug} />;
+  if (kind === 'sky') return <SkyCover slug={album.slug} count={count || 12} />;
+  return <BookCover title={album.title} slug={album.slug} />;
+}
+
+export default function Albums({ albums, photosOf, viewOf, tried, onOpen }) {
+  // Once someone has tried a sample, its album appears here too.
+  const has = a => photosOf(a.id).length > 0 || tried.includes(a.slug);
   const filled = albums.filter(has), empty = albums.filter(a => !has(a));
   const books = filled.filter(a => viewOf(a) !== 'plain'), plain = filled.filter(a => viewOf(a) === 'plain');
   return (
@@ -17,11 +29,11 @@ export default function Albums({ albums, photosOf, viewOf, trial, onOpen }) {
       </header>
       {books.map(album => (
         <button className="feature reveal" key={album.id} onClick={() => onOpen(album)}>
-          <span className="feature-book">{viewOf(album) === 'map' ? <MapCover slug={album.slug} /> : <BookCover title={album.title} slug={album.slug} />}</span>
+          <span className="feature-book"><Cover kind={viewOf(album)} album={album} count={photosOf(album.id).length} /></span>
           <span className="feature-text">
             <strong><Bi {...pair(album.title)} /></strong>
             <span><Bi {...pair(album.description)} /></span>
-            <span className="button button-gold"><span className="two">{!photosOf(album.id).length ? <Bi en="Try the sample map" vi="Mở bản đồ thử" /> : viewOf(album) === 'map' ? <Bi en="Unfold the map" vi={`Mở bản đồ, ${photosOf(album.id).length} tấm ảnh`} /> : <Bi en="Open the book" vi={`Mở sách, ${photosOf(album.id).length} tấm ảnh`} />}</span></span>
+            <span className="button button-gold"><span className="two">{(([en, vi]) => <Bi en={en} vi={vi} />)(words[viewOf(album)](photosOf(album.id).length))}</span></span>
           </span>
         </button>
       ))}

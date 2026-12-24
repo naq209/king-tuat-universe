@@ -1,19 +1,18 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { pair } from '../content.js';
-import { reducedMotion, useDialog, useSwipe } from '../lib/hooks.js';
+import { reducedMotion, useDialog } from '../lib/hooks.js';
 import { preload } from '../lib/images.js';
 import { MAP_H, MAP_W, along, buildMap, journey, road } from '../lib/map.js';
+import { read, write } from '../lib/progress.js';
 import { useHome } from '../lib/home.js';
 import { FOLD, MapSheet, foldSheet, useRoads } from './MapSheet.jsx';
+import Postcards from './Postcards.jsx';
 import Bi, { both } from './Bi.jsx';
 
 const ease = t => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const DASH = 17;
 
-// What this visitor has already walked, so the ticks are still there next time.
-const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
-const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 
 export default function AdventureMap({ album, photos, config, trial = false, onClose, leaving, onGone }) {
   const map = useMemo(() => buildMap(config, photos), [config, photos]);
@@ -257,7 +256,7 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
         <button className="button button-gold" onClick={next} disabled={walking || !open}><span className="two">{todo.length ? <Bi en={here === 'start' ? 'Set off' : 'Next place'} vi={here === 'start' ? 'Lên đường' : 'Đi tiếp'} /> : <Bi en="The end" vi="Đoạn kết" />}</span><ArrowRight size={18} /></button>
         <span className="view-hint">{trial === true ? <Bi en="A trial map with made-up places" vi="Bản đồ thử, địa điểm chỉ là ví dụ" /> : <Bi en={hint[0]} vi={hint[1]} />}</span>
       </footer>
-      {viewing && <Postcards key={viewing.id} stop={viewing} root={root} onDone={finish} />}
+      {viewing && <Postcards key={viewing.id} stop={viewing} root={root} done={['Done, back to the map', 'Xem xong, về bản đồ']} onDone={finish} />}
       {ended && (
         <div className="view-end">
           <h3><Bi en={<>Every road <em>led back to us.</em></>} vi="Đi đâu rồi cũng về bên nhau." /></h3>
@@ -267,78 +266,6 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/* The photos kept at one place. They rise out of its mark, are dealt one after
-   another, and drop back into it; only the last one earns the tick. */
-function Postcards({ stop, root, onDone }) {
-  const { photos } = stop, last = photos.length - 1;
-  const [card, setCard] = useState(null), [gone, setGone] = useState(null), [closing, setClosing] = useState(null);
-  const wanted = useRef(0), box = useRef(null), reached = useRef(false);
-  const label = pair(stop.name), note = pair(stop.note);
-  const index = card?.index ?? 0;
-  if (index === last && card) reached.current = true;
-
-  const show = async (to, way) => {
-    const ticket = ++wanted.current, media = await preload(photos[to].storage_path);
-    if (ticket !== wanted.current || !box.current) return;
-    setGone(card && { ...card, way });
-    setCard({ index: to, media, way });
-    if (photos[to + 1]) preload(photos[to + 1].storage_path);
-  };
-  useEffect(() => { show(0, 'rise'); return () => { wanted.current += 1; }; }, []);
-  const from = useMemo(() => {
-    const pin = root.current.querySelector(`[data-stop="${stop.id}"]`).getBoundingClientRect(), all = root.current.getBoundingClientRect();
-    return { '--fx': `${pin.left + pin.width / 2 - all.left - all.width / 2}px`, '--fy': `${pin.top - all.top - all.height / 2}px` };
-  }, []);
-
-  const leave = () => { if (!closing) { wanted.current += 1; setClosing(reached.current ? 'done' : 'early'); if (!card) onDone(false); } };
-  const next = () => { if (closing || !card) return; index < last ? show(index + 1, 'next') : leave(); };
-  const back = () => { if (!closing && index > 0) show(index - 1, 'back'); };
-  const actions = useRef({});
-  actions.current = { next, back, leave };
-  useEffect(() => {
-    const onKey = e => {
-      if (e.key === 'Escape') { e.preventDefault(); actions.current.leave(); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); actions.current.next(); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); actions.current.back(); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-  const swipe = useSwipe(next, back);
-
-  const print = (c, extra) => {
-    const caption = photos[c.index].caption?.trim();
-    return (
-      <figure key={photos[c.index].id} className={`card ${extra}`} style={{ '--r': c.media.ratio, '--tilt': `${(c.index % 3 - 1) * 1.2}deg` }}
-        onAnimationEnd={e => { if (e.target !== e.currentTarget) return; if (extra.startsWith('gone')) setGone(null); if (extra === 'home') onDone(closing === 'done'); }}>
-        <img src={c.media.src} alt={caption || label.en} decoding="sync" draggable="false" />
-        {caption && <figcaption>{caption}</figcaption>}
-      </figure>
-    );
-  };
-  return (
-    <div className={`cards ${closing ? 'closing' : ''}`} ref={box} style={from} {...swipe.handlers}>
-      <div className="cards-dim" onClick={() => !swipe.swiped.current && leave()} />
-      <h3><Bi {...label} /></h3>
-      <div className="cards-table" onClick={() => !swipe.swiped.current && next()}>
-        {!card && <span className="book-wait" role="status"><Bi en="Fetching the photos…" vi="Đang lấy ảnh…" /></span>}
-        {gone && gone.index !== index && print(gone, `gone-${gone.way}`)}
-        {card && print(card, closing ? 'home' : `in-${card.way}`)}
-      </div>
-      <div className="cards-bottom">
-        {note.en && <p><Bi {...note} /></p>}
-        <div className="view-controls">
-          <button className="icon-button" onClick={back} disabled={!index} aria-label={both('Previous', 'Ảnh trước')}><ChevronLeft size={20} /></button>
-          <span className="view-count">{index + 1} / {photos.length}</span>
-          {index < last
-            ? <button className="icon-button" onClick={next} aria-label={both('Next', 'Ảnh sau')}><ChevronRight size={20} /></button>
-            : <button className="icon-button is-tick" onClick={next} aria-label={both('Done, back to the map', 'Xem xong, về bản đồ')}><Check size={20} /></button>}
-        </div>
-      </div>
     </div>
   );
 }
