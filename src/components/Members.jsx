@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { useDialog, useSwipe } from '../lib/hooks.js';
-import { isEmptySeat, memberPhoto } from '../content.js';
+import { isEmptySeat, memberPhoto, pair } from '../content.js';
+import Bi, { both } from './Bi.jsx';
 
 const two = n => String(n).padStart(2, '0');
 
@@ -16,27 +17,26 @@ export function Members({ members, onOpen }) {
   const seats = members.map((member, i) => ({ member, number: i + 1 }));
   const known = seats.filter(s => !isEmptySeat(s.member)), empty = seats.filter(s => isEmptySeat(s.member));
   return (
-    <section className="section members" id="thanh-vien">
+    <section className="paper" id="thanh-vien"><div className="section members">
       <header className="section-head reveal">
-        <h2>Mười ba người, <em>một câu chuyện</em></h2>
-        <p>Chạm vào từng người để xem kỹ hơn.</p>
+        <h2><Bi en={<>Thirteen souls, <em>one story.</em></>} vi="Mười ba con người, một câu chuyện." /></h2>
       </header>
       <div className="member-grid">
         {known.map(({ member, number }) => (
           <button className="member reveal" key={number} onClick={() => onOpen(number)}>
             <span className="member-photo"><Portrait member={member} number={number} width={640} /></span>
             <span className="member-name">{member.name}</span>
-            {member.role && <span className="member-role">{member.role}</span>}
+            {member.role && <span className="member-role"><Bi {...pair(member.role)} /></span>}
           </button>
         ))}
       </div>
       {empty.length > 0 && (
         <div className="seats reveal">
-          <p>{empty.length} chỗ đang chờ chủ nhân</p>
+          <p><Bi en={`${empty.length} seats still waiting`} vi={`Còn ${empty.length} chỗ đang chờ chủ nhân`} /></p>
           <ul>{empty.map(({ number }) => <li key={number}>{two(number)}</li>)}</ul>
         </div>
       )}
-    </section>
+    </div></section>
   );
 }
 
@@ -61,19 +61,19 @@ export function MemberProfile({ members, number, onOpen, onClose }) {
   const member = members[number - 1];
   return (
     <div className="profile" role="dialog" aria-modal="true" aria-label={member.name} ref={root} tabIndex={-1} onClick={e => e.target === e.currentTarget && onClose()} {...swipe.handlers}>
-      <article className="profile-card" key={number}>
+      <article className="profile-card paper" key={number}>
         <div className="profile-photo"><Portrait member={member} number={number} width={960} /></div>
         <div className="profile-text">
           <span className="profile-number">{two(number)}</span>
           <h2>{member.name}</h2>
-          {member.role && <p className="profile-role">{member.role}</p>}
-          {member.bio && <p className="profile-bio">{member.bio}</p>}
+          {member.role && <p className="profile-role"><Bi {...pair(member.role)} /></p>}
+          {member.bio && <p className="profile-bio"><Bi {...pair(member.bio)} /></p>}
           <div className="view-controls">
-            <button className="icon-button" onClick={() => move(-1)} aria-label="Người trước"><ChevronLeft size={20} /></button>
-            <button className="icon-button" onClick={() => move(1)} aria-label="Người tiếp theo"><ChevronRight size={20} /></button>
+            <button className="icon-button" onClick={() => move(-1)} aria-label={both('Previous', 'Người trước')}><ChevronLeft size={20} /></button>
+            <button className="icon-button" onClick={() => move(1)} aria-label={both('Next', 'Người tiếp theo')}><ChevronRight size={20} /></button>
           </div>
         </div>
-        <button className="icon-button profile-close" onClick={onClose} aria-label="Đóng"><X size={20} /></button>
+        <button className="icon-button profile-close" onClick={onClose} aria-label={both('Close', 'Đóng')}><X size={20} /></button>
       </article>
     </div>
   );

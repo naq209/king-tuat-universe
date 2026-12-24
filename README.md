@@ -62,3 +62,7 @@ An approved admin can upload an audio file in Admin → Soundtrack. Use music yo
 ## Privacy and storage
 
 The site is public: every photo uploaded to the public `memories` bucket can be viewed by anyone who visits the site. Do not upload private, sensitive, or unapproved photos. Supabase free-tier storage/bandwidth limits may apply.
+
+## Hai thứ tiếng
+
+Chữ trên trang nằm trong `src/content.js` và các component, luôn viết cả Anh lẫn Việt qua `Bi`. Tên album, mô tả, câu ngắn và phần giới thiệu nhập trong quản trị viết theo dạng `English | Tiếng Việt`.

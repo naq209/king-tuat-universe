@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from 'lucide-react';
 import { preload } from '../lib/images.js';
 import { PAGE_RATIO, defaultLayout, fitPrint, toSpreads, wrapCharacters } from '../lib/bookLayout.js';
+import { pair } from '../content.js';
+import Bi, { both } from './Bi.jsx';
 import { reducedMotion, useDialog, useSwipe } from '../lib/hooks.js';
 
 /*
@@ -19,13 +21,14 @@ const ms = value => (reducedMotion() ? 1 : value);
 const turned = angle => `perspective(2600px) rotateY(${angle}deg)`;
 const pause = time => new Promise(resolve => setTimeout(resolve, time));
 
-export function BookCover({ title, note = 'Những ngày không quên' }) {
+export function BookCover({ title }) {
+  const name = pair(title);
   return (
     <span className="cover">
       <span className="cover-frame">
         <span className="cover-top">King Tuất</span>
-        <strong>{title}</strong>
-        <span className="cover-note">{note}</span>
+        <strong lang="en">{name.en}</strong>
+        <span className="cover-note" lang="vi">{name.vi || 'Những ngày không quên'}</span>
         <b aria-hidden="true">✦</b>
       </span>
     </span>
@@ -57,7 +60,7 @@ function Page({ side, items, offset, start, media, layouts, characters, revealed
           <button
             type="button" key={photo.id} data-print={photo.id}
             className={`print ${airborne.has(photo.id) ? 'is-away' : ''}`}
-            aria-label={`${shown ? 'Xem lại' : 'Mở'} ảnh ${number}`}
+            aria-label={shown ? both(`See photo ${number} again`, `Xem lại ảnh ${number}`) : both(`Turn over photo ${number}`, `Lật ảnh ${number}`)}
             style={{ left: `${fit.left}%`, top: `${fit.top}%`, width: `${fit.width}%`, aspectRatio: `100 / ${fit.units}`, '--u': `${fit.width / 100}cqw`, transform: `rotate(${fit.rotation}deg)` }}
             onClick={e => { e.stopPropagation(); onPick(photo.id); }}
           >
@@ -289,17 +292,17 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
   // Mid-turn the camera already travels to where the book is about to be.
   const heading = turning >= 0 ? (turning === flipped ? flipped + 1 : flipped - 1) : flipped;
   const shift = !heading ? -50 : size?.narrow ? (focus === 'left' ? 50 : -50) : 0;
-  const count = spreads.length;
-  const hint = !flipped ? 'Chạm để mở sách'
-    : lifted ? 'Chạm để đặt ảnh lại'
-      : current.photos.some(p => !revealed.has(p.id)) ? 'Chạm vào một tấm ảnh để lật lên'
-        : spread < last ? 'Chạm để sang trang' : 'Hết sách rồi';
+  const count = spreads.length, name = pair(album.title);
+  const hint = !flipped ? ['Tap to open the book', 'Chạm để mở sách']
+    : lifted ? ['Tap to put the photo back', 'Chạm để đặt ảnh về chỗ cũ']
+      : current.photos.some(p => !revealed.has(p.id)) ? ['Tap a photo to turn it over', 'Chạm vào ảnh để lật lên']
+        : spread < last ? ['Tap to turn the page', 'Chạm để sang trang'] : ['The last page', 'Trang cuối cùng'];
 
   return (
-    <div className="book-view" ref={root} role="dialog" aria-modal="true" aria-label={album.title} tabIndex={-1} {...swipe.handlers}>
+    <div className="book-view" ref={root} role="dialog" aria-modal="true" aria-label={name.en} tabIndex={-1} {...swipe.handlers}>
       <header className="view-top">
-        <h2>{album.title}</h2>
-        <button className="icon-button" onClick={onClose} aria-label="Đóng sách"><X size={20} /></button>
+        <h2><Bi {...name} /></h2>
+        <button className="icon-button" onClick={onClose} aria-label={both('Close the book', 'Đóng sách')}><X size={20} /></button>
       </header>
       <div className="book-stage" ref={stage} onClick={onStage}>
         {size && (
@@ -321,25 +324,25 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
             </div>
           </div>
         )}
-        {waiting && <span className="book-wait" role="status">Đang lấy ảnh…</span>}
+        {waiting && <span className="book-wait" role="status"><Bi en="Fetching the photos…" vi="Đang lấy ảnh…" /></span>}
       </div>
       <div className={`book-dim ${lifted ? 'on' : ''}`} onClick={() => !swipe.swiped.current && putBack()} />
       {flights.map(f => <Flight key={f.photo.id} flight={f} media={media[f.photo.id]} onOpen={opened} onLanded={landed} />)}
       <footer className="view-bottom">
-        <span className="view-count">{revealed.size}/{photos.length} ảnh</span>
+        <span className="view-count">{revealed.size} / {photos.length}</span>
         <div className="view-controls">
-          <button className="icon-button" onClick={previous} disabled={!flipped} aria-label="Lùi lại"><ChevronLeft size={20} /></button>
-          <button className="icon-button" onClick={() => setPlaying(p => !p)} aria-label={playing ? 'Dừng tự chạy' : 'Tự chạy'}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
-          <button className="icon-button" onClick={next} aria-label="Tiếp theo"><ChevronRight size={20} /></button>
+          <button className="icon-button" onClick={previous} disabled={!flipped} aria-label={both('Back', 'Lùi lại')}><ChevronLeft size={20} /></button>
+          <button className="icon-button" onClick={() => setPlaying(p => !p)} aria-label={playing ? both('Pause', 'Dừng tự chạy') : both('Play by itself', 'Tự chạy')}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
+          <button className="icon-button" onClick={next} aria-label={both('Next', 'Tiếp theo')}><ChevronRight size={20} /></button>
         </div>
-        <span className="view-hint">{hint}</span>
+        <span className="view-hint"><Bi en={hint[0]} vi={hint[1]} /></span>
       </footer>
       {ended && (
         <div className="view-end">
-          <h3>Có những khoảnh khắc <em>không bao giờ cũ.</em></h3>
+          <h3><Bi en={<>Some moments <em>never leave us.</em></>} vi="Có những khoảnh khắc ở lại mãi cùng ta." /></h3>
           <div>
-            <button className="button" onClick={restart}><RotateCcw size={16} /> Xem lại từ đầu</button>
-            <button className="button button-gold" onClick={onClose}>Gấp sách lại</button>
+            <button className="button" onClick={restart}><RotateCcw size={16} /><span className="two"><Bi en="From the beginning" vi="Xem lại từ đầu" /></span></button>
+            <button className="button button-gold" onClick={onClose}><span className="two"><Bi en="Close the book" vi="Khép sách lại" /></span></button>
           </div>
         </div>
       )}

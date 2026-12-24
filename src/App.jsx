@@ -6,6 +6,7 @@ import { useMusic, useRoute } from './lib/hooks.js';
 import { FALLBACK_ALBUMS, FALLBACK_MEMBERS, isEmptySeat } from './content.js';
 import { Gate, Hero, Story } from './components/Intro.jsx';
 import { MemberProfile, Members } from './components/Members.jsx';
+import Bi, { both } from './components/Bi.jsx';
 import Albums from './components/Albums.jsx';
 import Book from './components/Book.jsx';
 import Lightbox from './components/Lightbox.jsx';
@@ -62,7 +63,7 @@ export default function App() {
   const books = useMemo(() => { const list = parse(settings.book_albums, null); return Array.isArray(list) ? list : [BOOK_SLUG]; }, [settings.book_albums]);
   const tracks = useMemo(() => { const list = parse(settings.soundtrack_playlist, null); return Array.isArray(list) ? list : settings.soundtrack_url ? [{ url: settings.soundtrack_url, name: 'Soundtrack' }] : []; }, [settings.soundtrack_playlist, settings.soundtrack_url]);
   const volume = Math.max(0, Math.min(100, Number(settings.soundtrack_volume ?? 28) || 0));
-  const music = useMusic(tracks, volume, () => notify('Trình duyệt chưa cho phát nhạc. Chạm nút nhạc để thử lại.'));
+  const music = useMusic(tracks, volume, () => notify(['Music is blocked for now. Tap the music button to try again.', 'Trình duyệt chưa cho phát nhạc. Chạm nút nhạc để thử lại.']));
 
   const grouped = useMemo(() => {
     const map = new Map();
@@ -71,9 +72,9 @@ export default function App() {
   }, [photos]);
   const photosOf = useCallback(id => grouped.get(id) || [], [grouped]);
   const ordered = useMemo(() => albums.flatMap(a => photosOf(a.id)), [albums, photosOf]);
-  const heroPhotos = useMemo(() => {
+  const heroPhoto = useMemo(() => {
     const book = albums.find(a => books.includes(a.slug) && photosOf(a.id).length);
-    return (book ? photosOf(book.id) : ordered).slice(0, 2);
+    return (book ? photosOf(book.id) : ordered)[0];
   }, [albums, books, photosOf, ordered]);
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export default function App() {
   function enter() {
     try { sessionStorage.setItem('kt-entered', '1'); } catch { /* private mode */ }
     if (tracks.length) music.play();
-    setTimeout(() => setGate(false), 900);
+    setTimeout(() => setGate(false), 1150);
   }
   function openAlbum(album, cover) {
     const box = cover?.getBoundingClientRect();
@@ -119,7 +120,7 @@ export default function App() {
   }
   // A shared link to something that has since been removed.
   useEffect(() => {
-    if (loaded && !failed && route && !view) { notify('Không tìm thấy nội dung này.'); close(); }
+    if (loaded && !failed && route && !view) { notify(['This page is no longer here.', 'Nội dung này không còn ở đây.']); close(); }
   }, [loaded, failed, route, Boolean(view)]);
 
   const jump = id => e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
@@ -128,35 +129,37 @@ export default function App() {
     <div className="app">
       {gate && <Gate onEnter={enter} />}
       <nav className="nav">
-        <a className="brand" href="/" aria-label="King Tuất, về đầu trang"><img src="/logo-256.png" width="34" height="34" alt="" />King <em>Tuất</em></a>
+        <a className="brand" href="/" aria-label="King Tuất"><img src="/logo-256.png" width="38" height="38" alt="" />King Tuất</a>
         <div className="nav-links">
-          <a href="#thanh-vien" onClick={jump('thanh-vien')}>Thành viên</a>
-          <a href="#ky-niem" onClick={jump('ky-niem')}>Kỷ niệm</a>
-          {ordered.length > 0 && <button className="icon-button" onClick={random} aria-label="Xem một kỷ niệm bất kỳ" title="Kỷ niệm bất kỳ"><Shuffle size={16} /></button>}
-          <button className="icon-button" onClick={() => setAdminOpen(true)} aria-label="Quản trị" title="Quản trị"><LockKeyhole size={16} /></button>
+          <a href="#thanh-vien" onClick={jump('thanh-vien')}><Bi en="The people" vi="Thành viên" /></a>
+          <a href="#ky-niem" onClick={jump('ky-niem')}><Bi en="The memories" vi="Kỷ niệm" /></a>
+        </div>
+        <div className="nav-tools">
+          {tracks.length > 0 && (
+            <>
+              <button className={`icon-button ${music.playing ? 'is-on' : ''}`} onClick={music.playing ? music.pause : music.play} aria-label={music.playing ? both('Pause music', 'Tắt nhạc') : both('Play music', 'Bật nhạc')} title={music.playing ? both('Pause music', 'Tắt nhạc') : both('Play music', 'Bật nhạc')}>{music.playing ? <Pause size={17} /> : <Music2 size={17} />}</button>
+              {music.playing && tracks.length > 1 && <button className="icon-button music-next" onClick={music.next} aria-label={both('Next track', 'Bài tiếp theo')} title={both('Next track', 'Bài tiếp theo')}><SkipForward size={16} /></button>}
+            </>
+          )}
+          {ordered.length > 0 && <button className="icon-button" onClick={random} aria-label={both('A memory at random', 'Một kỷ niệm bất kỳ')} title={both('A memory at random', 'Một kỷ niệm bất kỳ')}><Shuffle size={16} /></button>}
+          <button className="icon-button" onClick={() => setAdminOpen(true)} aria-label={both('Admin', 'Quản trị')} title={both('Admin', 'Quản trị')}><LockKeyhole size={16} /></button>
         </div>
       </nav>
-      <Hero photos={heroPhotos} memberCount={members.length} onStory={id => open('chuyen', id)} onPhoto={p => open('anh', p.id)} onRandom={random} />
+      <Hero photo={heroPhoto} onStory={id => open('chuyen', id)} onPhoto={p => open('anh', p.id)} />
       <main>
         <Members members={members} onOpen={n => open('nguoi', n)} />
-        {failed && <p className="load-error" role="alert">Không tải được ảnh. <button className="text-button" onClick={reload}>Thử lại</button></p>}
-        {loaded && <Albums albums={albums} photosOf={photosOf} isBook={a => books.includes(a.slug)} onOpen={openAlbum} total={photos.length} />}
-        <section className="closing reveal"><h2>Mỗi đứa một đường, <em>chung một câu chuyện.</em></h2><p>Và đây mới chỉ là phần đầu.</p></section>
+        {failed && <p className="load-error" role="alert"><Bi en="The photos could not be loaded." vi="Chưa tải được ảnh." /> <button className="text-button" onClick={reload}>{both('Try again', 'Thử lại')}</button></p>}
+        {loaded && <Albums albums={albums} photosOf={photosOf} isBook={a => books.includes(a.slug)} onOpen={openAlbum} />}
+        <section className="closing reveal"><h2><Bi en={<>Different paths, <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p></section>
       </main>
-      <footer className="footer">King Tuất</footer>
-      {tracks.length > 0 && !gate && (
-        <div className={`music ${music.playing ? 'playing' : ''}`}>
-          <button className="icon-button" onClick={music.playing ? music.pause : music.play} aria-label={music.playing ? 'Tắt nhạc' : 'Bật nhạc'} title={music.playing ? 'Tắt nhạc' : 'Bật nhạc'}>{music.playing ? <Pause size={17} /> : <Music2 size={17} />}</button>
-          {music.playing && tracks.length > 1 && <button className="icon-button" onClick={music.next} aria-label="Bài tiếp theo" title="Bài tiếp theo"><SkipForward size={16} /></button>}
-        </div>
-      )}
+      <footer className="footer"><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" /><span>King Tuất</span><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
       {view}
       {adminOpen && (
         <Suspense fallback={null}>
           <Admin {...{ albums, photosOf, members, tracks, volume, books, reload, notify, recovery }} onRecovered={() => setRecovery(false)} onClose={() => setAdminOpen(false)} />
         </Suspense>
       )}
-      <div className="toast-region" role="status">{notice && <div className="toast">{notice}</div>}</div>
+      <div className="toast-region" role="status">{notice && <div className="toast">{Array.isArray(notice) ? <Bi en={notice[0]} vi={notice[1]} /> : notice}</div>}</div>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, Shuffle } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { useDialog, useScrollLock } from '../lib/hooks.js';
 import { STORIES } from '../content.js';
+import Bi, { both } from './Bi.jsx';
 
 export function Gate({ onEnter }) {
   const [leaving, setLeaving] = useState(false);
@@ -11,34 +12,30 @@ export function Gate({ onEnter }) {
   return (
     <div className={`gate ${leaving ? 'leaving' : ''}`}>
       <div>
-        <img src="/logo-256.png" width="96" height="96" alt="" />
-        <p>Điều gì đưa bạn đến đây?</p>
-        <button className="button button-gold" onClick={enter} autoFocus>Vào gặp tụi mình</button>
+        <img src="/logo-256.png" width="120" height="120" alt="" />
+        <p><Bi en="What brings you here?" vi="Điều gì đã đưa bạn đến đây?" /></p>
+        <button className="button button-gold" onClick={enter} autoFocus><span className="two"><Bi en="Come meet us all" vi="Vào gặp chúng mình" /></span></button>
       </div>
     </div>
   );
 }
 
-export function Hero({ photos, memberCount, onStory, onPhoto, onRandom }) {
+export function Hero({ photo, onStory, onPhoto }) {
   return (
     <header className="hero">
       <div className="hero-copy">
-        <h1>Tìm tụi mình à? <em>Thấy rồi đó.</em></h1>
-        <p>Một thế giới nhỏ của những khoảnh khắc, những nơi đã qua, và {memberCount} con người làm chúng đáng nhớ.</p>
+        <h1><Bi en={<>Looking for us? <em>You’ve found us.</em></>} vi="Bạn tìm chúng mình? Chúng mình ở đây." /></h1>
+        <p><Bi en="A little world made of moments, places, and the people who made them matter." vi="Một thế giới nhỏ của những khoảnh khắc, những nơi từng qua, và những người đã khiến tất cả trở nên đáng nhớ." /></p>
         <div className="hero-actions">
-          <button className="button button-gold" onClick={() => onStory('who')}>{STORIES.who.label}</button>
-          <button className="button" onClick={() => onStory('begin')}>{STORIES.begin.label}</button>
+          <button className="button button-gold" onClick={() => onStory('who')}><span className="two"><Bi en={STORIES.who.en} vi={STORIES.who.vi} /></span></button>
+          <button className="button" onClick={() => onStory('begin')}><span className="two"><Bi en={STORIES.begin.en} vi={STORIES.begin.vi} /></span></button>
         </div>
-        {photos.length > 0 && <button className="text-button" onClick={onRandom}><Shuffle size={16} /> Xem một kỷ niệm bất kỳ</button>}
       </div>
-      <div className={`hero-prints prints-${photos.length}`}>
-        {photos.map((photo, i) => (
-          <button key={photo.id} className={`hero-print p${i + 1}`} onClick={() => onPhoto(photo)} aria-label={photo.caption?.trim() ? `Xem ảnh ${photo.caption}` : 'Xem ảnh'}>
-            <img src={sizedUrl(photo.storage_path, 640)} alt="" onError={fallbackToOriginal(photo.storage_path)} />
-          </button>
-        ))}
-      </div>
-      <a className="hero-down" href="#thanh-vien" aria-label="Xuống phần thành viên" onClick={e => { e.preventDefault(); document.getElementById('thanh-vien')?.scrollIntoView({ behavior: 'smooth' }); }}><ArrowDown size={20} /></a>
+      {photo && (
+        <button className="hero-frame" onClick={() => onPhoto(photo)} aria-label={both('See this photo', 'Xem ảnh này')}>
+          <img src={sizedUrl(photo.storage_path, 1600)} alt="" fetchpriority="high" onError={fallbackToOriginal(photo.storage_path)} />
+        </button>
+      )}
     </header>
   );
 }
@@ -62,15 +59,14 @@ export function Story({ id, onClose }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <div className="story" role="dialog" aria-modal="true" aria-label={story.label} ref={root} tabIndex={-1} onClick={next}>
+    <div className="story" role="dialog" aria-modal="true" aria-label={story.en} ref={root} tabIndex={-1} onClick={next}>
       <div className="story-progress">{story.pages.map((_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
-      <button className="text-button story-close" onClick={e => { e.stopPropagation(); onClose(); }}><ArrowLeft size={16} /> Quay lại</button>
+      <button className="text-button story-close" onClick={e => { e.stopPropagation(); onClose(); }}><ArrowLeft size={16} /> {both('Return', 'Quay lại')}</button>
       <div className="story-page" key={step}>
-        <span>{story.overline}</span>
-        <h2>{page.title}</h2>
-        <p>{page.body}</p>
+        <h2><Bi en={page.en} vi={page.vi} /></h2>
+        <p><Bi en={page.bodyEn} vi={page.bodyVi} /></p>
       </div>
-      <button className="button" onClick={e => { e.stopPropagation(); next(); }}>{step < story.pages.length - 1 ? 'Đọc tiếp' : 'Xong'}</button>
+      <button className="button" onClick={e => { e.stopPropagation(); next(); }}><span className="two">{step < story.pages.length - 1 ? <Bi en="Continue" vi="Đọc tiếp" /> : <Bi en="Close" vi="Khép lại" />}</span></button>
     </div>
   );
 }

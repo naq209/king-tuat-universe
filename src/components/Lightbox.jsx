@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Pause, Play, Share2, X } from 'lucide-react';
 import { fallbackToOriginal, originalUrl, preload, sizedUrl } from '../lib/images.js';
+import { pair } from '../content.js';
+import Bi, { both } from './Bi.jsx';
 import { useDialog, useSwipe } from '../lib/hooks.js';
 
 export default function Lightbox({ title, photos, startId, onClose, notify }) {
@@ -11,7 +13,7 @@ export default function Lightbox({ title, photos, startId, onClose, notify }) {
   const [before, setBefore] = useState(null);   // fading out underneath
   const [playing, setPlaying] = useState(false);
   useDialog(root);
-  const photo = photos[index];
+  const photo = photos[index], name = pair(title);
   const many = photos.length > 1;
   const move = step => many && setIndex(i => (i + step + photos.length) % photos.length);
 
@@ -20,7 +22,7 @@ export default function Lightbox({ title, photos, startId, onClose, notify }) {
     const ticket = ++wanted.current;
     preload(photo.storage_path).then(found => {
       if (ticket !== wanted.current) return;
-      setShown(old => { if (old && old.id !== photo.id) setBefore(old); return { id: photo.id, src: found.src, alt: photo.caption || title }; });
+      setShown(old => { if (old && old.id !== photo.id) setBefore(old); return { id: photo.id, src: found.src, alt: photo.caption || name.en }; });
       if (many) [1, photos.length - 1].forEach(d => preload(photos[(index + d) % photos.length].storage_path));
     });
     strip.current?.children[index]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -50,39 +52,39 @@ export default function Lightbox({ title, photos, startId, onClose, notify }) {
     const url = `${window.location.origin}/#/anh/${photo.id}`;
     try {
       if (navigator.share) await navigator.share({ title: 'King Tuất', url });
-      else { await navigator.clipboard.writeText(url); notify('Đã chép link ảnh.'); }
-    } catch (error) { if (error.name !== 'AbortError') notify('Không chép được link.'); }
+      else { await navigator.clipboard.writeText(url); notify(['Link copied.', 'Đã chép liên kết của ảnh.']); }
+    } catch (error) { if (error.name !== 'AbortError') notify(['The link could not be copied.', 'Chưa chép được liên kết.']); }
   }
 
   return (
-    <div className="lightbox" ref={root} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} {...swipe.handlers}>
+    <div className="lightbox" ref={root} role="dialog" aria-modal="true" aria-label={name.en} tabIndex={-1} {...swipe.handlers}>
       <header className="view-top">
-        <h2>{title}</h2>
+        <h2><Bi {...name} /></h2>
         <div className="view-controls">
-          <button className="icon-button" onClick={share} aria-label="Chia sẻ ảnh"><Share2 size={17} /></button>
-          <a className="icon-button" href={`${originalUrl(photo.storage_path)}?download=`} aria-label="Tải ảnh gốc"><Download size={17} /></a>
-          <button className="icon-button" onClick={onClose} aria-label="Đóng"><X size={20} /></button>
+          <button className="icon-button" onClick={share} aria-label={both('Share', 'Chia sẻ ảnh')}><Share2 size={17} /></button>
+          <a className="icon-button" href={`${originalUrl(photo.storage_path)}?download=`} aria-label={both('Download the original', 'Tải ảnh gốc')}><Download size={17} /></a>
+          <button className="icon-button" onClick={onClose} aria-label={both('Close', 'Đóng')}><X size={20} /></button>
         </div>
       </header>
       <div className="lightbox-stage" onClick={e => { if (!swipe.swiped.current && e.target === e.currentTarget) onClose(); }}>
         {before && <img className="lightbox-image leaving" key={`out-${before.id}`} src={before.src} alt="" onAnimationEnd={() => setBefore(null)} />}
-        {shown ? <img className="lightbox-image" key={shown.id} src={shown.src} alt={shown.alt} decoding="sync" /> : <span className="book-wait" role="status">Đang lấy ảnh…</span>}
-        {many && <button className="icon-button side left" onClick={() => move(-1)} aria-label="Ảnh trước"><ChevronLeft size={22} /></button>}
-        {many && <button className="icon-button side right" onClick={() => move(1)} aria-label="Ảnh sau"><ChevronRight size={22} /></button>}
+        {shown ? <img className="lightbox-image" key={shown.id} src={shown.src} alt={shown.alt} decoding="sync" /> : <span className="book-wait" role="status"><Bi en="Fetching the photo…" vi="Đang lấy ảnh…" /></span>}
+        {many && <button className="icon-button side left" onClick={() => move(-1)} aria-label={both('Previous', 'Ảnh trước')}><ChevronLeft size={22} /></button>}
+        {many && <button className="icon-button side right" onClick={() => move(1)} aria-label={both('Next', 'Ảnh sau')}><ChevronRight size={22} /></button>}
       </div>
       <footer className="lightbox-bottom">
         <p>{photo.caption}</p>
         {many && (
           <div className="lightbox-row">
-            <button className="icon-button" onClick={() => setPlaying(p => !p)} aria-label={playing ? 'Dừng trình chiếu' : 'Trình chiếu'}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
+            <button className="icon-button" onClick={() => setPlaying(p => !p)} aria-label={playing ? both('Pause', 'Dừng trình chiếu') : both('Slideshow', 'Trình chiếu')}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
             <div className="lightbox-strip" ref={strip}>
               {photos.map((p, i) => (
-                <button key={p.id} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={`Ảnh ${i + 1}`}>
+                <button key={p.id} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={both(`Photo ${i + 1}`, `Ảnh ${i + 1}`)}>
                   <img src={sizedUrl(p.storage_path, 320)} alt="" loading="lazy" onError={fallbackToOriginal(p.storage_path)} />
                 </button>
               ))}
             </div>
-            <span className="view-count">{index + 1}/{photos.length}</span>
+            <span className="view-count">{index + 1} / {photos.length}</span>
           </div>
         )}
       </footer>

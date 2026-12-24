@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { fallbackToOriginal, shrinkImage, sizedUrl } from '../lib/images.js';
 import { useDialog } from '../lib/hooks.js';
 import { memberPhoto } from '../content.js';
+import Bi from './Bi.jsx';
 import '../styles/admin.css';
 
 const safeName = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]/g, '-');
@@ -60,13 +61,13 @@ export default function Admin({ albums, photosOf, members, tracks, volume, books
   }
   const shared = { albums, photosOf, members, tracks, volume, books, reload, notify, run, busy, session };
   const owner = role === 'owner';
-  const tabs = [['photos', 'Ảnh'], ['albums', 'Album'], ['members', 'Thành viên'], ['music', 'Nhạc'], ...(owner ? [['access', 'Quyền']] : [])];
+  const tabs = [['photos', 'Photos', 'Ảnh'], ['albums', 'Albums', 'Album'], ['members', 'People', 'Thành viên'], ['music', 'Music', 'Nhạc'], ...(owner ? [['access', 'Access', 'Quyền']] : [])];
 
   return (
     <div className="admin" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="admin-panel" role="dialog" aria-modal="true" aria-label="Quản trị" ref={root} tabIndex={-1} onKeyDown={e => e.key === 'Escape' && onClose()}>
         <header className="admin-head">
-          <h2>Quản trị</h2>
+          <h2>Admin <em>Quản trị</em></h2>
           <button className="icon-button" onClick={onClose} aria-label="Đóng"><X size={20} /></button>
         </header>
         {!supabase ? <p>Chưa cấu hình Supabase. Xem README để thêm biến môi trường.</p>
@@ -81,7 +82,7 @@ export default function Admin({ albums, photosOf, members, tracks, volume, books
                 ) : (
                   <>
                     <div className="admin-who"><span>{session.user.email} · {owner ? 'Chủ web' : 'Quản trị viên'}</span><button className="text-button" onClick={() => supabase.auth.signOut()}><LogOut size={15} /> Đăng xuất</button></div>
-                    <div className="admin-tabs" role="tablist">{tabs.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+                    <div className="admin-tabs" role="tablist">{tabs.map(([id, en, vi]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}><Bi en={en} vi={vi} /></button>)}</div>
                     {tab === 'photos' && <Photos {...shared} />}
                     {tab === 'albums' && <AlbumsTab {...shared} />}
                     {tab === 'members' && <MembersTab {...shared} />}
@@ -106,7 +107,7 @@ function SignIn({ run, busy }) {
     <form className="admin-form" onSubmit={submit}>
       <label>Email<input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} /></label>
       <label>Mật khẩu<input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
-      <button className="button button-gold" disabled={busy}>Đăng nhập</button>
+      <button className="button button-gold" disabled={busy}>Sign in / Đăng nhập</button>
       <button type="button" className="text-button" disabled={busy} onClick={reset}>Tạo hoặc đặt lại mật khẩu qua email</button>
     </form>
   );
@@ -178,7 +179,7 @@ function Photos({ albums, photosOf, books, reload, run, busy, notify }) {
       <div className="admin-form">
         <label>Album<select value={album.id} onChange={e => setAlbumId(e.target.value)}>{albums.map(a => <option key={a.id} value={a.id}>{a.title} ({photosOf(a.id).length})</option>)}</select></label>
         <label>Chú thích cho ảnh sắp thêm (không bắt buộc)<input value={caption} onChange={e => setCaption(e.target.value)} /></label>
-        <label className={`button button-gold ${busy ? 'is-off' : ''}`}><Upload size={16} /> {progress || 'Thêm ảnh'}<input type="file" accept="image/*" multiple disabled={busy} onChange={add} /></label>
+        <label className={`button button-gold ${busy ? 'is-off' : ''}`}><Upload size={16} /> {progress || 'Upload photos / Thêm ảnh'}<input type="file" accept="image/*" multiple disabled={busy} onChange={add} /></label>
         {books.includes(album.slug) && album.slug === 'us-at-graduation' && <a className="button" href="/book-layout.html">Sắp xếp ảnh trong sách</a>}
       </div>
       <ul className="admin-list">
@@ -194,7 +195,7 @@ function Photos({ albums, photosOf, books, reload, run, busy, notify }) {
             </div>
           </li>
         ))}
-        {!list.length && <li className="admin-empty">Album này chưa có ảnh, nên trang chủ ghi là "Sắp có".</li>}
+        {!list.length && <li className="admin-empty">Album này chưa có ảnh, nên trang chủ xếp vào mục "Còn viết tiếp".</li>}
       </ul>
     </div>
   );
@@ -214,12 +215,13 @@ function AlbumsTab({ albums, photosOf, books, reload, run, busy }) {
   };
   return (
     <div className="admin-body">
+      <p>Muốn hiện cả hai thứ tiếng thì viết: English | Tiếng Việt</p>
       <ul className="admin-cards">{albums.map(a => <AlbumRow key={a.id} album={a} count={photosOf(a.id).length} {...{ books, reload, run, busy }} />)}</ul>
       <form className="admin-form" onSubmit={create}>
         <h3>Album mới</h3>
         <label>Tên<input required value={title} onChange={e => setTitle(e.target.value)} /></label>
         <label>Mô tả<input value={description} onChange={e => setDescription(e.target.value)} /></label>
-        <button className="button button-gold" disabled={busy}>Tạo album</button>
+        <button className="button button-gold" disabled={busy}>Create album / Tạo album</button>
       </form>
     </div>
   );
@@ -254,7 +256,7 @@ function MembersTab({ members, reload, run, busy }) {
   }, message);
   return (
     <div className="admin-body">
-      <p>Ai chưa có ảnh và tên thật thì trang chủ chỉ hiện số thứ tự.</p>
+      <p>Ai chưa có ảnh và tên thật thì trang chủ chỉ hiện số thứ tự. Câu ngắn và phần giới thiệu viết được hai thứ tiếng: English | Tiếng Việt</p>
       <ul className="admin-cards">{members.map((m, i) => <MemberRow key={i} member={m} index={i} {...{ save, busy, run, members, reload }} />)}</ul>
     </div>
   );
@@ -307,7 +309,7 @@ function MusicTab({ tracks, volume, reload, run, busy, owner }) {
   return (
     <div className="admin-body">
       <div className="admin-form">
-        <label className={`button button-gold ${busy ? 'is-off' : ''}`}><Upload size={16} /> Thêm nhạc<input type="file" accept="audio/*" multiple disabled={busy} onChange={add} /></label>
+        <label className={`button button-gold ${busy ? 'is-off' : ''}`}><Upload size={16} /> Add music / Thêm nhạc<input type="file" accept="audio/*" multiple disabled={busy} onChange={add} /></label>
         {owner && <label>Âm lượng: {level}%<input type="range" min="0" max="100" value={level} onChange={e => setLevel(Number(e.target.value))} /></label>}
         {owner && level !== volume && <button className="button" disabled={busy} onClick={() => run(async () => { await saveSetting('soundtrack_volume', String(level)); await reload(); }, 'Đã lưu âm lượng.')}>Lưu âm lượng</button>}
       </div>
