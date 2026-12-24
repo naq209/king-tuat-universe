@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useStat
 import { LockKeyhole, Music2, Pause, Shuffle, SkipForward } from 'lucide-react';
 import { supabase } from './lib/supabase.js';
 import { BOOK_SLUG } from './lib/bookLayout.js';
+import { MAP_SLUG, trialMap } from './lib/map.js';
 import { useMusic, useRoute } from './lib/hooks.js';
 import { FALLBACK_ALBUMS, FALLBACK_MEMBERS, isEmptySeat } from './content.js';
 import { Gate, Hero, Story } from './components/Intro.jsx';
@@ -9,6 +10,7 @@ import { MemberProfile, Members } from './components/Members.jsx';
 import Bi, { both } from './components/Bi.jsx';
 import Albums from './components/Albums.jsx';
 import Book from './components/Book.jsx';
+import AdventureMap from './components/AdventureMap.jsx';
 import Lightbox from './components/Lightbox.jsx';
 
 const Admin = lazy(() => import('./components/Admin.jsx'));
@@ -61,6 +63,9 @@ export default function App() {
   const members = useMemo(() => { const list = parse(settings.member_profiles, null); return Array.isArray(list) && list.length ? list : FALLBACK_MEMBERS; }, [settings.member_profiles]);
   const layouts = useMemo(() => parse(settings.graduation_book_layout, {}), [settings.graduation_book_layout]);
   const books = useMemo(() => { const list = parse(settings.book_albums, null); return Array.isArray(list) ? list : [BOOK_SLUG]; }, [settings.book_albums]);
+  const mapAlbums = useMemo(() => { const list = parse(settings.map_albums, null); return Array.isArray(list) ? list : [MAP_SLUG]; }, [settings.map_albums]);
+  const maps = useMemo(() => parse(settings.album_maps, {}), [settings.album_maps]);
+  const viewOf = album => (books.includes(album.slug) ? 'book' : mapAlbums.includes(album.slug) ? 'map' : 'plain');
   const tracks = useMemo(() => { const list = parse(settings.soundtrack_playlist, null); return Array.isArray(list) ? list : settings.soundtrack_url ? [{ url: settings.soundtrack_url, name: 'Soundtrack' }] : []; }, [settings.soundtrack_playlist, settings.soundtrack_url]);
   const volume = Math.max(0, Math.min(100, Number(settings.soundtrack_volume ?? 28) || 0));
   const music = useMusic(tracks, volume, () => notify(['Music is blocked for now. Tap the music button to try again.', 'Trình duyệt chưa cho phát nhạc. Chạm nút nhạc để thử lại.']));
@@ -102,17 +107,23 @@ export default function App() {
     open('anh', ordered[Math.floor(Math.random() * ordered.length)].id);
   }
 
+  const trial = useMemo(() => (ordered.length ? { photos: ordered.slice(0, 12), config: trialMap(ordered), album: albums.find(a => a.slug === MAP_SLUG) || { title: 'Little Adventures', slug: MAP_SLUG } } : null), [ordered, albums]);
   let view = null;
   if (route?.type === 'album') {
     const album = albums.find(a => a.slug === route.id), list = album ? photosOf(album.id) : [];
     if (list.length) {
-      view = books.includes(album.slug)
-        ? <Book key={album.id} album={album} photos={list} layouts={layouts} origin={origin.current} onClose={close} />
-        : <Lightbox key={album.id} title={album.title} photos={list} onClose={close} notify={notify} />;
+      const kind = viewOf(album);
+      view = kind === 'map' ? <AdventureMap key={album.id} album={album} photos={list} config={maps[album.slug]} onClose={close} />
+        : kind === 'book'
+          ? <Book key={album.id} album={album} photos={list} layouts={layouts} origin={origin.current} onClose={close} />
+          : <Lightbox key={album.id} title={album.title} photos={list} onClose={close} notify={notify} />;
     }
   } else if (route?.type === 'anh') {
     const photo = photos.find(p => p.id === route.id), album = photo && albums.find(a => a.id === photo.album_id);
     if (album) view = <Lightbox key={photo.id} title={album.title} photos={photosOf(album.id)} startId={photo.id} onClose={close} notify={notify} />;
+  } else if (route?.type === 'thu' && route.id === 'ban-do') {
+    // A trial of the map with sample places, until the real ones are added.
+    if (trial) view = <AdventureMap album={trial.album} photos={trial.photos} config={trial.config} trial onClose={close} />;
   } else if (route?.type === 'nguoi') {
     const member = members[Number(route.id) - 1];
     if (member && !isEmptySeat(member)) view = <MemberProfile members={members} number={Number(route.id)} onOpen={n => open('nguoi', n)} onClose={close} />;
@@ -150,14 +161,14 @@ export default function App() {
       <main>
         <Members members={members} onOpen={n => open('nguoi', n)} />
         {failed && <p className="load-error" role="alert"><Bi en="The photos could not be loaded." vi="Chưa tải được ảnh." /> <button className="text-button" onClick={reload}>{both('Try again', 'Thử lại')}</button></p>}
-        {loaded && <Albums albums={albums} photosOf={photosOf} isBook={a => books.includes(a.slug)} onOpen={openAlbum} />}
+        {loaded && <Albums albums={albums} photosOf={photosOf} viewOf={viewOf} maps={maps} onOpen={openAlbum} />}
         <section className="closing reveal"><h2><Bi en={<>Different paths, <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p></section>
       </main>
       <footer className="footer"><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" /><span>King Tuất</span><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
       {view}
       {adminOpen && (
         <Suspense fallback={null}>
-          <Admin {...{ albums, photosOf, members, tracks, volume, books, reload, notify, recovery }} onRecovered={() => setRecovery(false)} onClose={() => setAdminOpen(false)} />
+          <Admin {...{ albums, photosOf, members, tracks, volume, books, mapAlbums, maps, reload, notify, recovery }} onRecovered={() => setRecovery(false)} onClose={() => setAdminOpen(false)} />
         </Suspense>
       )}
       <div className="toast-region" role="status">{notice && <div className="toast">{Array.isArray(notice) ? <Bi en={notice[0]} vi={notice[1]} /> : notice}</div>}</div>

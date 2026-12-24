@@ -28,3 +28,23 @@
 .admin-member>div{display:grid;gap:12px;justify-items:start}.admin-member>div label{width:100%}
 .admin .admin-portrait{align-content:start;justify-items:center;cursor:pointer;color:var(--gold-light)!important;position:relative}
 .admin-portrait .thumb{border-radius:12px;width:96px;height:128px}
+
+.map-editor{position:fixed;inset:0;z-index:130;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);background:#000}
+.map-editor>header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line)}
+.map-editor h2{font-size:36px;white-space:nowrap}
+.map-editor-stage{overflow:auto;margin:20px}
+.map-editor .map-world{position:relative}
+.map-editor .pin{cursor:grab;touch-action:none}.map-editor .pin .pin-head{animation:none}
+.map-editor .pin-head b{font:500 18px/1 'Be Vietnam Pro',sans-serif}
+.map-editor .pin.chosen .pin-head b{background:#b3141c;box-shadow:0 0 0 2px #b3141c,0 0 0 7px #b3141c40}
+.map-editor .pin-name{font-size:15px;line-height:1.4}
+.start-dot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border:4px solid #fff6e4;border-radius:50%;background:#d1121c;box-shadow:0 3px 8px #3a0a0a99}
+.map-editor aside{display:grid;align-content:start;gap:22px;overflow:auto;padding:20px 24px 40px 4px}
+.map-editor p{color:var(--soft);font-size:15px}
+.map-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.map-photos button{aspect-ratio:1;border-radius:12px;overflow:hidden;outline:3px solid transparent;outline-offset:-3px;transition:transform .2s var(--ease)}
+.map-photos button:active{transform:scale(.94)}
+.map-photos img{width:100%;height:100%;object-fit:cover}
+.map-photos button[aria-pressed=true]{outline-color:#e0353e}.map-photos .elsewhere img{opacity:.35}
+.map-photos button:focus-visible{outline-color:var(--gold-light)}
+@media(max-width:860px){.map-editor{display:block;overflow:auto}.map-editor>header{position:sticky;top:0;z-index:6;flex-wrap:wrap;gap:4px 16px;padding:10px 16px;background:#000}.map-editor-stage{margin:14px 0}.map-editor aside{padding:4px 16px 40px;overflow:visible}.map-editor h2{font-size:28px}}

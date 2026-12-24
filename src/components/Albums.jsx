@@ -1,12 +1,19 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { pair } from '../content.js';
 import Bi from './Bi.jsx';
 import { BookCover } from './Book.jsx';
+import { MapCover, useRoads } from './MapSheet.jsx';
+import { buildMap, road } from '../lib/map.js';
 
-export default function Albums({ albums, photosOf, isBook, onOpen }) {
+function Map({ photos, config }) {
+  const map = useMemo(() => buildMap(config, photos), [photos, config]);
+  return <MapCover map={map} roads={useRoads(map, road)} />;
+}
+
+export default function Albums({ albums, photosOf, viewOf, maps, onOpen }) {
   const filled = albums.filter(a => photosOf(a.id).length), empty = albums.filter(a => !photosOf(a.id).length);
-  const books = filled.filter(isBook), plain = filled.filter(a => !isBook(a));
+  const books = filled.filter(a => viewOf(a) !== 'plain'), plain = filled.filter(a => viewOf(a) === 'plain');
   return (
     <section className="section albums" id="ky-niem">
       <header className="section-head reveal">
@@ -14,11 +21,11 @@ export default function Albums({ albums, photosOf, isBook, onOpen }) {
       </header>
       {books.map(album => (
         <button className="feature reveal" key={album.id} onClick={e => onOpen(album, e.currentTarget.querySelector('.cover'))}>
-          <span className="feature-book"><BookCover title={album.title} /></span>
+          <span className="feature-book">{viewOf(album) === 'map' ? <Map photos={photosOf(album.id)} config={maps[album.slug]} /> : <BookCover title={album.title} />}</span>
           <span className="feature-text">
             <strong><Bi {...pair(album.title)} /></strong>
             <span><Bi {...pair(album.description)} /></span>
-            <span className="button button-gold"><span className="two"><Bi en="Open the book" vi={`Mở sách, ${photosOf(album.id).length} tấm ảnh`} /></span></span>
+            <span className="button button-gold"><span className="two">{viewOf(album) === 'map' ? <Bi en="Unfold the map" vi={`Mở bản đồ, ${photosOf(album.id).length} tấm ảnh`} /> : <Bi en="Open the book" vi={`Mở sách, ${photosOf(album.id).length} tấm ảnh`} />}</span></span>
           </span>
         </button>
       ))}

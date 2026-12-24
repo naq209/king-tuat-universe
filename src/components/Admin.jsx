@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, LogOut, Trash2, Upload, X } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { fallbackToOriginal, shrinkImage, sizedUrl } from '../lib/images.js';
+import MapEditor from './MapEditor.jsx';
 import { useDialog } from '../lib/hooks.js';
 import { memberPhoto } from '../content.js';
 import Bi from './Bi.jsx';
@@ -28,9 +29,23 @@ async function uploadImage(folder, file) {
   if (error) throw error;
   return path;
 }
+async function addPhotos(albumId, files, list, caption, onStep) {
+  let order = list.length ? Math.max(...list.map(p => p.sort_order ?? 0)) + 1 : 1;
+  const ids = [], problems = [];
+  for (const [i, file] of files.entries()) {
+    onStep(i + 1, files.length);
+    try {
+      const path = await uploadImage(albumId, file);
+      const { data, error } = await supabase.from('photos').insert({ album_id: albumId, storage_path: path, caption, sort_order: order }).select('id').single();
+      if (error) { await memories().remove([path]); throw error; }
+      ids.push(data.id); order += 1;
+    } catch (error) { problems.push(`${file.name}: ${error.message}`); }
+  }
+  return { ids, problems };
+}
 const Thumb = ({ path }) => (path ? <img className="thumb" src={sizedUrl(path, 320)} alt="" loading="lazy" onError={fallbackToOriginal(path)} /> : <span className="thumb" />);
 
-export default function Admin({ albums, photosOf, members, tracks, volume, books, reload, notify, recovery, onRecovered, onClose }) {
+export default function Admin({ albums, photosOf, members, tracks, volume, books, mapAlbums, maps, reload, notify, recovery, onRecovered, onClose }) {
   const root = useRef(null);
   const [session, setSession] = useState(null), [role, setRole] = useState(null), [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false), [tab, setTab] = useState('photos');
@@ -59,13 +74,14 @@ export default function Admin({ albums, photosOf, members, tracks, volume, books
     catch (error) { notify(`Không làm được: ${error.message}`); return false; }
     finally { setBusy(false); }
   }
-  const shared = { albums, photosOf, members, tracks, volume, books, reload, notify, run, busy, session };
+  const [mapping, setMapping] = useState(null);
+  const shared = { albums, photosOf, members, tracks, volume, books, mapAlbums, openMap: setMapping, reload, notify, run, busy, session };
   const owner = role === 'owner';
   const tabs = [['photos', 'Photos', 'Ảnh'], ['albums', 'Albums', 'Album'], ['members', 'People', 'Thành viên'], ['music', 'Music', 'Nhạc'], ...(owner ? [['access', 'Access', 'Quyền']] : [])];
 
   return (
     <div className="admin" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="admin-panel" role="dialog" aria-modal="true" aria-label="Quản trị" ref={root} tabIndex={-1} onKeyDown={e => e.key === 'Escape' && onClose()}>
+      <div className="admin-panel" role="dialog" aria-modal="true" aria-label="Quản trị" ref={root} tabIndex={-1} onKeyDown={e => e.key === 'Escape' && !mapping && onClose()}>
         <header className="admin-head">
           <h2>Admin <em>Quản trị</em></h2>
           <button className="icon-button" onClick={onClose} aria-label="Đóng"><X size={20} /></button>
@@ -91,6 +107,22 @@ export default function Admin({ albums, photosOf, members, tracks, volume, books
                   </>
                 )}
       </div>
+      {role && mapping && albums.some(a => a.id === mapping) && (() => {
+        const album = albums.find(a => a.id === mapping);
+        return (
+          <MapEditor
+            key={album.id} album={album} photos={photosOf(album.id)} config={maps[album.slug]} busy={busy} run={run} onClose={() => setMapping(null)}
+            saveMap={async map => {
+              // Read the latest first, so another album's map is never overwritten.
+              const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'album_maps').maybeSingle();
+              if (error) throw error;
+              await saveSetting('album_maps', JSON.stringify({ ...JSON.parse(data?.value || '{}'), [album.slug]: map }));
+              await reload();
+            }}
+            addPhotos={(files, onStep) => addPhotos(album.id, files, photosOf(album.id), '', onStep)}
+          />
+        );
+      })()}
     </div>
   );
 }
@@ -124,7 +156,7 @@ function NewPassword({ run, busy, onDone }) {
   );
 }
 
-function Photos({ albums, photosOf, books, reload, run, busy, notify }) {
+function Photos({ albums, photosOf, books, mapAlbums, openMap, reload, run, busy, notify }) {
   const [albumId, setAlbumId] = useState(albums[0]?.id || ''), [caption, setCaption] = useState(''), [drafts, setDrafts] = useState({}), [progress, setProgress] = useState('');
   const album = albums.find(a => a.id === albumId) || albums[0];
   if (!album) return <p>Hãy tạo album trước ở mục Album.</p>;
@@ -134,17 +166,8 @@ function Photos({ albums, photosOf, books, reload, run, busy, notify }) {
     const files = [...e.target.files]; e.target.value = '';
     if (!files.length) return;
     run(async () => {
-      let order = list.length ? Math.max(...list.map(p => p.sort_order ?? 0)) + 1 : 1, added = 0;
-      const problems = [];
-      for (const [i, file] of files.entries()) {
-        setProgress(`Đang tải ${i + 1}/${files.length}`);
-        try {
-          const path = await uploadImage(album.id, file);
-          const { error } = await supabase.from('photos').insert({ album_id: album.id, storage_path: path, caption: caption.trim(), sort_order: order });
-          if (error) { await memories().remove([path]); throw error; }
-          order += 1; added += 1;
-        } catch (error) { problems.push(`${file.name}: ${error.message}`); }
-      }
+      const { ids, problems } = await addPhotos(album.id, files, list, caption.trim(), (n, all) => setProgress(`Đang tải ${n}/${all}`));
+      const added = ids.length;
       setProgress(''); setCaption(''); await reload();
       return problems.length ? `Đã thêm ${added} ảnh. Lỗi: ${problems.join('; ')}` : `Đã thêm ${added} ảnh.`;
     });
@@ -181,6 +204,7 @@ function Photos({ albums, photosOf, books, reload, run, busy, notify }) {
         <label>Chú thích cho ảnh sắp thêm (không bắt buộc)<input value={caption} onChange={e => setCaption(e.target.value)} /></label>
         <label className={`button button-gold ${busy ? 'is-off' : ''}`}><Upload size={16} /> {progress || 'Upload photos / Thêm ảnh'}<input type="file" accept="image/*" multiple disabled={busy} onChange={add} /></label>
         {books.includes(album.slug) && album.slug === 'us-at-graduation' && <a className="button" href="/book-layout.html">Sắp xếp ảnh trong sách</a>}
+        {!books.includes(album.slug) && mapAlbums.includes(album.slug) && <button className="button" onClick={() => openMap(album.id)}>Sắp xếp bản đồ</button>}
       </div>
       <ul className="admin-list">
         {list.map((photo, i) => (
@@ -201,7 +225,7 @@ function Photos({ albums, photosOf, books, reload, run, busy, notify }) {
   );
 }
 
-function AlbumsTab({ albums, photosOf, books, reload, run, busy }) {
+function AlbumsTab({ albums, photosOf, books, mapAlbums, openMap, reload, run, busy }) {
   const [title, setTitle] = useState(''), [description, setDescription] = useState('');
   const create = async e => {
     e.preventDefault();
@@ -216,7 +240,7 @@ function AlbumsTab({ albums, photosOf, books, reload, run, busy }) {
   return (
     <div className="admin-body">
       <p>Muốn hiện cả hai thứ tiếng thì viết: English | Tiếng Việt</p>
-      <ul className="admin-cards">{albums.map(a => <AlbumRow key={a.id} album={a} count={photosOf(a.id).length} {...{ books, reload, run, busy }} />)}</ul>
+      <ul className="admin-cards">{albums.map(a => <AlbumRow key={a.id} album={a} count={photosOf(a.id).length} {...{ books, mapAlbums, openMap, reload, run, busy }} />)}</ul>
       <form className="admin-form" onSubmit={create}>
         <h3>Album mới</h3>
         <label>Tên<input required value={title} onChange={e => setTitle(e.target.value)} /></label>
@@ -226,19 +250,25 @@ function AlbumsTab({ albums, photosOf, books, reload, run, busy }) {
     </div>
   );
 }
-function AlbumRow({ album, count, books, reload, run, busy }) {
+function AlbumRow({ album, count, books, mapAlbums, openMap, reload, run, busy }) {
   const [title, setTitle] = useState(album.title), [description, setDescription] = useState(album.description || '');
-  const isBook = books.includes(album.slug);
+  const kind = books.includes(album.slug) ? 'book' : mapAlbums.includes(album.slug) ? 'map' : 'plain';
   const changed = title.trim() !== album.title || description.trim() !== (album.description || '');
   // The slug stays, so shared links and the book layout keep working after a rename.
   const save = () => run(async () => { const { error } = await supabase.from('albums').update({ title: title.trim(), description: description.trim() }).eq('id', album.id); if (error) throw error; await reload(); }, 'Đã lưu album.');
-  const toggle = () => run(async () => { await saveSetting('book_albums', JSON.stringify(isBook ? books.filter(s => s !== album.slug) : [...books, album.slug])); await reload(); }, isBook ? 'Album hiện dạng thường.' : 'Album hiện dạng sách.');
+  const show = next => run(async () => {
+    const put = (list, on) => [...list.filter(s => s !== album.slug), ...(on ? [album.slug] : [])];
+    await saveSetting('book_albums', JSON.stringify(put(books, next === 'book')));
+    await saveSetting('map_albums', JSON.stringify(put(mapAlbums, next === 'map')));
+    await reload();
+  }, 'Đã đổi cách xem album.');
   const remove = () => { if (confirm(`Xóa album trống "${album.title}"?`)) run(async () => { const { error } = await supabase.from('albums').delete().eq('id', album.id); if (error) throw error; await reload(); }, 'Đã xóa album.'); };
   return (
     <li>
       <label>Tên<input value={title} onChange={e => setTitle(e.target.value)} /></label>
       <label>Mô tả<input value={description} onChange={e => setDescription(e.target.value)} /></label>
-      <label className="admin-check"><input type="checkbox" checked={isBook} disabled={busy} onChange={toggle} /> Hiện dạng cuốn sách</label>
+      <label>Cách xem<select value={kind} disabled={busy} onChange={e => show(e.target.value)}><option value="plain">Xem từng ảnh</option><option value="book">Cuốn sách</option><option value="map">Tấm bản đồ</option></select></label>
+      {kind === 'map' && <button className="button" onClick={() => openMap(album.id)}>Sắp xếp bản đồ</button>}
       <div className="admin-actions">
         <span>{count} ảnh</span>
         {!count && <button className="text-button" disabled={busy} onClick={remove}>Xóa album</button>}
