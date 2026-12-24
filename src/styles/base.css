@@ -9,7 +9,10 @@
 html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
 html.is-locked{overflow:hidden}
 @media(min-width:900px){html{scrollbar-gutter:stable}}
-body{margin:0;min-width:320px;background:var(--ink)}
+/* No ground of its own: the moving backdrop (lib/backdrop.js) sits behind everything. */
+body{margin:0;min-width:320px}
+.backdrop{position:fixed;inset:0;z-index:-1;display:block;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.8s ease}
+.backdrop.is-on{opacity:1}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 /* English in copperplate script, Vietnamese in a quiet serif under it. */
 h1,h2,h3{font:400 1em/1.08 var(--script);text-wrap:balance}
@@ -22,19 +25,34 @@ p>.en,p>.vi{display:block}p>.vi{margin-top:.35em}
 /* A champagne ground, used wherever people are introduced. */
 .paper{--text:#0d0b07;--soft:#52452e;--gold:#5e4718;--gold-light:#7a591b;--line:#5e471859;background:linear-gradient(155deg,#f6ead1,#e6d0a5 55%,#d9be8b);color:var(--text)}
 .paper h2 .vi{font-weight:500;color:#5e4718}
-.paper .icon-button{background:#fffaf0cc;color:var(--text)}.paper .icon-button:hover:not(:disabled){background:#fff}
+.paper .button,.paper .icon-button{--tint:255 250 240;--alpha:.6;color:var(--text);border-color:#5e47184d;box-shadow:inset 0 1px .5px #fff,inset 0 -1px .5px #ffffff59,inset 0 -12px 20px -14px #fff,0 0 calc(var(--glow) * 22px) rgb(255 250 235/calc(var(--glow) * .6)),0 10px 24px -12px #3a2a0a80}
+.paper .button-gold{--tint:236 214 168;--alpha:.9}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 button:disabled{cursor:not-allowed;opacity:.35}
 a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
 [role=dialog]:focus{outline:none}
-.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:9px 26px;border:1px solid var(--gold);border-radius:99px;background:#0b0a08;color:var(--text);font-weight:500;font-size:16px;cursor:pointer}
-.button:hover{border-color:var(--gold);background:#1c1810}
-.button-gold{background:linear-gradient(180deg,#fbf0d8,#dfc698);border-color:#f2e2c2;color:#0d0b07}
-.button-gold:hover{background:linear-gradient(180deg,#fff7e6,#ead3a6);border-color:#fff7e6}
-.icon-button{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#0b0a08;color:var(--text);cursor:pointer}
-.icon-button:hover:not(:disabled){background:#221d13;border-color:var(--gold)}
+/* Liquid glass, lit by its own lamp: lib/glass.js moves --lx/--ly (where the light
+   strikes) and --glow (how hard). --tint and --alpha colour the glass. */
+.button,.icon-button{
+  --lx:35%;--ly:0%;--glow:0;--tint:14 11 7;--alpha:.36;
+  position:relative;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(130% 100% at var(--lx) var(--ly),rgb(255 246 224/calc(.1 + var(--glow) * .32)),rgb(255 246 224/0) 62%),linear-gradient(180deg,#ffffff1f,#fff0 46%,#00000024),rgb(var(--tint)/var(--alpha));
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  box-shadow:inset 0 1px .5px #ffffff5c,inset 0 -1px .5px #ffffff17,inset 0 -12px 20px -14px #f2e2c270,0 0 calc(var(--glow) * 26px) rgb(242 226 194/calc(var(--glow) * .32)),0 10px 28px -12px #000d;
+  transition:border-color .25s,color .25s;
+}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:9px 26px;border:1px solid #f2e2c252;border-radius:99px;font-weight:500;font-size:16px}
+.button-gold{--tint:236 214 168;--alpha:.84;color:#0d0b07;border-color:#fff3d6b8;background:radial-gradient(130% 100% at var(--lx) var(--ly),rgb(255 255 255/calc(.3 + var(--glow) * .45)),#fff0 60%),linear-gradient(180deg,#fff8e8a6,#fff0 50%,#8a642a38),rgb(var(--tint)/var(--alpha))}
+.icon-button{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid #f2e2c242;border-radius:50%}
+@media(hover:hover){.button:hover:not(:disabled),.icon-button:hover:not(:disabled){border-color:#f2e2c2a6}.button-gold:hover{border-color:#fff7e6}}
+/* The rim catches the lamp where it strikes; the light that passes through
+   glows faintly again on the far edge, as it does in a drop of water. */
+.button::after,.icon-button::after{content:"";position:absolute;inset:-1px;padding:1.2px;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(70% 90% at var(--lx) var(--ly),#fffaf0,#fff6e0b3 25%,#fff0 60%),radial-gradient(60% 80% at calc(100% - var(--lx)) calc(100% - var(--ly)),#f2e2c299,#f2e2c200 60%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:calc(.35 + var(--glow) * .65)}
 .text-button{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--gold-light);font-weight:500;font-size:15px}
 .text-button:hover{text-decoration:underline;text-underline-offset:4px}
 .toast-region{position:fixed;z-index:200;left:16px;right:16px;bottom:88px;display:grid;justify-items:center;pointer-events:none}

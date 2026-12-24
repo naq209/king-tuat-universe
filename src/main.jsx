@@ -9,6 +9,10 @@ import './styles/sky.css';
 import './styles/camera.css';
 import './styles/motion.css';
 import { startMotion } from './lib/motion.js';
+import { startBackdrop } from './lib/backdrop.js';
+import { startGlass } from './lib/glass.js';
 
+startBackdrop();
+startGlass();
 startMotion();
 createRoot(document.getElementById('root')).render(<App />);
