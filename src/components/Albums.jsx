@@ -2,6 +2,7 @@ import React from 'react';
 import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { pair } from '../content.js';
 import Bi from './Bi.jsx';
+import { Shine, Specks } from './Light.jsx';
 import { BookCover } from './Book.jsx';
 import { SkyCover } from './NightSky.jsx';
 import { CameraCover } from './Camera.jsx';
@@ -28,6 +29,7 @@ export default function Albums({ albums, photosOf, viewOf, tried, onOpen }) {
   const books = filled.filter(a => viewOf(a) !== 'plain'), plain = filled.filter(a => viewOf(a) === 'plain');
   return (
     <section className="section albums" id="ky-niem">
+      <Specks />
       <header className="section-head reveal">
         <h2><Bi en={<>The <em>memories</em></>} vi="Những kỷ niệm" /></h2>
       </header>
@@ -39,6 +41,7 @@ export default function Albums({ albums, photosOf, viewOf, tried, onOpen }) {
             <span><Bi {...pair(album.description)} /></span>
             <span className="button button-gold"><span className="two">{(([en, vi]) => <Bi en={en} vi={vi} />)(words[viewOf(album)](photosOf(album.id).length))}</span></span>
           </span>
+          <Shine glints />
         </button>
       ))}
       {plain.length > 0 && (
@@ -47,7 +50,7 @@ export default function Albums({ albums, photosOf, viewOf, tried, onOpen }) {
             const list = photosOf(album.id), cover = album.cover_path || list[0].storage_path;
             return (
               <button className="album reveal" key={album.id} onClick={() => onOpen(album)}>
-                <span className="album-cover"><img src={sizedUrl(cover, 960)} alt="" loading="lazy" decoding="async" onError={fallbackToOriginal(cover)} /></span>
+                <span className="album-cover"><img src={sizedUrl(cover, 960)} alt="" loading="lazy" decoding="async" onError={fallbackToOriginal(cover)} /><Shine /></span>
                 <strong><Bi {...pair(album.title)} /></strong>
                 <span><Bi {...pair(album.description)} /></span>
                 <span className="album-count"><Bi en={list.length === 1 ? '1 photo' : `${list.length} photos`} vi={`${list.length} ảnh`} /></span>

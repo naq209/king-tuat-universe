@@ -8,6 +8,7 @@ import { reducedMotion, useDialog } from '../lib/hooks.js';
 import { fallbackToOriginal, preload, sizedUrl } from '../lib/images.js';
 import { read, write } from '../lib/progress.js';
 import Bi, { both } from './Bi.jsx';
+import { Sheen } from './Light.jsx';
 
 /* The camera itself: gold plates, black leather, one red button. The parts that move
    are separate layers over the drawing, so pressing it redraws nothing. */
@@ -61,7 +62,7 @@ export function CameraCover({ slug, photos }) {
   return (
     <span className="cam-cover">
       {photos.slice(0, 2).map((p, i) => <span className="cam-print" key={p.id}><img className={i ? 'second' : ''} src={sizedUrl(p.storage_path, 640)} alt="" loading="lazy" decoding="async" onError={fallbackToOriginal(p.storage_path)} /></span>)}
-      <span className="cam-lift" data-cover={slug}><Body left={photos.length || 12} /></span>
+      <span className="cam-lift" data-cover={slug}><Body left={photos.length || 12} /><Sheen /></span>
     </span>
   );
 }

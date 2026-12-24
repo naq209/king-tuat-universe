@@ -4,6 +4,7 @@ import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { useDialog, useScrollLock } from '../lib/hooks.js';
 import { STORIES } from '../content.js';
 import Bi, { both } from './Bi.jsx';
+import { Sheen, Shine, Sun } from './Light.jsx';
 
 export function Gate({ onEnter }) {
   const [leaving, setLeaving] = useState(false);
@@ -33,9 +34,12 @@ export function Hero({ photo, onStory, onPhoto }) {
       </div>
       {photo && (
         <button className="hero-frame" onClick={() => onPhoto(photo)} aria-label={both('See this photo', 'Xem ảnh này')}>
-          <img src={sizedUrl(photo.storage_path, 1600)} alt="" fetchpriority="high" onError={fallbackToOriginal(photo.storage_path)} />
+          <Sheen />
+          <span className="hero-photo"><img src={sizedUrl(photo.storage_path, 1600)} alt="" fetchpriority="high" onError={fallbackToOriginal(photo.storage_path)} /><Shine /></span>
+          <i className="hero-flare" aria-hidden="true" />
         </button>
       )}
+      <Sun />
     </header>
   );
 }

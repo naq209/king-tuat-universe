@@ -5,11 +5,14 @@ import { BOOK_SLUG } from './lib/bookLayout.js';
 import { SKY_SLUG } from './lib/sky.js';
 import { MAP_SLUG, trialMap } from './lib/map.js';
 import { CAMERA_SLUG } from './lib/camera.js';
+import { followScroll } from './lib/scroll.js';
+import { makeLight } from './lib/light.js';
 import { useMusic, useRoute } from './lib/hooks.js';
 import { FALLBACK_ALBUMS, FALLBACK_MEMBERS, isEmptySeat } from './content.js';
 import { Gate, Hero, Story } from './components/Intro.jsx';
 import { MemberProfile, Members } from './components/Members.jsx';
 import Bi, { both } from './components/Bi.jsx';
+import { Specks, Sun } from './components/Light.jsx';
 import Albums from './components/Albums.jsx';
 import Book from './components/Book.jsx';
 import AdventureMap from './components/AdventureMap.jsx';
@@ -37,6 +40,7 @@ export default function App() {
   const [gate, setGate] = useState(() => !seen()), [entering, setEntering] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false), [recovery, setRecovery] = useState(false);
   const [notice, setNotice] = useState('');
+  const [tried, setTried] = useState([]);
   const noticeTimer = useRef(0);
 
   const notify = useCallback(text => {
@@ -99,6 +103,8 @@ export default function App() {
     nodes.forEach(node => observer.observe(node));
     return () => observer.disconnect();
   }, [albums, photos, members]);
+  useEffect(makeLight, []);
+  useEffect(followScroll, [albums, photos, settings, tried]);
 
   function enter() {
     try { sessionStorage.setItem('kt-entered', '1'); } catch { /* private mode */ }
@@ -112,7 +118,7 @@ export default function App() {
     open('anh', ordered[Math.floor(Math.random() * ordered.length)].id);
   }
 
-  const [tried, setTried] = useState([]), closing = useRef({ view: null, leaving: false, run: 0 }), [, redraw] = useState(0);
+  const closing = useRef({ view: null, leaving: false, run: 0 }), [, redraw] = useState(0);
   useEffect(() => { const slug = route?.type === 'thu' && TRIALS[route.id]; if (slug) setTried(list => (list.includes(slug) ? list : [...list, slug])); }, [route]);
   const trial = useMemo(() => (ordered.length ? { photos: ordered.slice(0, 12), config: trialMap(ordered), album: albums.find(a => a.slug === MAP_SLUG) || { title: 'Little Adventures', slug: MAP_SLUG } } : null), [ordered, albums]);
   let view = null;
@@ -185,10 +191,13 @@ export default function App() {
       <main>
         <Members members={members} onOpen={n => open('nguoi', n)} />
         {failed && <p className="load-error" role="alert"><Bi en="The photos could not be loaded." vi="Chưa tải được ảnh." /> <button className="text-button" onClick={reload}>{both('Try again', 'Thử lại')}</button></p>}
+        <div className="night">
+        <Sun />
         {loaded && <Albums albums={albums} photosOf={photosOf} viewOf={viewOf} tried={tried} onOpen={openAlbum} />}
-        <section className="closing reveal"><h2><Bi en={<>Different paths, <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p></section>
+        <section className="closing reveal"><Specks few /><h2><Bi en={<>Different paths, <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p></section>
+        <footer className="footer"><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" /><span>King Tuất</span><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
+        </div>
       </main>
-      <footer className="footer"><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" /><span>King Tuất</span><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
       {view}
       {adminOpen && (
         <Suspense fallback={null}>

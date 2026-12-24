@@ -5,6 +5,7 @@ import { preload } from '../lib/images.js';
 import { PAGE_RATIO, defaultLayout, fitPrint, toSpreads, wrapCharacters } from '../lib/bookLayout.js';
 import { pair } from '../content.js';
 import Bi, { both } from './Bi.jsx';
+import { Sheen } from './Light.jsx';
 import { useHome } from '../lib/home.js';
 import { reducedMotion, useDialog, useSwipe } from '../lib/hooks.js';
 
@@ -32,6 +33,7 @@ export function BookCover({ title, slug }) {
         <span className="cover-note" lang="vi">{name.vi || 'Những ngày không quên'}</span>
         <b aria-hidden="true">✦</b>
       </span>
+      {slug && <Sheen />}
     </span>
   );
 }

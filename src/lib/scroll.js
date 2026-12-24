@@ -1,0 +1,95 @@
+import { reducedMotion } from './hooks.js';
+
+/* Things that move with the page as it is scrolled: light sweeping over photos and
+   cards, pictures sliding inside their frames, gold dust drifting at other speeds.
+   Each one is an ordinary animation whose clock is the scroll position. Where the
+   browser can do that itself it runs off the main thread; elsewhere a small loop
+   sets the time. Only transform, translate, scale and opacity are used. */
+const native = 'ViewTimeline' in window;
+const bound = new WeakSet(), driven = new Set();
+
+// `cover`: from entering at the bottom of the screen to leaving at the top.
+// `exit`: from sitting at the top of the screen to having left it.
+function drive(el, subject, range, frames) {
+  if (native) {
+    try {
+      return el.animate(frames, { timeline: new ViewTimeline({ subject, axis: 'block' }), rangeStart: `${range} 0%`, rangeEnd: `${range} 100%`, fill: 'both', easing: 'linear' });
+    } catch { /* an early version of the feature: use the loop */ }
+  }
+  const animation = el.animate(frames, { duration: 1000, fill: 'both', easing: 'linear' });
+  animation.pause();
+  driven.add({ animation, subject, range });
+}
+
+let asked = 0;
+function tick() {
+  asked = 0;
+  const vh = window.innerHeight, places = new Map();
+  driven.forEach(item => {
+    if (!item.subject.isConnected) return driven.delete(item);
+    if (!places.has(item.subject)) places.set(item.subject, item.subject.getBoundingClientRect());
+    const { top, height } = places.get(item.subject), p = item.range === 'exit' ? -top / height : (vh - top) / (vh + height);
+    item.at = Math.max(0, Math.min(1, p));
+  });
+  driven.forEach(item => { if (item.at !== item.was) item.animation.currentTime = (item.was = item.at) * 1000; });
+}
+const ask = () => { asked ||= requestAnimationFrame(tick); };
+let listening = false;
+
+const drift = (from, to) => [{ translate: from }, { translate: to }];
+// A reflection only flares for the moment its angle is right: it creeps in dim, burns
+// near `at`, and is gone. Things side by side catch it one after another.
+const sweep = (at, dim = .3) => [
+  { transform: 'translateX(-100%)', opacity: 0 }, { transform: 'translateX(-100%)', opacity: 0, offset: at - .37 },
+  { opacity: dim, offset: at - .16 }, { opacity: 1, offset: at }, { opacity: dim, offset: at + .16 },
+  { transform: 'translateX(100cqw)', opacity: 0, offset: at + .37 }, { transform: 'translateX(100cqw)', opacity: 0 },
+];
+const glint = (from, to) => [{ transform: `translateX(${from}%) scale(.4)`, opacity: 0 }, { transform: `translateX(${from}%) scale(.4)`, opacity: 0, offset: .2 }, { transform: `translateX(${(from + to) / 2}%) scale(1)`, opacity: 1, offset: .5 }, { transform: `translateX(${to}%) scale(.4)`, opacity: 0, offset: .8 }, { transform: `translateX(${to}%) scale(.4)`, opacity: 0 }];
+// Safe to call again whenever the page has new parts: each is only set up once.
+export function followScroll() {
+  if (reducedMotion() || !Element.prototype.animate) return;
+  const phone = window.innerWidth < 760;
+  const each = (selector, host, set) => document.querySelectorAll(selector).forEach((el, i) => {
+    const subject = el.closest(host);
+    if (!subject || bound.has(el)) return;
+    bound.add(el); set(el, subject, i);
+  });
+  // Subjects are chosen outside anything with hidden overflow, which would
+  // otherwise count as the thing being scrolled.
+  each('.hero .beam', '.hero', (el, s) => drive(el, s, 'exit', [{ transform: 'translateX(-52%)', opacity: .4 }, { opacity: 1, offset: .3 }, { transform: 'translateX(100cqw)', opacity: .2, offset: .8 }, { transform: 'translateX(100cqw)', opacity: 0 }]));
+  each('.hero .sheen i', '.hero', (el, s) => drive(el, s, 'exit', [{ transform: 'translateX(-62%)', opacity: .8 }, { opacity: 1, offset: .25 }, { transform: 'translateX(100cqw)', opacity: .5, offset: .62 }, { transform: 'translateX(100cqw)', opacity: 0 }]));
+  each('.hero-flare', '.hero', (el, s) => drive(el, s, 'exit', [{ transform: 'translateX(4%) scale(.35) rotate(0deg)', opacity: .35 }, { transform: 'translateX(45%) scale(1) rotate(14deg)', opacity: 1, offset: .24 }, { transform: 'translateX(92%) scale(.3) rotate(30deg)', opacity: 0, offset: .52 }, { transform: 'translateX(92%) scale(.3)', opacity: 0 }]));
+  each('.hero-photo img', '.hero', (el, s) => drive(el, s, 'exit', [{ scale: 1.12, translate: '0 -5%' }, { scale: 1.12, translate: '0 5%' }]));
+  if (!phone) each('.hero-copy', '.hero', (el, s) => drive(el, s, 'exit', drift('0 0', '0 130px')));
+
+  each('.member .beam', '.member', (el, s, i) => drive(el, s, 'cover', sweep(phone ? [.44, .54][i % 2] : .4 + i % 5 * .05, .22)));
+  each('.member-photo img', '.member', (el, s) => drive(el, s, 'cover', [{ scale: 1.14, translate: '0 -6%' }, { scale: 1.14, translate: '0 6%' }]));
+  each('.member', '.member-grid', (el, s, i) => { const by = phone ? [10, -10][i % 2] : [26, -14, 34, -22, 16][i % 5]; drive(el, s, 'cover', [{ transform: `translateY(${by}px)` }, { transform: `translateY(${-by}px)` }]); });
+
+  each('.feature .beam,.album .beam', '.feature,.album', (el, s) => drive(el, s, 'cover', sweep(.52)));
+  each('.feature .sheen i', '.feature', (el, s) => drive(el, s, 'cover', sweep(.46, .4)));
+  each('.feature .glint-top', '.feature', (el, s) => drive(el, s, 'cover', glint(2, 92)));
+  each('.feature .glint-bottom', '.feature', (el, s) => drive(el, s, 'cover', glint(92, 2)));
+  if (!phone) each('.feature-text', '.feature', (el, s) => drive(el, s, 'cover', drift('0 54px', '0 -54px')));
+  each('.cam-print', '.feature', (el, s, i) => drive(el, s, 'cover', drift('0 34%', i ? '3% -9%' : '-3% -9%')));
+  each('.album-cover img', '.album', (el, s) => drive(el, s, 'cover', [{ scale: 1.12, translate: '0 -5%' }, { scale: 1.12, translate: '0 5%' }]));
+
+  each('.speck', '.albums,.closing', (el, s) => { const by = Number(el.dataset.by) * (phone ? .6 : 1); drive(el, s, 'cover', [{ transform: `translateY(${by}px)` }, { transform: `translateY(${-by}px)` }]); });
+  // Two sheets of shafts turn about the sun against each other, so single rays
+  // brighten, part and close as the page moves.
+  each('.sun i', '.hero,.night', (el, s, i) => {
+    const way = i % 2 ? -1 : 1, hero = s.matches('.hero');
+    drive(el, s, hero ? 'exit' : 'cover', hero
+      ? [{ transform: `rotate(${-2 * way}deg)`, opacity: way > 0 ? 1 : .55 }, { transform: `rotate(${9 * way}deg)`, opacity: way > 0 ? .35 : 1 }]
+      : [{ transform: `rotate(${-12 * way}deg)`, opacity: .4 }, { opacity: way > 0 ? 1 : .4, offset: .3 }, { opacity: way > 0 ? .4 : 1, offset: .5 }, { opacity: way > 0 ? 1 : .5, offset: .72 }, { transform: `rotate(${14 * way}deg)`, opacity: .4 }]);
+  });
+  each('.window-light i', '#thanh-vien', (el, s) => drive(el, s, 'cover', [{ transform: 'translate(-9%,-16%) rotate(-2deg)', opacity: .35 }, { opacity: 1, offset: .45 }, { transform: 'translate(13%,18%) rotate(3deg)', opacity: .55 }]));
+  each('.closing h2 .en', '.closing', (el, s) => drive(el, s, 'cover', drift(phone ? '-14px 0' : '-70px 0', phone ? '14px 0' : '70px 0')));
+  each('.closing h2 em', '.closing', (el, s) => drive(el, s, 'cover', drift(phone ? '28px 0' : '140px 0', phone ? '-28px 0' : '-140px 0')));
+
+  if (driven.size && !listening) {
+    listening = true;
+    window.addEventListener('scroll', ask, { passive: true }); window.addEventListener('resize', ask);
+  }
+  if (driven.size) ask();
+}

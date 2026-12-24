@@ -4,6 +4,7 @@ import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { useDialog, useSwipe } from '../lib/hooks.js';
 import { isEmptySeat, memberPhoto, pair } from '../content.js';
 import Bi, { both } from './Bi.jsx';
+import { Shine, WindowLight } from './Light.jsx';
 
 const two = n => String(n).padStart(2, '0');
 
@@ -17,14 +18,14 @@ export function Members({ members, onOpen }) {
   const seats = members.map((member, i) => ({ member, number: i + 1 }));
   const known = seats.filter(s => !isEmptySeat(s.member)), empty = seats.filter(s => isEmptySeat(s.member));
   return (
-    <section className="paper" id="thanh-vien"><div className="section members">
+    <section className="paper" id="thanh-vien"><WindowLight /><div className="section members">
       <header className="section-head reveal">
         <h2><Bi en={<>Thirteen souls, <em>one story.</em></>} vi="Mười ba con người, một câu chuyện." /></h2>
       </header>
       <div className="member-grid">
         {known.map(({ member, number }) => (
           <button className="member reveal" key={number} onClick={() => onOpen(number)}>
-            <span className="member-photo"><Portrait member={member} number={number} width={640} /></span>
+            <span className="member-photo"><Portrait member={member} number={number} width={640} /><Shine /></span>
             <span className="member-name">{member.name}</span>
             {member.role && <span className="member-role"><Bi {...pair(member.role)} /></span>}
           </button>
