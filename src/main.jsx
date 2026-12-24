@@ -4,5 +4,8 @@ import App from './App.jsx';
 import './styles/base.css';
 import './styles/home.css';
 import './styles/viewer.css';
+import './styles/motion.css';
+import { startMotion } from './lib/motion.js';
 
+startMotion();
 createRoot(document.getElementById('root')).render(<App />);

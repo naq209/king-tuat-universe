@@ -1,0 +1,75 @@
+/* Buttons: rise under the pointer, sink when pressed, flash where touched. */
+.button,.icon-button{position:relative;-webkit-tap-highlight-color:transparent;transition:transform .35s var(--ease),box-shadow .35s ease,background-color .25s,border-color .25s,color .25s}
+.icon-button.profile-close,.icon-button.side{position:absolute}
+.button::after,.icon-button::after{content:"";position:absolute;inset:-1px -1px -6px;border-radius:inherit;border-bottom:5px solid transparent;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fff 0,#ffffff80 22px,#fff0 90px) padding-box;opacity:0}
+.button-gold::before,.feature .button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,#fff0 38%,#ffffffd9 50%,#fff0 62%) 130% 0/260% 100% no-repeat;pointer-events:none}
+.icon-button svg{transition:transform .35s var(--ease)}
+@media(hover:hover){
+  .button:hover:not(:disabled),.icon-button:hover:not(:disabled),.feature:hover .button{transform:translateY(-4px);box-shadow:0 12px 26px -8px #e8cf9f73}
+  .button-gold:hover::before,.feature:hover .button::before{background-position:-40% 0;transition:background-position .85s ease}
+  .icon-button:hover:not(:disabled) svg{transform:scale(1.18)}
+  .icon-button[aria-label^="Close"]:hover svg{transform:rotate(90deg)}
+  .icon-button[aria-label^="Next"]:hover:not(:disabled) svg{transform:translateX(3px)}
+  .icon-button[aria-label^="Back"]:hover:not(:disabled) svg,.icon-button[aria-label^="Previous"]:hover svg{transform:translateX(-3px)}
+  .paper .button:hover,.paper .icon-button:hover:not(:disabled){box-shadow:0 12px 24px -8px #3a2a0a80}
+}
+.button:active:not(:disabled),.icon-button:active:not(:disabled),.feature:active .button{transform:translateY(0) scale(.94);box-shadow:none;transition-duration:.09s}
+.text-button svg{transition:transform .3s var(--ease)}
+@media(hover:hover){.text-button:hover svg{transform:translateX(-4px)}}
+
+.nav-links a{position:relative}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--gold-light);transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s var(--ease)}
+@media(hover:hover){.nav-links a:hover::after{transform:none;transform-origin:0 50%}.brand img{transition:transform .8s var(--ease)}.brand:hover img{transform:rotate(-12deg) scale(1.15)}}
+.nav-tools .is-on::before{content:"";position:absolute;inset:-1px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;animation:ring 2.4s ease-out infinite}
+@keyframes ring{from{opacity:.8}to{opacity:0;transform:scale(1.5)}}
+@supports(animation-timeline:scroll()){
+  .nav::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--gold-light);transform-origin:0 50%;animation:fill-line linear both;animation-timeline:scroll()}
+}
+@keyframes fill-line{from{transform:scaleX(0)}}
+
+/* Script headlines are written from left to right, as a pen would. */
+@keyframes write{from{clip-path:inset(-40% 105% -40% -10%)}to{clip-path:inset(-40% -10% -40% -10%)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.gate img{animation:rise 1s var(--ease) backwards}
+.gate p .en{display:block;animation:write 1.7s .35s cubic-bezier(.45,.1,.4,1) backwards}
+.gate p .vi{animation:rise .9s 1.3s var(--ease) backwards}
+.gate .button{animation:rise .9s 1.55s var(--ease) backwards}
+.gate::before{animation:gate-line 1.4s var(--ease) backwards}
+@keyframes gate-line{from{opacity:0;transform:scale(1.05)}}
+.hero h1 .line{display:block;animation:write 1.2s .35s cubic-bezier(.45,.1,.4,1) backwards}
+.hero h1 .line+.line{animation-delay:1.25s}
+.hero h1 .vi{animation:rise .9s 1.9s var(--ease) backwards}
+.hero-copy>p{animation:rise .9s 2.05s var(--ease) backwards}
+.hero-actions{animation:rise .9s 2.2s var(--ease) backwards}
+.app.is-gated .hero *,.app.is-gated .hero ::before{animation-play-state:paused}
+.reveal h2 .en{clip-path:inset(-40% 105% -40% -10%);transition:clip-path 1.6s .1s cubic-bezier(.45,.1,.4,1)}
+.reveal.is-visible h2 .en{clip-path:inset(-40% -10% -40% -10%)}
+.story-page h2 .en,.view-end h3 .en{animation:write 1.3s .15s cubic-bezier(.45,.1,.4,1) backwards}
+.member.reveal:nth-child(5n+2){transition-delay:.09s}.member.reveal:nth-child(5n+3){transition-delay:.18s}
+.member.reveal:nth-child(5n+4){transition-delay:.27s}.member.reveal:nth-child(5n){transition-delay:.36s}
+
+/* Champagne light drifting behind the hero photo. */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero::before{content:"";position:absolute;z-index:-1;right:-12%;top:-20%;width:90%;height:140%;background:radial-gradient(closest-side,#e8cf9f2e,#e8cf9f0d 55%,#0000);animation:drift 13s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{from{transform:translate(-9%,5%) scale(.92)}to{transform:translate(7%,-5%) scale(1.08)}}
+.hero-frame{transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s ease-out}
+
+.member-photo{transition:transform .5s var(--ease),box-shadow .5s ease}
+.album-cover{transition:box-shadow .5s ease}
+.feature-book .cover{transition:rotate .6s var(--ease),transform .6s var(--ease)}
+.seats li{transition:transform .35s var(--ease),color .25s}
+.soon li{transition:transform .45s var(--ease)}
+@media(hover:hover){
+  .member:hover .member-photo{transform:translateY(-10px);box-shadow:0 26px 40px -16px #1d1403a6}
+  .album:hover .album-cover{box-shadow:0 0 0 1px var(--gold),0 24px 60px -20px #e8cf9f59}
+  .feature:hover .cover{transform:translateY(-10px) scale(1.03)}
+  .seats li:hover{transform:translateY(-6px)}
+  .soon li:hover{transform:translateX(8px)}
+}
+.member:active .member-photo,.album:active .album-cover{transform:scale(.98);transition-duration:.1s}
+.toast{animation:rise .45s var(--ease)}
+.lightbox-image:not(.leaving){animation:photo-in .5s var(--ease)}
+@keyframes photo-in{from{opacity:0;transform:scale(.97)}}
+.admin-panel{animation:panel-in .45s var(--ease)}
+@keyframes panel-in{from{transform:translateX(60px)}}
+@media(prefers-reduced-motion:reduce){.reveal h2 .en{clip-path:none}.member.reveal{transition-delay:0s!important}}

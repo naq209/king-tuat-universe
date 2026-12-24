@@ -25,7 +25,7 @@ export default function App() {
   const [settings, setSettings] = useState({});
   const [loaded, setLoaded] = useState(!supabase), [failed, setFailed] = useState(false);
   const [route, open, close] = useRoute();
-  const [gate, setGate] = useState(() => !seen());
+  const [gate, setGate] = useState(() => !seen()), [entering, setEntering] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false), [recovery, setRecovery] = useState(false);
   const [notice, setNotice] = useState('');
   const origin = useRef(null), noticeTimer = useRef(0);
@@ -88,6 +88,7 @@ export default function App() {
 
   function enter() {
     try { sessionStorage.setItem('kt-entered', '1'); } catch { /* private mode */ }
+    setEntering(true);
     if (tracks.length) music.play();
     setTimeout(() => setGate(false), 1150);
   }
@@ -126,7 +127,7 @@ export default function App() {
   const jump = id => e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
 
   return (
-    <div className="app">
+    <div className={`app ${gate && !entering ? 'is-gated' : ''}`}>
       {gate && <Gate onEnter={enter} />}
       <nav className="nav">
         <a className="brand" href="/" aria-label="King Tuất"><img src="/logo-256.png" width="38" height="38" alt="" />King Tuất</a>

@@ -24,7 +24,7 @@ export function Hero({ photo, onStory, onPhoto }) {
   return (
     <header className="hero">
       <div className="hero-copy">
-        <h1><Bi en={<>Looking for us? <em>You’ve found us.</em></>} vi="Bạn tìm chúng mình? Chúng mình ở đây." /></h1>
+        <h1><Bi en={<><span className="line">Looking for us?</span> <em className="line">You’ve found us.</em></>} vi="Bạn tìm chúng mình? Chúng mình ở đây." /></h1>
         <p><Bi en="A little world made of moments, places, and the people who made them matter." vi="Một thế giới nhỏ của những khoảnh khắc, những nơi từng qua, và những người đã khiến tất cả trở nên đáng nhớ." /></p>
         <div className="hero-actions">
           <button className="button button-gold" onClick={() => onStory('who')}><span className="two"><Bi en={STORIES.who.en} vi={STORIES.who.vi} /></span></button>
