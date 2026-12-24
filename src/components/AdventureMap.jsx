@@ -4,7 +4,8 @@ import { pair } from '../content.js';
 import { reducedMotion, useDialog, useSwipe } from '../lib/hooks.js';
 import { preload } from '../lib/images.js';
 import { MAP_H, MAP_W, along, buildMap, journey, road } from '../lib/map.js';
-import { MapSheet, useRoads } from './MapSheet.jsx';
+import { useHome } from '../lib/home.js';
+import { FOLD, MapSheet, foldSheet, useRoads } from './MapSheet.jsx';
 import Bi, { both } from './Bi.jsx';
 
 const ease = t => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -14,7 +15,7 @@ const DASH = 17;
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 
-export default function AdventureMap({ album, photos, config, trial = false, onClose }) {
+export default function AdventureMap({ album, photos, config, trial = false, onClose, leaving, onGone }) {
   const map = useMemo(() => buildMap(config, photos), [config, photos]);
   const roads = useRoads(map, road), roadOf = useMemo(() => new Map(roads.map(r => [r.id, r])), [roads]);
   const key = `kt-map-${album.slug}`, ids = useMemo(() => new Set(map.stops.map(s => s.id)), [map]);
@@ -31,6 +32,8 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
   const [walking, setWalking] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [ended, setEnded] = useState(false);
+  const [flying, setFlying] = useState(true), [homing, setHoming] = useState(false);
+  const away = useRef(false), home = useHome(trial === 'editor' ? null : album.slug);
 
   useDialog(root);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -50,6 +53,7 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
 
   useLayoutEffect(() => {
     const measure = () => {
+      if (away.current) return;
       const { clientWidth: w, clientHeight: h } = stage.current;
       const contain = Math.min(w * .97 / MAP_W, h * .98 / MAP_H);
       const k = w < h ? Math.max(.52, Math.min(.85, h * .97 / MAP_H)) : Math.max(.5, Math.min(1.3, contain));
@@ -66,12 +70,66 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
     place(centre(spot(here)));
   }, [size]);
 
+  // Between lying folded on the home page and lying open at `pan`. Opening runs it
+  // forwards, closing backwards.
+  function move(spot, options) {
+    const W = MAP_W * size.k, H = MAP_H * size.k, desk = stage.current.getBoundingClientRect();
+    const held = Math.min(1, size.w * .82 / (W / 2), size.h * .82 / (H / 2));
+    const at = (x, y, scale, angle) => `translate3d(${x - W / 2}px,${y - H / 2}px,0) scale(${scale}) rotate(${angle}deg)`;
+    const middle = at(size.w / 2, size.h / 2, held, 0);
+    const page = spot ? at(spot.x - desk.left, spot.y - desk.top, spot.width / (W / 2), spot.angle) : at(size.w / 2, size.h / 2 + 60, held * .9, 0);
+    const animations = foldSheet(world.current, options);
+    animations.push(world.current.animate([
+      { transform: page, opacity: spot ? 1 : 0, easing: FOLD.ease }, { transform: middle, opacity: 1, offset: FOLD.landed, easing: FOLD.ease },
+      { transform: middle, opacity: 1, offset: FOLD.lid, easing: FOLD.ease }, // a phone sees the folds before the sheet slides
+      { transform: `${shift(pan.current)} scale(1) rotate(0deg)`, opacity: 1 },
+    ], options));
+    return { animations, finished: Promise.all(animations.map(a => a.finished)) };
+  }
+  const arrival = useRef(null);
+  useLayoutEffect(() => {
+    if (!size || arrival.current) return;
+    const opening = arrival.current = move(home.take(), { duration: reducedMotion() ? 1 : 2300, fill: 'both' });
+    opening.finished.then(() => {
+      if (!alive.current || away.current) return;
+      opening.animations.forEach(a => a.cancel());
+      setFlying(false); setOpen(true);
+    }).catch(() => { if (alive.current && !away.current) { setFlying(false); setOpen(true); } });
+  }, [size]);
+  useEffect(() => {
+    if (!leaving || away.current) return;
+    away.current = true;
+    (async () => {
+      if (!size) return onGone();
+      // Stop wherever the walk, or the unfolding, has got to.
+      const now = new DOMMatrix(getComputedStyle(world.current).transform), whole = open;
+      const spot = whole ? home.locate() : null; // early, so the page is painted before the map flies
+      setOpen(false); setFlying(true);
+      if (whole) {
+        pan.current = { x: now.m41, y: now.m42 }; world.current.style.transform = shift(pan.current);
+        world.current.getAnimations().forEach(a => a.cancel());
+        await new Promise(resolve => setTimeout(resolve, reducedMotion() ? 0 : 230));
+      }
+      if (!alive.current) return;
+      const time = reducedMotion() ? 1 : 2100, before = arrival.current?.animations;
+      // Closed while still unfolding: the same movement simply turns round.
+      const animations = whole ? move(spot, { duration: time, direction: 'reverse', fill: 'both' }).animations : before;
+      if (!whole) before.forEach(a => a.reverse());
+      const lift = setTimeout(() => alive.current && setHoming(true), whole ? time * (1 - FOLD.landed) : 0);
+      await Promise.all(animations.map(a => a.finished)).catch(() => {});
+      clearTimeout(lift); home.show();
+      if (!alive.current) return;
+      await root.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reducedMotion() ? 1 : 180, fill: 'both' }).finished.catch(() => {});
+      if (alive.current) onGone();
+    })();
+  }, [leaving]);
+
   const stopOf = id => map.stops.find(s => s.id === id);
   const todo = map.stops.filter(s => s.photos.length && !seen.has(s.id));
   const total = map.stops.filter(s => s.photos.length).length;
 
   async function travel(id) {
-    if (busy.current || !open || viewing || !size) return;
+    if (busy.current || away.current || !open || viewing || !size) return;
     const stop = stopOf(id);
     if (id === here) { if (stop?.photos.length) setViewing(stop); return; }
     busy.current = true; setWalking(true); setFresh(null);
@@ -95,23 +153,23 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
       steps.push(el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reducedMotion() ? 1 : 180, delay: t * time, fill: 'both' }));
     }));
     await walk.finished.catch(() => {});
-    if (!alive.current) return;
+    if (!alive.current || away.current) return;
     dot.current.style.transform = frames[count].transform;
     place(centre(spot(id)));
     setHere(id); setWalked(set => new Set([...set, ...way.legs.map(l => l.id)]));
     requestAnimationFrame(() => { walk.cancel(); follow.cancel(); steps.forEach(a => a.cancel()); });
     busy.current = false; setWalking(false);
-    if (stop.photos.length) setTimeout(() => alive.current && setViewing(stop), reducedMotion() ? 0 : 260);
+    if (stop.photos.length) setTimeout(() => alive.current && !away.current && setViewing(stop), reducedMotion() ? 0 : 260);
   }
   const finish = useCallback(done => {
     setViewing(null);
     if (!done || !viewing) return;
     const last = !seen.has(viewing.id) && todo.length === 1;
     setFresh(viewing.id); setSeen(set => new Set(set).add(viewing.id));
-    if (last) setTimeout(() => alive.current && setEnded(true), 1500);
+    if (last) setTimeout(() => alive.current && !away.current && setEnded(true), 1500);
   }, [viewing, seen, todo.length]);
   function next() {
-    if (busy.current || viewing) return;
+    if (busy.current || away.current || viewing) return;
     if (!todo.length) return setEnded(true);
     const far = s => journey(here, s.id, map, roadOf).length;
     travel([...todo].sort((a, b) => far(a) - far(b))[0].id);
@@ -122,7 +180,7 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
   }
 
   const actions = useRef({});
-  actions.current = { next, escape: () => (ended ? setEnded(false) : onClose()) };
+  actions.current = { next, escape: () => !away.current && (ended ? setEnded(false) : onClose()) };
   useEffect(() => {
     if (viewing) return;
     const onKey = e => {
@@ -135,7 +193,7 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
 
   // Drag the sheet when it is larger than the screen.
   const grab = {
-    onPointerDown: e => { drag.current = busy.current || e.button ? null : { x: e.clientX, y: e.clientY, from: pan.current, moved: false }; },
+    onPointerDown: e => { drag.current = busy.current || !open || e.button ? null : { x: e.clientX, y: e.clientY, from: pan.current, moved: false }; },
     onPointerMove: e => {
       const d = drag.current;
       if (!d) return;
@@ -154,7 +212,8 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
       : ['Tap a red mark to go there', 'Chạm vào dấu hỏi đỏ để đi tới đó'];
 
   return (
-    <div className={`map-view ${viewing ? 'is-viewing' : ''}`} ref={root} role="dialog" aria-modal="true" aria-label={name.en} tabIndex={-1}>
+    <div className={`map-view ${viewing ? 'is-viewing' : ''} ${flying ? 'is-flying' : ''} ${leaving ? 'is-leaving' : ''} ${homing ? 'is-homing' : ''}`} ref={root} role="dialog" aria-modal="true" aria-label={name.en} tabIndex={-1}>
+      <div className="view-back" />
       <header className="view-top">
         <h2><Bi {...name} /></h2>
         <button className="icon-button" onClick={onClose} aria-label={both('Close the map', 'Đóng bản đồ')}><X size={20} /></button>
@@ -162,7 +221,7 @@ export default function AdventureMap({ album, photos, config, trial = false, onC
       <div className="map-stage" ref={stage} {...grab}>
         {size && (
           <div className="map-world" ref={world} style={{ width: MAP_W * k, height: MAP_H * k, transform: shift(pan.current) }}>
-            <MapSheet width={MAP_W * k} unfold onOpen={() => alive.current && setOpen(true)} />
+            <MapSheet width={MAP_W * k} />
             <div className={`map-ink ${open ? 'on' : ''}`} inert={open && !viewing && !ended ? undefined : ''}>
               <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true">{roads.map(r => <path key={r.id} d={r.d} />)}</svg>
               {roads.map(r => (

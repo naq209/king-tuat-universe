@@ -5,6 +5,7 @@ import { preload } from '../lib/images.js';
 import { PAGE_RATIO, defaultLayout, fitPrint, toSpreads, wrapCharacters } from '../lib/bookLayout.js';
 import { pair } from '../content.js';
 import Bi, { both } from './Bi.jsx';
+import { useHome } from '../lib/home.js';
 import { reducedMotion, useDialog, useSwipe } from '../lib/hooks.js';
 
 /*
@@ -21,10 +22,10 @@ const ms = value => (reducedMotion() ? 1 : value);
 const turned = angle => `perspective(2600px) rotateY(${angle}deg)`;
 const pause = time => new Promise(resolve => setTimeout(resolve, time));
 
-export function BookCover({ title }) {
+export function BookCover({ title, slug }) {
   const name = pair(title);
   return (
-    <span className="cover">
+    <span className="cover" data-cover={slug}>
       <span className="cover-frame">
         <span className="cover-top">King Tuất</span>
         <strong lang="en">{name.en}</strong>
@@ -109,7 +110,7 @@ function Flight({ flight, media, onOpen, onLanded }) {
   );
 }
 
-export default function Book({ album, photos, layouts, origin, onClose }) {
+export default function Book({ album, photos, layouts, onClose, leaving, onGone }) {
   const spreads = useMemo(() => toSpreads(photos), [photos]);
   const last = spreads.length - 1;
   const root = useRef(null), stage = useRef(null), book = useRef(null), leaves = useRef([]);
@@ -126,6 +127,11 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
   const [ended, setEnded] = useState(false);
   const [playing, setPlaying] = useState(false);
 
+  const [folding, setFolding] = useState('');       // '' | 'closing' | 'homing'
+  const away = useRef(false), live = useRef({}), home = useHome(album.slug);
+  const arriving = useRef(null);
+  live.current = { flights, flipped, size };
+
   useDialog(root);
   const spread = flipped - 1;
   const current = spreads[spread];
@@ -136,6 +142,7 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
     const group = spreads[index]?.photos || [];
     // Small copies for the page, large ones for the photo in the air.
     const [found, thumbs] = await Promise.all([1600, 640].map(width => Promise.all(group.map(p => preload(p.storage_path, width)))));
+    await arriving.current; // new photos never land on the page mid-flight
     if (!alive.current) return;
     keep.current.push(...found, ...thumbs);
     setMedia(m => (group.every(p => m[p.id]) ? m : { ...m, ...Object.fromEntries(group.map((p, i) => [p.id, { ...found[i], thumb: thumbs[i].src }])) }));
@@ -146,6 +153,7 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
 
   useLayoutEffect(() => {
     const measure = () => {
+      if (away.current) return;
       const { clientWidth: w, clientHeight: h } = stage.current;
       const narrow = w / h < 1;
       const page = Math.floor(narrow ? Math.min(w * 0.93, h * 0.96 * PAGE_RATIO) : Math.min(w * 0.47, h * 0.95 * PAGE_RATIO, 800));
@@ -158,20 +166,62 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
     return () => observer.disconnect();
   }, []);
 
+  // The closed book, moved to where it lies on the home page.
+  const REST = 'translate3d(0px,0px,0) scale(1) rotate(0deg)';
+  function lying(spot) {
+    if (!spot) return 'translate3d(0px,40px,0) scale(.94) rotate(0deg)';
+    const { page } = live.current.size, desk = stage.current.getBoundingClientRect();
+    const scale = spot.width / (page + 7); // the cover stands 7px proud of the pages
+    return `translate3d(${spot.x - desk.left - desk.width / 2 - 3.5 * scale}px,${spot.y - desk.top - desk.height / 2}px,0) scale(${scale}) rotate(${spot.angle}deg)`;
+  }
+
+  // Closing: photos go back, the pages fall shut, and the book returns to its place.
+  useEffect(() => {
+    if (!leaving || away.current) return;
+    away.current = true;
+    (async () => {
+      const spot = home.locate(); // early, so the page is painted before the book flies
+      setPlaying(false); setEnded(false); setWaiting(false);
+      setFlights(list => list.map(f => ({ ...f, closing: true })));
+      for (let i = 0; i < 60 && alive.current && (i < 2 || busy.current || live.current.flights.length); i++) await pause(30);
+      if (!alive.current) return;
+      if (!live.current.size) return onGone();
+      const open = live.current.flipped, step = 55;
+      setFolding('closing');
+      if (open) {
+        const swing = leaves.current.slice(0, open).map((leaf, i) => {
+          // The page on top leads and the cover comes last. Each passes from the
+          // left pile's order to the right one's as it stands upright.
+          const timing = { duration: ms(TURN), delay: ms((open - 1 - i) * step), easing: TURN_EASE, fill: 'both' };
+          leaf.animate([{ zIndex: i + 1 }, { zIndex: i + 1, offset: .5 }, { zIndex: 3 * spreads.length - i, offset: .5 }, { zIndex: 3 * spreads.length - i }], timing);
+          leaf.querySelectorAll('.shade').forEach(el => el.animate([{ opacity: 0 }, { opacity: 1, offset: .5 }, { opacity: 0 }], timing));
+          return leaf.animate([{ transform: turned(-180) }, { transform: turned(0) }], timing);
+        });
+        await swing[0].finished.catch(() => {});
+        await pause(ms(90));
+      }
+      if (!alive.current) return;
+      setFolding('homing');
+      await book.current.animate([{ transform: REST, opacity: 1 }, { transform: lying(spot), opacity: spot ? 1 : 0 }], { duration: ms(820), easing: 'cubic-bezier(.5,.02,.2,1)', fill: 'both' }).finished.catch(() => {});
+      home.show();
+      if (!alive.current) return;
+      await root.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(180), fill: 'both' }).finished.catch(() => {});
+      if (alive.current) onGone();
+    })();
+  }, [leaving]);
+
   // Grow out of the album card that was tapped.
   useLayoutEffect(() => {
     if (!size || !book.current || book.current.dataset.arrived) return;
     book.current.dataset.arrived = '1';
-    const cover = leaves.current[0].getBoundingClientRect();
-    const start = origin
-      ? `translate3d(${origin.left + origin.width / 2 - cover.left - cover.width / 2}px,${origin.top + origin.height / 2 - cover.top - cover.height / 2}px,0) scale(${origin.width / cover.width})`
-      : 'translate3d(0,40px,0) scale(.94)';
-    book.current.animate([{ transform: start, opacity: origin ? 1 : 0 }, { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 }], { duration: ms(850), easing: 'cubic-bezier(.22,.8,.2,1)' });
+    const spot = home.take(), start = lying(spot);
+    const flight = book.current.animate([{ transform: start, opacity: spot ? 1 : 0 }, { transform: REST, opacity: 1 }], { duration: ms(850), easing: 'cubic-bezier(.22,.8,.2,1)' });
+    arriving.current = flight.finished.catch(() => {});
   }, [size]);
 
   async function turn(forward) {
     const index = forward ? flipped : flipped - 1;
-    if (busy.current || index < 0 || index > last) return;
+    if (busy.current || away.current || index < 0 || index > last) return;
     busy.current = true;
     if (forward) {
       let ready = false;
@@ -180,6 +230,7 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
       if (!ready) { setWaiting(true); await Promise.race([loading, pause(6000)]); }
       if (!alive.current) return;
       setWaiting(false);
+      if (away.current) { busy.current = false; return; }
     }
     const leaf = leaves.current[index];
     flushSync(() => { setTurning(index); setFocus(forward ? 'left' : 'right'); });
@@ -196,7 +247,7 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
 
   function lift(id) {
     const position = current?.photos.findIndex(p => p.id === id) ?? -1;
-    if (position < 0 || busy.current || airborne.has(id) || !media[id]) return;
+    if (position < 0 || busy.current || away.current || airborne.has(id) || !media[id]) return;
     const print = root.current.querySelector(`[data-print="${id}"]`);
     const area = root.current.getBoundingClientRect(), box = print.getBoundingClientRect();
     const photo = current.photos[position], right = position >= current.left.length;
@@ -227,7 +278,7 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
   const landed = id => setFlights(list => list.filter(f => f.photo.id !== id));
 
   function next() {
-    if (busy.current || ended) return;
+    if (busy.current || away.current || ended) return;
     if (!flipped) return turn(true);
     const fresh = current.photos.find(p => !revealed.has(p.id) && p.id !== lifted?.photo.id);
     if (fresh) return lift(fresh.id);
@@ -238,7 +289,7 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
     setPlaying(false); setEnded(true);
   }
   function previous() {
-    if (busy.current) return;
+    if (busy.current || away.current) return;
     if (ended) return setEnded(false);
     if (lifted) {
       const position = current.photos.indexOf(lifted.photo);
@@ -257,7 +308,7 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
   }
 
   const actions = useRef({});
-  actions.current = { next, previous, escape: () => (lifted ? putBack() : onClose()) };
+  actions.current = { next, previous, escape: () => !away.current && (lifted ? putBack() : onClose()) };
   useEffect(() => {
     const onKey = e => {
       if (e.key === 'Escape') { e.preventDefault(); actions.current.escape(); }
@@ -290,7 +341,7 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
     );
   };
   // Mid-turn the camera already travels to where the book is about to be.
-  const heading = turning >= 0 ? (turning === flipped ? flipped + 1 : flipped - 1) : flipped;
+  const heading = folding ? 0 : turning >= 0 ? (turning === flipped ? flipped + 1 : flipped - 1) : flipped;
   const shift = !heading ? -50 : size?.narrow ? (focus === 'left' ? 50 : -50) : 0;
   const count = spreads.length, name = pair(album.title);
   const hint = !flipped ? ['Tap to open the book', 'Chạm để mở sách']
@@ -299,7 +350,8 @@ export default function Book({ album, photos, layouts, origin, onClose }) {
         : spread < last ? ['Tap to turn the page', 'Chạm để sang trang'] : ['The last page', 'Trang cuối cùng'];
 
   return (
-    <div className="book-view" ref={root} role="dialog" aria-modal="true" aria-label={name.en} tabIndex={-1} {...swipe.handlers}>
+    <div className={`book-view ${leaving ? 'is-leaving' : ''} ${folding === 'homing' ? 'is-homing' : ''}`} ref={root} role="dialog" aria-modal="true" aria-label={name.en} tabIndex={-1} {...swipe.handlers}>
+      <div className="view-back" />
       <header className="view-top">
         <h2><Bi {...name} /></h2>
         <button className="icon-button" onClick={onClose} aria-label={both('Close the book', 'Đóng sách')}><X size={20} /></button>

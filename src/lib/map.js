@@ -166,12 +166,14 @@ export function drawSheet(width) {
   ctx.fillStyle = '#4a3512';
   for (let x = 36, n = 0; x < MAP_W - 36; x += 38.2, n++) if (n % 2) { ctx.fillRect(x, 26, 38.2, 6); ctx.fillRect(x, MAP_H - 32, 38.2, 6); }
   for (let y = 36, n = 0; y < MAP_H - 36; y += 38.7, n++) if (n % 2) { ctx.fillRect(26, y, 6, 38.7); ctx.fillRect(MAP_W - 32, y, 6, 38.7); }
-  // Creases where the sheet has been folded.
-  [1, 2, 3].forEach(i => {
-    const fold = ctx.createLinearGradient(i * 400 - 46, 0, i * 400 + 46, 0), dark = i % 2;
-    fold.addColorStop(0, '#5a401000'); fold.addColorStop(.49, dark ? '#5a40102e' : '#fff6df66'); fold.addColorStop(.51, dark ? '#fff6df66' : '#5a40102e'); fold.addColorStop(1, '#5a401000');
-    ctx.fillStyle = fold; ctx.fillRect(i * 400 - 46, 0, 92, MAP_H);
-  });
+  // Creases: folded in half, then in half again.
+  const crease = (x0, y0, x1, y1, box) => {
+    const fold = ctx.createLinearGradient(x0, y0, x1, y1);
+    fold.addColorStop(0, '#5a401000'); fold.addColorStop(.49, '#5a401030'); fold.addColorStop(.51, '#fff6df6b'); fold.addColorStop(1, '#fff6df00');
+    ctx.fillStyle = fold; ctx.fillRect(...box);
+  };
+  crease(MAP_W / 2 - 50, 0, MAP_W / 2 + 50, 0, [MAP_W / 2 - 50, 0, 100, MAP_H]);
+  crease(0, MAP_H / 2 - 50, 0, MAP_H / 2 + 50, [0, MAP_H / 2 - 50, MAP_W, 100]);
   return canvas;
 }
 

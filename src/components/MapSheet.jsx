@@ -1,64 +1,56 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import { MAP_H, MAP_W, drawSheet } from '../lib/map.js';
-import { reducedMotion } from '../lib/hooks.js';
 
-/* The paper itself: one drawing cut into four panels, hinged like a folded map.
-   Drawn to canvas once per size, so unfolding and walking never redraw it. */
-export function MapSheet({ width, unfold = false, onOpen }) {
-  const root = useRef(null), first = useRef(null), opened = useRef(!unfold);
-  const height = width / MAP_W * MAP_H, panel = width / 4;
+/* The paper, folded in half twice like a real one: the left half closes over the
+   right, then the top half closes over the bottom. What is left on top is the
+   back of the top right quarter, which carries the mark.
+   Drawn to canvas once per size, so folding never redraws it. */
+export function MapSheet({ width }) {
+  const root = useRef(null);
+  const w = width / 2, h = width / MAP_W * MAP_H / 2;
   useLayoutEffect(() => {
-    let live = true;
-    const draw = () => {
-      if (!live || !root.current) return;
-      const k = Math.min(window.devicePixelRatio || 1, 2400 / width), sheet = drawSheet(width * k);
-      root.current.querySelectorAll('canvas').forEach((canvas, i) => {
-        canvas.width = Math.ceil((panel + 1) * k); canvas.height = sheet.height;
-        canvas.getContext('2d').drawImage(sheet, -Math.round(i * panel * k), 0);
-      });
-    };
-    draw();
-    return () => { live = false; };
-  }, [width]);
-  useEffect(() => {
-    if (opened.current) { onOpen?.(); return; }
-    opened.current = true;
-    const steps = Array.from({ length: 31 }, (_, i) => i / 30), angle = t => 84 * (1 - t);
-    const options = { duration: reducedMotion() ? 1 : 1500, easing: 'cubic-bezier(.5,.05,.2,1)', fill: 'backwards' };
-    root.current.querySelectorAll('.map-panel').forEach((el, i) => {
-      el.animate([{ transform: `rotateY(${i ? (i % 2 ? -168 : 168) : 84}deg)` }, { transform: 'rotateY(0deg)' }], options);
-      el.firstChild.nextSibling.animate([{ opacity: i % 2 ? .75 : .3 }, { opacity: 0 }], options);
+    const k = Math.min(window.devicePixelRatio || 1, 2400 / width), sheet = drawSheet(width * k);
+    root.current.querySelectorAll('canvas').forEach(canvas => {
+      canvas.width = Math.ceil((w + 1) * k); canvas.height = Math.ceil((h + 1) * k);
+      canvas.getContext('2d').drawImage(sheet, -Math.round(canvas.dataset.x * w * k), -Math.round(canvas.dataset.y * h * k));
     });
-    const slide = first.current.animate(steps.map(t => ({ transform: `translateX(${width / 2 * (1 - Math.cos(angle(t) * Math.PI / 180))}px)`, opacity: Math.min(1, t * 8) })), options);
-    let live = true;
-    slide.finished.then(() => live && onOpen?.()).catch(() => {});
-    return () => { live = false; opened.current = false; };
-  }, []);
-  const hinge = i => i < 4 && (
-    <div className="map-panel" style={{ width: panel, height, left: i ? panel : 0 }}><canvas style={{ width: panel + 1, height }} /><span />{hinge(i + 1)}</div>
+  }, [width]);
+  const face = (x, y, cover) => (
+    <>
+      <span className="map-front"><canvas data-x={x} data-y={y} style={{ width: w + 1, height: h + 1 }} /><i /></span>
+      <span className={`map-back ${cover ? 'is-cover' : ''}`}>{cover && <MapFace />}<i /></span>
+    </>
   );
-  return <div className="map-sheet" ref={root} style={{ width, height }}><div className="map-hinge" ref={first}>{hinge(0)}</div></div>;
+  const half = y => (
+    <div className={`map-half ${y ? '' : 'map-lid'}`} style={{ width, height: h, top: y * h }}>
+      <div className="map-quarter" style={{ width: w, height: h, left: w }}>{face(1, y, !y)}</div>
+      <div className="map-quarter map-wing" style={{ width: w, height: h }}>{face(0, y)}</div>
+    </div>
+  );
+  return <div className="map-sheet" ref={root} style={{ width, height: h * 2 }}><div className="map-folds">{half(1)}{half(0)}</div></div>;
 }
 
-// The folded map lying on the home page.
-export function MapCover({ map, roads }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const sheet = drawSheet(900);
-    ref.current.querySelectorAll('canvas').forEach((canvas, i) => { canvas.width = 225; canvas.height = sheet.height; canvas.getContext('2d').drawImage(sheet, -i * 225, 0); });
-  }, []);
-  return (
-    <span className="map-cover" ref={ref}>
-      {[0, 1, 2, 3].map(i => (
-        <span key={i}>
-          <canvas />
-          <svg viewBox={`${i * 400} 0 400 ${MAP_H}`} aria-hidden="true">
-            {roads.map(r => <path key={r.id} d={r.d} />)}
-            {map.stops.map(s => <circle key={s.id} cx={s.x * 16} cy={s.y * 10} r="15" />)}
-          </svg>
-        </span>
-      ))}
-    </span>
-  );
+// Moments of the one movement; folding is the same movement run backwards.
+const LANDED = .34, LID = .68;
+const EASE = 'cubic-bezier(.45,.05,.3,1)';
+export const FOLD = { landed: LANDED, lid: LID, ease: EASE };
+export function foldSheet(root, options) {
+  const run = (el, frames) => el.animate(frames.map(f => ({ easing: EASE, ...f })), options);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const wing = 'translateZ(1px) rotateY(180deg)', flat = 'translateZ(0px) rotateY(0deg)';
+  const lid = 'translateZ(4px) rotateX(-180deg)', open = 'translateZ(0px) rotateX(0deg)';
+  return [
+    ...all('.map-folds').map(el => run(el, [{ transform: 'translate(-25%,-25%)' }, { transform: 'translate(-25%,-25%)', offset: LANDED }, { transform: 'translate(-25%,0%)', offset: LID }, { transform: 'translate(0%,0%)' }])),
+    ...all('.map-lid').map(el => run(el, [{ transform: lid }, { transform: lid, offset: LANDED }, { transform: open, offset: LID }, { transform: open }])),
+    ...all('.map-wing').map(el => run(el, [{ transform: wing }, { transform: wing, offset: LID - .01 }, { transform: flat }])),
+    // Light falls off a flap as it swings.
+    ...all('.map-front i').map(el => run(el, [{ opacity: .55 }, { opacity: .4, offset: LID }, { opacity: 0 }])),
+    ...all('.map-lid .is-cover i').map(el => run(el, [{ opacity: 0 }, { opacity: 0, offset: LANDED }, { opacity: .6, offset: LID }, { opacity: .6 }])),
+    ...all('.map-wing .map-back i').map(el => run(el, [{ opacity: .12 }, { opacity: .12, offset: LID }, { opacity: .6 }])),
+  ];
 }
+
+const MapFace = () => <span className="map-face"><span><img src="/logo-256.png" alt="" draggable="false" /></span></span>;
+// The folded map lying on the home page.
+export const MapCover = ({ slug }) => <span className="map-cover" data-cover={slug}><MapFace /></span>;
 export const useRoads = (map, make) => useMemo(() => map.stops.map(s => make(s, map)), [map]);

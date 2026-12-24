@@ -1,18 +1,14 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { pair } from '../content.js';
 import Bi from './Bi.jsx';
 import { BookCover } from './Book.jsx';
-import { MapCover, useRoads } from './MapSheet.jsx';
-import { buildMap, road } from '../lib/map.js';
+import { MapCover } from './MapSheet.jsx';
 
-function Map({ photos, config }) {
-  const map = useMemo(() => buildMap(config, photos), [photos, config]);
-  return <MapCover map={map} roads={useRoads(map, road)} />;
-}
-
-export default function Albums({ albums, photosOf, viewOf, maps, onOpen }) {
-  const filled = albums.filter(a => photosOf(a.id).length), empty = albums.filter(a => !photosOf(a.id).length);
+export default function Albums({ albums, photosOf, viewOf, trial, onOpen }) {
+  // Once someone has tried the sample map, its album shows the map too.
+  const has = a => photosOf(a.id).length > 0 || a.slug === trial;
+  const filled = albums.filter(has), empty = albums.filter(a => !has(a));
   const books = filled.filter(a => viewOf(a) !== 'plain'), plain = filled.filter(a => viewOf(a) === 'plain');
   return (
     <section className="section albums" id="ky-niem">
@@ -20,12 +16,12 @@ export default function Albums({ albums, photosOf, viewOf, maps, onOpen }) {
         <h2><Bi en={<>The <em>memories</em></>} vi="Những kỷ niệm" /></h2>
       </header>
       {books.map(album => (
-        <button className="feature reveal" key={album.id} onClick={e => onOpen(album, e.currentTarget.querySelector('.cover'))}>
-          <span className="feature-book">{viewOf(album) === 'map' ? <Map photos={photosOf(album.id)} config={maps[album.slug]} /> : <BookCover title={album.title} />}</span>
+        <button className="feature reveal" key={album.id} onClick={() => onOpen(album)}>
+          <span className="feature-book">{viewOf(album) === 'map' ? <MapCover slug={album.slug} /> : <BookCover title={album.title} slug={album.slug} />}</span>
           <span className="feature-text">
             <strong><Bi {...pair(album.title)} /></strong>
             <span><Bi {...pair(album.description)} /></span>
-            <span className="button button-gold"><span className="two">{viewOf(album) === 'map' ? <Bi en="Unfold the map" vi={`Mở bản đồ, ${photosOf(album.id).length} tấm ảnh`} /> : <Bi en="Open the book" vi={`Mở sách, ${photosOf(album.id).length} tấm ảnh`} />}</span></span>
+            <span className="button button-gold"><span className="two">{!photosOf(album.id).length ? <Bi en="Try the sample map" vi="Mở bản đồ thử" /> : viewOf(album) === 'map' ? <Bi en="Unfold the map" vi={`Mở bản đồ, ${photosOf(album.id).length} tấm ảnh`} /> : <Bi en="Open the book" vi={`Mở sách, ${photosOf(album.id).length} tấm ảnh`} />}</span></span>
           </span>
         </button>
       ))}
