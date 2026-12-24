@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Camera as CameraIcon, Images, Pin, RotateCcw, Vibrate, X } from 'lucide-react';
+import { Camera as CameraIcon, Images, Pin, RotateCcw, Vibrate, Volume2, VolumeX, X } from 'lucide-react';
 import { pair } from '../content.js';
 import { arrange, fit } from '../lib/camera.js';
+import { click, hush, isMuted, motor, play as sound, setMuted, visit, wake } from '../lib/cameraSound.js';
 import { useHome } from '../lib/home.js';
 import { reducedMotion, useDialog } from '../lib/hooks.js';
 import { fallbackToOriginal, preload, sizedUrl } from '../lib/images.js';
@@ -81,6 +82,8 @@ function Hung({ photo, spot, fresh, away, number, onPick }) {
 
 const T = (x, y, scale, turn = 0) => `translate(${x}px,${y}px) scale(${scale}) rotate(${turn}deg)`;
 const DEVELOP = 7500;
+// How far the paper is out at each moment. The motor's sound follows it too.
+const PUSHES = [[0, 0], [.2, .17], [.3, .24], [.52, .52], [.62, .58], [.85, .9], [1, .98]], PUSH_TIME = 1500;
 
 export default function InstantCamera({ album, photos, trial = false, onClose, leaving, onGone }) {
   const key = `kt-camera-${album.slug}`;
@@ -92,6 +95,8 @@ export default function InstantCamera({ album, photos, trial = false, onClose, l
   // rest → waiting (for the photo) → shooting → developing → ready → going
   const [phase, setPhase] = useState('rest'), [held, setHeld] = useState(null), [fresh, setFresh] = useState(null);
   const [full, setFull] = useState(() => photos.every(p => seen.has(p.id))), [ended, setEnded] = useState(false);
+  const [quiet, setQuiet] = useState(isMuted);
+  const toggleSound = () => { wake(); setMuted(!quiet); setQuiet(!quiet); };
 
   const count = photos.filter(p => seen.has(p.id)).length, next = photos.find(p => !seen.has(p.id));
   const place = useMemo(() => size && arrange(size.w, size.h, photos.length), [size, photos.length]);
@@ -106,6 +111,8 @@ export default function InstantCamera({ album, photos, trial = false, onClose, l
 
   useDialog(root);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  // Sound is made ready once the camera has landed, so the flight stays smooth.
+  useEffect(() => (flying ? undefined : visit()), [flying]);
   useEffect(() => { if (!trial) write(key, { seen: [...seen] }); }, [seen]);
   useEffect(() => { if (next) preload(next.storage_path); }, [next]);
   useLayoutEffect(() => {
@@ -135,7 +142,7 @@ export default function InstantCamera({ album, photos, trial = false, onClose, l
   }, [place]);
   useEffect(() => {
     if (!leaving || away.current) return;
-    away.current = true;
+    away.current = true; hush();
     (async () => {
       if (!place) return onGone();
       setEnded(false); setHoming(true);
@@ -162,7 +169,7 @@ export default function InstantCamera({ album, photos, trial = false, onClose, l
     if (flying || away.current || phase !== 'rest' || ended || !next) return;
     const photo = next;
     setPhase('waiting'); setFresh(null);
-    navigator.vibrate?.(18);
+    navigator.vibrate?.(18); wake(); sound(click, .06);
     part('.cam-press', [{ transform: 'none' }, { transform: 'scale(.8)', offset: .3 }, { transform: 'none' }], { duration: time(320) });
     part('.cam-iris', [{ transform: 'scale(0)' }, { transform: 'scale(1)', offset: .4 }, { transform: 'scale(1)', offset: .55 }, { transform: 'scale(0)' }], { duration: time(340), delay: time(60) });
     part('.camera', [{ transform: 'none' }, { transform: 'translateY(5px) scale(.985)', offset: .25 }, { transform: 'none' }], { duration: time(420), easing: 'ease-out' });
@@ -203,7 +210,8 @@ export default function InstantCamera({ album, photos, trial = false, onClose, l
       const y = part => T(0, slot + tall / 2 - tall * part - middle, s);
       feed.current.style.cssText = `height:${slot}px;overflow:hidden`;
       // The little motor pushes unevenly.
-      const out = await play([[0, 0], [.2, .17], [.3, .24], [.52, .52], [.62, .58], [.85, .9], [1, .98]].map(([offset, part]) => ({ offset, transform: y(part) })), { duration: time(1500), easing: 'linear' });
+      if (!reducedMotion()) sound(motor, 0, PUSH_TIME / 1000, PUSHES);
+      const out = await play(PUSHES.map(([offset, part]) => ({ offset, transform: y(part) })), { duration: time(PUSH_TIME), easing: 'linear' });
       if (!on) return;
       await new Promise(r => setTimeout(r, time(220)));
       if (!on || away.current) return;
@@ -310,7 +318,10 @@ export default function InstantCamera({ album, photos, trial = false, onClose, l
       <div className="cam-flash" ref={flash} aria-hidden="true" />
       <header className="view-top">
         <h2><Bi {...name} /></h2>
-        <button className="icon-button" onClick={onClose} aria-label={both('Close the camera', 'Cất máy ảnh')}><X size={20} /></button>
+        <div className="view-controls">
+          <button className="icon-button" onClick={toggleSound} aria-label={quiet ? both('Turn the camera sound on', 'Bật tiếng máy ảnh') : both('Turn the camera sound off', 'Tắt tiếng máy ảnh')} title={quiet ? both('Sound on', 'Bật tiếng') : both('Sound off', 'Tắt tiếng')}>{quiet ? <VolumeX size={19} /> : <Volume2 size={19} />}</button>
+          <button className="icon-button" onClick={onClose} aria-label={both('Close the camera', 'Cất máy ảnh')}><X size={20} /></button>
+        </div>
       </header>
       <span />
       <footer className="view-bottom">
