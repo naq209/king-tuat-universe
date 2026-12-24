@@ -1,0 +1,72 @@
+/* The camera. Sizes inside follow its width, so the one on the page and the one in
+   the viewer are the same drawing. */
+.camera{container-type:inline-size;position:relative;display:block;width:100%;aspect-ratio:4/3}
+.camera svg{display:block;width:100%;height:100%;overflow:visible}
+.camera em{position:absolute;left:34%;right:30%;top:14.5%;font:400 7.6cqw/1.5 var(--script);color:#4a3412;text-align:center;white-space:nowrap}
+.camera b{position:absolute;left:77.5%;width:14%;top:60%;margin-top:-4cqw;font:500 7cqw/8cqw var(--display);color:#2b1d08;text-align:center;font-variant-numeric:tabular-nums}
+.camera i{position:absolute;border-radius:50%;pointer-events:none}
+.cam-press{left:11%;width:9%;aspect-ratio:1;top:54%;background:radial-gradient(circle at 38% 30%,#f0888a,#b3262d 38%,#6d1219);box-shadow:0 .5cqw 1cqw #000a}
+.cam-iris{left:37.75%;width:24.5%;aspect-ratio:1;top:43.7%;background:radial-gradient(#000 60%,#17120f);transform:scale(0)}
+.cam-lamp{left:-8%;width:60%;aspect-ratio:1;top:-17%;background:radial-gradient(closest-side,#fff,#fff8e6d9 18%,#ffe9bd59 45%,#ffe9bd00);opacity:0}
+
+.cam-cover{position:relative;display:block;width:min(82%,420px);aspect-ratio:1.02}
+.cam-lift{position:absolute;left:2%;right:2%;bottom:0;display:block;rotate:-4deg;transition:transform .6s var(--ease),rotate .6s var(--ease)}
+.cam-lift::before{content:"";position:absolute;left:2%;right:2%;bottom:-7%;height:22%;background:radial-gradient(closest-side,#000c,#0000)}
+.cam-print{position:absolute;top:0;left:9%;width:40%;aspect-ratio:.8;padding:2.4%;background:var(--print);rotate:-13deg;box-shadow:0 10px 30px #0009;transition:transform .7s var(--ease)}
+.cam-print:nth-child(2){left:50%;top:2%;rotate:10deg}
+.cam-print img{width:100%;height:82%;object-fit:cover}
+@media(hover:hover){.feature:hover .cam-lift{transform:translateY(-8px) scale(1.03);rotate:-1deg}.feature:hover .cam-print{transform:translate(-6px,-12px) rotate(-3deg)}.feature:hover .cam-print:nth-child(2){transform:translate(6px,-12px) rotate(3deg)}}
+
+.cam-view{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.cam-view .view-back{background:radial-gradient(ellipse 62% 85% at 50% 42%,#46301f,#291a11 42%,#0d0806 80%,#000)}
+.cam-view .view-top,.cam-view .view-bottom{position:relative;z-index:30;animation:fade-in .6s .7s ease backwards}
+.cam-view .view-bottom{z-index:30}.cam-view .view-count,.cam-view .view-hint .vi{color:#e2d8c6}
+.cam-room{position:absolute;inset:0;transition:opacity .4s ease;animation:fade-in .7s .45s ease backwards}
+.is-homing .cam-room{opacity:0}
+.cam-table{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#5b3d22,#2b1a0d 9%,#130b05 45%,#050302);box-shadow:0 -1px 0 #a8794559,0 -22px 40px #0006}
+.cam-table::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000,#0000 28% 72%,#000)}
+.cam-shadow{position:absolute;background:radial-gradient(closest-side,#000000d9,#0000)}
+.cam-strings{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#c9ab74;stroke-width:1.3;opacity:.8}
+.cam-lights{position:absolute;inset:0;opacity:.5;transition:opacity 1.8s ease}
+.cam-lights i{position:absolute;width:44px;height:44px;margin:-19px -22px;border-radius:50%;background:radial-gradient(closest-side,#fff7df 9%,#ffd68a 15%,#ffb95452 21%,#ffb95400)}
+.is-full .cam-lights{opacity:1}
+.cam-view::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 32%,#ffc46b3d,#ffc46b00);opacity:0;transition:opacity 2s ease;pointer-events:none}
+.is-full.cam-view::before{opacity:1}.is-homing.cam-view::before{opacity:0;transition-duration:.4s}
+
+.paper-print{display:block;width:100%;height:100%;padding:5em 5em 17em;background:linear-gradient(160deg,#fffef9,#f3ecdc);border-radius:.8em;box-shadow:0 1px 2px #0006,0 10px 24px #0006}
+.paper-print img{display:block;width:100%;object-fit:cover}
+.hung{position:absolute;transform:rotate(var(--tilt));transform-origin:50% 0;transition:transform .45s var(--ease)}
+.peg{position:absolute;left:50%;top:-9px;width:7px;height:20px;margin-left:-3.5px;border-radius:2px;background:linear-gradient(90deg,#8f6d38,#f4dfb0 45%,#9c7a43);box-shadow:0 2px 3px #0007}
+.hung.is-fresh{animation:swing 2.6s ease-out}
+@keyframes swing{0%{transform:rotate(var(--tilt))}12%{transform:rotate(calc(var(--tilt) + 9deg))}30%{transform:rotate(calc(var(--tilt) - 6deg))}50%{transform:rotate(calc(var(--tilt) + 3.5deg))}70%{transform:rotate(calc(var(--tilt) - 1.8deg))}100%{transform:rotate(var(--tilt))}}
+@media(hover:hover){.hung:hover{transform:rotate(calc(var(--tilt)*.3)) scale(1.07);z-index:2}}
+
+.cam-dim{position:absolute;inset:0;background:#050302;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:12;will-change:opacity}
+.is-holding .cam-dim{opacity:.74}
+.cam-place{position:absolute;z-index:10;display:block;opacity:1!important;-webkit-tap-highlight-color:transparent;will-change:transform}
+.cam-place:disabled{cursor:default}
+.cam-place:focus-visible{border-radius:44px}
+.cam-place .camera{transition:transform .35s var(--ease)}
+@media(hover:hover){.cam-place:hover:not(:disabled) .camera{transform:translateY(-4px)}}
+.cam-feed{position:absolute;left:0;right:0;top:0;height:100%;z-index:14;pointer-events:none}
+.cam-held{position:absolute;margin:0;pointer-events:auto;cursor:pointer;will-change:transform}
+.cam-held .paper-print{position:relative}
+.cam-photo{position:relative;display:block;width:100%;overflow:hidden;background:#2c302d}
+.cam-photo img{width:100%;height:100%}
+.cam-photo i{position:absolute;inset:-1px;will-change:opacity}
+.cam-photo i:nth-of-type(1){background:linear-gradient(200deg,#d9bd8a,#a98a63 60%,#7d6a55)}
+.cam-photo i:nth-of-type(2){background:radial-gradient(ellipse at 40% 30%,#4d5a54,#2d3533 60%,#1f2423)}
+.cam-held figcaption{position:absolute;left:4em;right:4em;bottom:0;height:16.5em;display:grid;place-items:center;color:#3b2c17;text-align:center;clip-path:inset(-20% 105% -20% -5%);transition:clip-path 1.1s cubic-bezier(.45,.1,.4,1)}
+.cam-held figcaption.on{clip-path:inset(-20% -5% -20% -5%)}
+.cam-held figcaption span{font:400 max(16px,9em)/1.15 var(--script);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;padding:.1em .2em}
+.cam-held figcaption.long span{font-size:max(15px,5.4em);-webkit-line-clamp:2}
+.cam-flash{position:absolute;inset:0;z-index:40;background:radial-gradient(circle at 42% 70%,#fff,#fff6e0);opacity:0;pointer-events:none;will-change:opacity}
+
+.cam-view.is-ended .view-top,.cam-view.is-ended .view-bottom{opacity:0}
+.cam-view .view-end{align-content:end;gap:24px;padding-bottom:max(36px,env(safe-area-inset-bottom));background:linear-gradient(#0000 34%,#000000d1 60%,#000000f2);animation-duration:1.4s}
+.cam-view .view-end h3{font-size:clamp(46px,6vw,88px)}
+@media(max-height:560px){.cam-view .view-end{align-content:center;background:#000000c7}}
+@media(max-width:760px){
+  .cam-view .view-bottom{grid-template-columns:1fr auto}
+  .cam-view .view-hint{grid-column:1/-1;grid-row:1;justify-self:center;text-align:center}
+}

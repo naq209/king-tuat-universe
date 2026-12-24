@@ -4,6 +4,7 @@ import { supabase } from './lib/supabase.js';
 import { BOOK_SLUG } from './lib/bookLayout.js';
 import { SKY_SLUG } from './lib/sky.js';
 import { MAP_SLUG, trialMap } from './lib/map.js';
+import { CAMERA_SLUG } from './lib/camera.js';
 import { useMusic, useRoute } from './lib/hooks.js';
 import { FALLBACK_ALBUMS, FALLBACK_MEMBERS, isEmptySeat } from './content.js';
 import { Gate, Hero, Story } from './components/Intro.jsx';
@@ -13,9 +14,13 @@ import Albums from './components/Albums.jsx';
 import Book from './components/Book.jsx';
 import AdventureMap from './components/AdventureMap.jsx';
 import NightSky from './components/NightSky.jsx';
+import InstantCamera from './components/Camera.jsx';
 import Lightbox from './components/Lightbox.jsx';
 
 const Admin = lazy(() => import('./components/Admin.jsx'));
+
+// Sample views with borrowed photos, at #/thu/<name>.
+const TRIALS = { 'ban-do': MAP_SLUG, 'bau-troi': SKY_SLUG, 'may-anh': CAMERA_SLUG };
 
 const parse = (value, fallback) => {
   if (!value) return fallback;
@@ -67,8 +72,9 @@ export default function App() {
   const books = useMemo(() => { const list = parse(settings.book_albums, null); return Array.isArray(list) ? list : [BOOK_SLUG]; }, [settings.book_albums]);
   const mapAlbums = useMemo(() => { const list = parse(settings.map_albums, null); return Array.isArray(list) ? list : [MAP_SLUG]; }, [settings.map_albums]);
   const skyAlbums = useMemo(() => { const list = parse(settings.sky_albums, null); return Array.isArray(list) ? list : [SKY_SLUG]; }, [settings.sky_albums]);
+  const cameraAlbums = useMemo(() => { const list = parse(settings.camera_albums, null); return Array.isArray(list) ? list : [CAMERA_SLUG]; }, [settings.camera_albums]);
   const maps = useMemo(() => parse(settings.album_maps, {}), [settings.album_maps]);
-  const viewOf = album => (books.includes(album.slug) ? 'book' : mapAlbums.includes(album.slug) ? 'map' : skyAlbums.includes(album.slug) ? 'sky' : 'plain');
+  const viewOf = album => (books.includes(album.slug) ? 'book' : mapAlbums.includes(album.slug) ? 'map' : skyAlbums.includes(album.slug) ? 'sky' : cameraAlbums.includes(album.slug) ? 'camera' : 'plain');
   const tracks = useMemo(() => { const list = parse(settings.soundtrack_playlist, null); return Array.isArray(list) ? list : settings.soundtrack_url ? [{ url: settings.soundtrack_url, name: 'Soundtrack' }] : []; }, [settings.soundtrack_playlist, settings.soundtrack_url]);
   const volume = Math.max(0, Math.min(100, Number(settings.soundtrack_volume ?? 28) || 0));
   const music = useMusic(tracks, volume, () => notify(['Music is blocked for now. Tap the music button to try again.', 'Trình duyệt chưa cho phát nhạc. Chạm nút nhạc để thử lại.']));
@@ -100,14 +106,14 @@ export default function App() {
     if (tracks.length) music.play();
     setTimeout(() => setGate(false), 1150);
   }
-  const openAlbum = album => (photosOf(album.id).length ? open('album', album.slug) : open('thu', album.slug === SKY_SLUG ? 'bau-troi' : 'ban-do'));
+  const openAlbum = album => (photosOf(album.id).length ? open('album', album.slug) : open('thu', Object.keys(TRIALS).find(name => TRIALS[name] === album.slug) || 'ban-do'));
   function random() {
     if (!ordered.length) return;
     open('anh', ordered[Math.floor(Math.random() * ordered.length)].id);
   }
 
   const [tried, setTried] = useState([]), closing = useRef({ view: null, leaving: false, run: 0 }), [, redraw] = useState(0);
-  useEffect(() => { const slug = route?.type === 'thu' && { 'ban-do': MAP_SLUG, 'bau-troi': SKY_SLUG }[route.id]; if (slug) setTried(list => (list.includes(slug) ? list : [...list, slug])); }, [route]);
+  useEffect(() => { const slug = route?.type === 'thu' && TRIALS[route.id]; if (slug) setTried(list => (list.includes(slug) ? list : [...list, slug])); }, [route]);
   const trial = useMemo(() => (ordered.length ? { photos: ordered.slice(0, 12), config: trialMap(ordered), album: albums.find(a => a.slug === MAP_SLUG) || { title: 'Little Adventures', slug: MAP_SLUG } } : null), [ordered, albums]);
   let view = null;
   if (route?.type === 'album') {
@@ -116,6 +122,7 @@ export default function App() {
       const kind = viewOf(album);
       view = kind === 'map' ? <AdventureMap key={album.id} album={album} photos={list} config={maps[album.slug]} onClose={close} />
         : kind === 'sky' ? <NightSky key={album.id} album={album} photos={list} onClose={close} />
+        : kind === 'camera' ? <InstantCamera key={album.id} album={album} photos={list} onClose={close} />
         : kind === 'book'
           ? <Book key={album.id} album={album} photos={list} layouts={layouts} onClose={close} />
           : <Lightbox key={album.id} title={album.title} photos={list} onClose={close} notify={notify} />;
@@ -128,6 +135,8 @@ export default function App() {
     if (trial) view = <AdventureMap album={trial.album} photos={trial.photos} config={trial.config} trial onClose={close} />;
   } else if (route?.type === 'thu' && route.id === 'bau-troi') {
     if (trial) view = <NightSky album={albums.find(a => a.slug === SKY_SLUG) || { title: 'Late Night Talks', slug: SKY_SLUG }} photos={trial.photos} trial onClose={close} />;
+  } else if (route?.type === 'thu' && route.id === 'may-anh') {
+    if (trial) view = <InstantCamera album={albums.find(a => a.slug === CAMERA_SLUG) || { title: 'Random Moments', slug: CAMERA_SLUG }} photos={trial.photos} trial onClose={close} />;
   } else if (route?.type === 'nguoi') {
     const member = members[Number(route.id) - 1];
     if (member && !isEmptySeat(member)) view = <MemberProfile members={members} number={Number(route.id)} onOpen={n => open('nguoi', n)} onClose={close} />;
@@ -137,7 +146,7 @@ export default function App() {
   const missing = Boolean(route && !view);
   // Books and maps play themselves shut, then go. Until then the last one stays
   // mounted, whether it was closed by its button, Esc or the phone's Back button.
-  if (view && [Book, AdventureMap, NightSky].includes(view.type)) {
+  if (view && [Book, AdventureMap, NightSky, InstantCamera].includes(view.type)) {
     if (closing.current.leaving) closing.current.run += 1; // opened again mid-close
     view = cloneElement(view, { key: `${view.key}-${closing.current.run}` });
     closing.current = { ...closing.current, view, leaving: false };
@@ -183,7 +192,7 @@ export default function App() {
       {view}
       {adminOpen && (
         <Suspense fallback={null}>
-          <Admin {...{ albums, photosOf, members, tracks, volume, books, mapAlbums, skyAlbums, maps, reload, notify, recovery }} onRecovered={() => setRecovery(false)} onClose={() => setAdminOpen(false)} />
+          <Admin {...{ albums, photosOf, members, tracks, volume, books, mapAlbums, skyAlbums, cameraAlbums, maps, reload, notify, recovery }} onRecovered={() => setRecovery(false)} onClose={() => setAdminOpen(false)} />
         </Suspense>
       )}
       <div className="toast-region" role="status">{notice && <div className="toast">{Array.isArray(notice) ? <Bi en={notice[0]} vi={notice[1]} /> : notice}</div>}</div>

@@ -45,7 +45,7 @@ async function addPhotos(albumId, files, list, caption, onStep) {
 }
 const Thumb = ({ path }) => (path ? <img className="thumb" src={sizedUrl(path, 320)} alt="" loading="lazy" onError={fallbackToOriginal(path)} /> : <span className="thumb" />);
 
-export default function Admin({ albums, photosOf, members, tracks, volume, books, mapAlbums, skyAlbums, maps, reload, notify, recovery, onRecovered, onClose }) {
+export default function Admin({ albums, photosOf, members, tracks, volume, books, mapAlbums, skyAlbums, cameraAlbums, maps, reload, notify, recovery, onRecovered, onClose }) {
   const root = useRef(null);
   const [session, setSession] = useState(null), [role, setRole] = useState(null), [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false), [tab, setTab] = useState('photos');
@@ -75,7 +75,7 @@ export default function Admin({ albums, photosOf, members, tracks, volume, books
     finally { setBusy(false); }
   }
   const [mapping, setMapping] = useState(null);
-  const shared = { albums, photosOf, members, tracks, volume, books, mapAlbums, skyAlbums, openMap: setMapping, reload, notify, run, busy, session };
+  const shared = { albums, photosOf, members, tracks, volume, books, mapAlbums, skyAlbums, cameraAlbums, openMap: setMapping, reload, notify, run, busy, session };
   const owner = role === 'owner';
   const tabs = [['photos', 'Photos', 'Ảnh'], ['albums', 'Albums', 'Album'], ['members', 'People', 'Thành viên'], ['music', 'Music', 'Nhạc'], ...(owner ? [['access', 'Access', 'Quyền']] : [])];
 
@@ -225,7 +225,7 @@ function Photos({ albums, photosOf, books, mapAlbums, openMap, reload, run, busy
   );
 }
 
-function AlbumsTab({ albums, photosOf, books, mapAlbums, skyAlbums, openMap, reload, run, busy }) {
+function AlbumsTab({ albums, photosOf, books, mapAlbums, skyAlbums, cameraAlbums, openMap, reload, run, busy }) {
   const [title, setTitle] = useState(''), [description, setDescription] = useState('');
   const create = async e => {
     e.preventDefault();
@@ -240,7 +240,7 @@ function AlbumsTab({ albums, photosOf, books, mapAlbums, skyAlbums, openMap, rel
   return (
     <div className="admin-body">
       <p>Muốn hiện cả hai thứ tiếng thì viết: English | Tiếng Việt</p>
-      <ul className="admin-cards">{albums.map(a => <AlbumRow key={a.id} album={a} count={photosOf(a.id).length} {...{ books, mapAlbums, skyAlbums, openMap, reload, run, busy }} />)}</ul>
+      <ul className="admin-cards">{albums.map(a => <AlbumRow key={a.id} album={a} count={photosOf(a.id).length} {...{ books, mapAlbums, skyAlbums, cameraAlbums, openMap, reload, run, busy }} />)}</ul>
       <form className="admin-form" onSubmit={create}>
         <h3>Album mới</h3>
         <label>Tên<input required value={title} onChange={e => setTitle(e.target.value)} /></label>
@@ -250,9 +250,9 @@ function AlbumsTab({ albums, photosOf, books, mapAlbums, skyAlbums, openMap, rel
     </div>
   );
 }
-function AlbumRow({ album, count, books, mapAlbums, skyAlbums, openMap, reload, run, busy }) {
+function AlbumRow({ album, count, books, mapAlbums, skyAlbums, cameraAlbums, openMap, reload, run, busy }) {
   const [title, setTitle] = useState(album.title), [description, setDescription] = useState(album.description || '');
-  const kind = books.includes(album.slug) ? 'book' : mapAlbums.includes(album.slug) ? 'map' : skyAlbums.includes(album.slug) ? 'sky' : 'plain';
+  const kind = books.includes(album.slug) ? 'book' : mapAlbums.includes(album.slug) ? 'map' : skyAlbums.includes(album.slug) ? 'sky' : cameraAlbums.includes(album.slug) ? 'camera' : 'plain';
   const changed = title.trim() !== album.title || description.trim() !== (album.description || '');
   // The slug stays, so shared links and the book layout keep working after a rename.
   const save = () => run(async () => { const { error } = await supabase.from('albums').update({ title: title.trim(), description: description.trim() }).eq('id', album.id); if (error) throw error; await reload(); }, 'Đã lưu album.');
@@ -261,6 +261,7 @@ function AlbumRow({ album, count, books, mapAlbums, skyAlbums, openMap, reload, 
     await saveSetting('book_albums', JSON.stringify(put(books, next === 'book')));
     await saveSetting('map_albums', JSON.stringify(put(mapAlbums, next === 'map')));
     await saveSetting('sky_albums', JSON.stringify(put(skyAlbums, next === 'sky')));
+    await saveSetting('camera_albums', JSON.stringify(put(cameraAlbums, next === 'camera')));
     await reload();
   }, 'Đã đổi cách xem album.');
   const remove = () => { if (confirm(`Xóa album trống "${album.title}"?`)) run(async () => { const { error } = await supabase.from('albums').delete().eq('id', album.id); if (error) throw error; await reload(); }, 'Đã xóa album.'); };
@@ -268,7 +269,7 @@ function AlbumRow({ album, count, books, mapAlbums, skyAlbums, openMap, reload, 
     <li>
       <label>Tên<input value={title} onChange={e => setTitle(e.target.value)} /></label>
       <label>Mô tả<input value={description} onChange={e => setDescription(e.target.value)} /></label>
-      <label>Cách xem<select value={kind} disabled={busy} onChange={e => show(e.target.value)}><option value="plain">Xem từng ảnh</option><option value="book">Cuốn sách</option><option value="map">Tấm bản đồ</option><option value="sky">Bầu trời đêm</option></select></label>
+      <label>Cách xem<select value={kind} disabled={busy} onChange={e => show(e.target.value)}><option value="plain">Xem từng ảnh</option><option value="book">Cuốn sách</option><option value="map">Tấm bản đồ</option><option value="sky">Bầu trời đêm</option><option value="camera">Máy ảnh lấy liền</option></select></label>
       {kind === 'map' && <button className="button" onClick={() => openMap(album.id)}>Sắp xếp bản đồ</button>}
       <div className="admin-actions">
         <span>{count} ảnh</span>

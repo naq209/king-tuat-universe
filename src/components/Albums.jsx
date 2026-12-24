@@ -4,14 +4,18 @@ import { pair } from '../content.js';
 import Bi from './Bi.jsx';
 import { BookCover } from './Book.jsx';
 import { SkyCover } from './NightSky.jsx';
+import { CameraCover } from './Camera.jsx';
 import { MapCover } from './MapSheet.jsx';
 
 const words = {
   book: n => ['Open the book', `Mở sách, ${n} tấm ảnh`],
   map: n => (n ? ['Unfold the map', `Mở bản đồ, ${n} tấm ảnh`] : ['Try the sample map', 'Mở bản đồ thử']),
   sky: n => (n ? ['Look up', `Ngước nhìn trời, ${n} tấm ảnh`] : ['Try the sample sky', 'Xem bầu trời thử']),
+  camera: n => (n ? ['Pick up the camera', `Cầm máy lên, ${n} tấm ảnh`] : ['Try the sample roll', 'Chụp thử một cuộn']),
 };
-function Cover({ kind, album, count }) {
+function Cover({ kind, album, photos }) {
+  const count = photos.length;
+  if (kind === 'camera') return <CameraCover slug={album.slug} photos={photos} />;
   if (kind === 'map') return <MapCover slug={album.slug} />;
   if (kind === 'sky') return <SkyCover slug={album.slug} count={count || 12} />;
   return <BookCover title={album.title} slug={album.slug} />;
@@ -29,7 +33,7 @@ export default function Albums({ albums, photosOf, viewOf, tried, onOpen }) {
       </header>
       {books.map(album => (
         <button className="feature reveal" key={album.id} onClick={() => onOpen(album)}>
-          <span className="feature-book"><Cover kind={viewOf(album)} album={album} count={photosOf(album.id).length} /></span>
+          <span className="feature-book"><Cover kind={viewOf(album)} album={album} photos={photosOf(album.id)} /></span>
           <span className="feature-text">
             <strong><Bi {...pair(album.title)} /></strong>
             <span><Bi {...pair(album.description)} /></span>

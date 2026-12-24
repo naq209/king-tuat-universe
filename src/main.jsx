@@ -6,6 +6,7 @@ import './styles/home.css';
 import './styles/viewer.css';
 import './styles/map.css';
 import './styles/sky.css';
+import './styles/camera.css';
 import './styles/motion.css';
 import { startMotion } from './lib/motion.js';
 
