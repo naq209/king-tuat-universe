@@ -23,13 +23,11 @@ function paint(w, h, warm, light) {
 }
 const vignette = (x, y) => step(0, .16, x) * step(1, .84, x) * step(0, .05, y) * step(1, .95, y);
 
-// A bright window mirrored in glass: two panes, sharp where they begin, melting away
-// after, with the faint second image that thick glass gives.
+// One ray of light mirrored in glass: sharp where it begins, melting away after,
+// inside a faint bloom. Only ever one, so it reads as a single flash going by.
 const glass = () => paint(300, 300, [226, 178], (x, y) => {
-  const u = x + (y - .5) * .42 - .5, along = .45 + .75 * plane(y * 3.1, 4) * step(1.05, .1, y);
-  const pane = (at, wide) => step(at - .006, at + .012, u) * step(at + wide, at + wide * .25, u);
-  const smear = .82 + .3 * plane(u * 42, y * 1.6);
-  const s = (pane(-.13, .15) * .62 + pane(.035, .1) * .34 + pane(.17, .035) * .16) * smear * along + bell(u + .05, .16) * .13 + bell(u + .118, .012) * .3 * along;
+  const u = x + (y - .5) * .42 - .5, along = .5 + .65 * plane(y * 3.1, 4) * step(1.05, .1, y);
+  const ray = step(-.062, -.036, u) * step(.085, -.03, u), s = (ray * .7 + bell(u + .034, .016) * .22) * along + bell(u, .13) * .12;
   return [s * vignette(x, y), s * 1.5];
 });
 // The same light on polished metal: a burning line inside a broad golden bloom,

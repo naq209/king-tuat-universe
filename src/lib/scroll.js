@@ -44,6 +44,18 @@ const sweep = (at, dim = .3) => [
   { opacity: dim, offset: at - .16 }, { opacity: 1, offset: at }, { opacity: dim, offset: at + .16 },
   { transform: 'translateX(100cqw)', opacity: 0, offset: at + .37 }, { transform: 'translateX(100cqw)', opacity: 0 },
 ];
+// One pass of light between two moments, dark before and after.
+const pass = (from, to) => {
+  const at = part => from + (to - from) * part, start = 'translateX(-78%)', end = 'translateX(calc(100cqw - 22%))';
+  return [{ transform: start, opacity: 0 }, { transform: start, opacity: 0, offset: at(0) }, { opacity: 1, offset: at(.25) }, { opacity: 1, offset: at(.75) }, { transform: end, opacity: 0, offset: at(1) }, { transform: end, opacity: 0 }];
+};
+// Photos in a grid take turns: the light leaves one before it enters the next,
+// along the row and then on to the row below.
+function turns(cards) {
+  const top = cards[0].offsetTop, across = cards.filter(c => c.offsetTop === top).length, below = cards[across];
+  const travel = window.innerHeight + cards[0].offsetHeight, room = Math.min(.56, below ? (below.offsetTop - top) / travel : 1);
+  return i => { const slot = room / across, from = .48 - room / 2 + slot * (i % across); return pass(from + slot * .12, from + slot * .88); };
+}
 const glint = (from, to) => [{ transform: `translateX(${from}%) scale(.4)`, opacity: 0 }, { transform: `translateX(${from}%) scale(.4)`, opacity: 0, offset: .2 }, { transform: `translateX(${(from + to) / 2}%) scale(1)`, opacity: 1, offset: .5 }, { transform: `translateX(${to}%) scale(.4)`, opacity: 0, offset: .8 }, { transform: `translateX(${to}%) scale(.4)`, opacity: 0 }];
 // Safe to call again whenever the page has new parts: each is only set up once.
 export function followScroll() {
@@ -62,7 +74,8 @@ export function followScroll() {
   each('.hero-photo img', '.hero', (el, s) => drive(el, s, 'exit', [{ scale: 1.12, translate: '0 -5%' }, { scale: 1.12, translate: '0 5%' }]));
   if (!phone) each('.hero-copy', '.hero', (el, s) => drive(el, s, 'exit', drift('0 0', '0 130px')));
 
-  each('.member .beam', '.member', (el, s, i) => drive(el, s, 'cover', sweep(phone ? [.44, .54][i % 2] : .4 + i % 5 * .05, .22)));
+  const cards = [...document.querySelectorAll('.member')], turn = cards.length && turns(cards);
+  each('.member .beam', '.member', (el, s) => drive(el, s, 'cover', turn(cards.indexOf(s))));
   each('.member-photo img', '.member', (el, s) => drive(el, s, 'cover', [{ scale: 1.14, translate: '0 -6%' }, { scale: 1.14, translate: '0 6%' }]));
   each('.member', '.member-grid', (el, s, i) => { const by = phone ? [10, -10][i % 2] : [26, -14, 34, -22, 16][i % 5]; drive(el, s, 'cover', [{ transform: `translateY(${by}px)` }, { transform: `translateY(${-by}px)` }]); });
 
