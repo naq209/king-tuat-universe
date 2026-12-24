@@ -72,7 +72,8 @@ export function followScroll() {
   each('.hero .sheen i', '.hero', (el, s) => drive(el, s, 'exit', [{ transform: 'translateX(-62%)', opacity: .8 }, { opacity: 1, offset: .25 }, { transform: 'translateX(100cqw)', opacity: .5, offset: .62 }, { transform: 'translateX(100cqw)', opacity: 0 }]));
   each('.hero-flare', '.hero', (el, s) => drive(el, s, 'exit', [{ transform: 'translateX(4%) scale(.35) rotate(0deg)', opacity: .35 }, { transform: 'translateX(45%) scale(1) rotate(14deg)', opacity: 1, offset: .24 }, { transform: 'translateX(92%) scale(.3) rotate(30deg)', opacity: 0, offset: .52 }, { transform: 'translateX(92%) scale(.3)', opacity: 0 }]));
   each('.hero-photo img', '.hero', (el, s) => drive(el, s, 'exit', [{ scale: 1.12, translate: '0 -5%' }, { scale: 1.12, translate: '0 5%' }]));
-  if (!phone) each('.hero-copy', '.hero', (el, s) => drive(el, s, 'exit', drift('0 0', '0 130px')));
+  // Less than the hero's bottom padding, so the buttons never slide under its edge.
+  if (!phone) each('.hero-copy', '.hero', (el, s) => drive(el, s, 'exit', drift('0 0', '0 34px')));
 
   const cards = [...document.querySelectorAll('.member')], turn = cards.length && turns(cards);
   each('.member .beam', '.member', (el, s) => drive(el, s, 'cover', turn(cards.indexOf(s))));
