@@ -10,42 +10,91 @@
 .sky-view .view-top,.sky-view .view-bottom{position:relative;z-index:5;animation:fade-in .6s 1.1s ease backwards}
 .sky-view.is-viewing .view-top,.sky-view.is-viewing .view-bottom{opacity:0}
 .sky-view .view-count,.sky-view .view-hint .vi{color:#e2d8c6}
-.sky-view .view-end{background:#000000b3}
 
-.sky-twinkle i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff6df;box-shadow:0 0 6px 1px #ffeec299;opacity:.15;animation:twinkle 4.6s ease-in-out infinite}
-.sky-twinkle i:nth-child(3n){animation-duration:3.3s}.sky-twinkle i:nth-child(4n){animation-duration:6.1s}
-@keyframes twinkle{50%{opacity:.95;transform:scale(1.25)}}
-.sky-meteor{position:absolute;left:78%;top:6%;width:170px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff8e4,#ffe9b900);rotate:-28deg;opacity:0;animation:meteor 11s 4s linear infinite}
-@keyframes meteor{0%{opacity:0;transform:translateX(0)}.8%{opacity:1}7%{opacity:0;transform:translateX(-62vw)}100%{opacity:0;transform:translateX(-62vw)}}
+/* Two depths of sky drifting at different speeds behind a rooftop that stays put. */
+.sky-world>.sky-far{animation:drift-far 70s ease-in-out infinite alternate}
+.sky-world>.sky-near{animation:drift-near 48s ease-in-out infinite alternate}
+@keyframes drift-far{from{transform:scale(1.05) translate(-.8%,-.4%)}to{transform:scale(1.05) translate(1.2%,.9%) rotate(.5deg)}}
+@keyframes drift-near{from{transform:scale(1.07) translate(-1.8%,-1%)}to{transform:scale(1.07) translate(2.2%,1.4%) rotate(1deg)}}
+.is-flying .sky-far,.is-flying .sky-near{animation-play-state:paused}
+.sky-front{pointer-events:none}
 
-/* A star is a point with a wide, invisible touch area around it. */
+.sky-twinkle i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff6df;box-shadow:0 0 7px 1px #ffeec299;opacity:.1;animation:twinkle 4.6s ease-in-out infinite}
+.sky-twinkle i:nth-child(3n){animation-duration:3.3s;background:#dbe6ff}.sky-twinkle i:nth-child(4n){animation-duration:6.1s}
+@keyframes twinkle{50%{opacity:1;transform:scale(1.3)}}
+
+/* Shooting stars: a hot head and a tail that thins out. Each keeps its own time. */
+.sky-meteors{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sky-meteors i{position:absolute;width:210px;height:3px;rotate:-31deg;opacity:0;background:linear-gradient(90deg,#fffdf2,#ffe5aeb3 12%,#bcd0ff40 55%,#bcd0ff00);clip-path:polygon(0 50%,2% 0,100% 45%,100% 55%,2% 100%);animation:meteor 13s linear infinite}
+.sky-meteors i:nth-child(1){left:82%;top:5%;animation-delay:2.4s}
+.sky-meteors i:nth-child(2){left:52%;top:-2%;animation-duration:17s;animation-delay:7s;scale:.7}
+.sky-meteors i:nth-child(3){left:96%;top:26%;animation-duration:19s;animation-delay:11.5s;scale:1.25}
+.sky-meteors i:nth-child(4){left:68%;top:12%;animation-duration:23s;animation-delay:15s;scale:.55}
+.sky-meteors i:nth-child(5){left:34%;top:3%;animation-duration:29s;animation-delay:20s;scale:.85}
+.sky-meteors i:nth-child(n+6){animation:none}
+@keyframes meteor{0%{opacity:0;transform:translateX(0)}.6%{opacity:1}7%,100%{opacity:0;transform:translateX(-760px)}}
+/* The sky answers once the last two stars have met. */
+.is-joined:not(.is-leaving) .sky-meteors i:nth-child(n+6){animation:shower 1.5s cubic-bezier(.3,.2,.6,1) both}
+.sky-meteors i:nth-child(6){left:88%;top:2%;animation-delay:.1s!important}.sky-meteors i:nth-child(7){left:62%;top:-3%;animation-delay:.45s!important;scale:.75}
+.sky-meteors i:nth-child(8){left:103%;top:20%;animation-delay:.8s!important;scale:1.3}.sky-meteors i:nth-child(9){left:44%;top:1%;animation-delay:1.15s!important;scale:.6}
+.sky-meteors i:nth-child(10){left:78%;top:9%;animation-delay:1.4s!important;scale:.9}.sky-meteors i:nth-child(11){left:98%;top:34%;animation-delay:1.9s!important;scale:.7}
+.sky-meteors i:nth-child(12){left:70%;top:-4%;animation-delay:2.4s!important;scale:1.1}
+@keyframes shower{0%{opacity:0;transform:translateX(0)}12%{opacity:1}100%{opacity:0;transform:translateX(-820px)}}
+
+/* Sparks rising from the lantern. */
+.sky-embers{position:absolute;left:50%;top:82%;pointer-events:none}
+.sky-embers i{position:absolute;left:calc((var(--i) - 3)*5px);width:3px;height:3px;border-radius:50%;background:#ffc677;box-shadow:0 0 7px 2px #ff9d3f80;opacity:0;animation:ember 7s calc(var(--i)*-1.63s) linear infinite}
+.sky-embers i:nth-child(2n){animation-name:ember-left;animation-duration:9s}
+@keyframes ember{0%{opacity:0;transform:none}12%{opacity:.95}60%{opacity:.6;transform:translate(16px,-105px) scale(.8)}100%{opacity:0;transform:translate(34px,-190px) scale(.3)}}
+@keyframes ember-left{0%{opacity:0;transform:none}12%{opacity:.95}60%{opacity:.5;transform:translate(-22px,-95px) scale(.8)}100%{opacity:0;transform:translate(-12px,-180px) scale(.3)}}
+
+/* A star is a picture of light with a round touch area. No two are quite the same. */
+.sky-figure{position:absolute;inset:0;transition:transform 1.7s cubic-bezier(.45,.02,.2,1)}
 .star{position:absolute;width:48px;height:48px;margin:-24px;display:grid;place-items:center;border-radius:50%}
-.star b{position:relative;width:8px;height:8px;border-radius:50%;background:#f3e3bf;box-shadow:0 0 10px 3px #e8c98488;transition:transform .35s var(--ease)}
-.star b::before,.star b::after{content:"";position:absolute;left:50%;top:50%}
-.star b::before{width:66px;height:66px;margin:-33px;background:radial-gradient(closest-side,#f3d79a66,#f3d79a00);opacity:.35;animation:star-breathe 3.6s calc(var(--i)*-.7s) ease-in-out infinite}
-@keyframes star-breathe{50%{opacity:.9;transform:scale(1.25)}}
-/* The four points it grows once its photo has been seen. */
-.star b::after{width:46px;height:46px;margin:-23px;background:#fff3d4;clip-path:polygon(50% 0,54% 46%,100% 50%,54% 54%,50% 100%,46% 54%,0 50%,46% 46%);opacity:0;transform:scale(.2) rotate(-45deg);transition:opacity .5s ease,transform .9s cubic-bezier(.2,.9,.25,1.25)}
-.star.lit b{background:#fffdf4;box-shadow:0 0 14px 5px #f6dca0b3}
-.star.lit b::after{opacity:1;transform:none}
-.star.next::before{content:"";grid-area:1/1;position:absolute;width:34px;height:34px;border:1.5px solid #f6e4ba;border-radius:50%;animation:star-call 2.4s ease-out infinite}
-@keyframes star-call{from{opacity:.9;transform:scale(.35)}to{opacity:0;transform:scale(1.35)}}
-.star.faint b{width:4px;height:4px;opacity:.6;box-shadow:none}.star.faint b::before{display:none}.star.faint b::after{width:22px;height:22px;margin:-11px}
-.star.faint.lit b{opacity:1}
-@media(hover:hover){button.star:hover b{transform:scale(1.5)}}
-button.star:active b{transform:scale(.8)}
+.star b{position:absolute;left:50%;top:50%;margin:-62px;width:124px;height:124px;pointer-events:none;transform:scale(calc(var(--size)*.62));transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.star b::before{content:"";position:absolute;inset:0;background:var(--sprite) center/100% 100%;opacity:.72;animation:star-breathe 3.8s calc(var(--i)*-.83s) ease-in-out infinite;transition:opacity .6s}
+@keyframes star-breathe{50%{opacity:1;transform:scale(1.14) rotate(4deg)}}
+.star.lit b{transform:scale(calc(var(--size)*.98))}
+.star.next::before{content:"";position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(closest-side,#f6dca000 62%,#f6dca0cc 80%,#f6dca000);animation:star-call 2.8s ease-out infinite}
+@keyframes star-call{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
+.star.faint b{transform:scale(.2)}
+.is-joined .star.faint b{transform:scale(.5)}
+@media(hover:hover){button.star:hover b{transform:scale(calc(var(--size)*.78))}button.star.lit:hover b{transform:scale(calc(var(--size)*1.2))}}
+button.star:active b{transform:scale(calc(var(--size)*.4))}
 .star:focus-visible{outline:2px solid var(--gold-light);outline-offset:-4px}
+/* Light reaching a star makes it flare. */
+.star b::after{content:"";position:absolute;inset:-30%;background:var(--sprite) center/100% 100%;opacity:0}
+.is-drawing .star b::after{animation:flare 1.5s var(--a) ease-out both}
+@keyframes flare{0%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.6) rotate(18deg)}}
 
 .sky-line{position:absolute;height:0;transform-origin:0 0;pointer-events:none}
-.sky-line i{display:block;height:2px;margin-top:-1px;border-radius:2px;background:#f0dbab;box-shadow:0 0 8px 1px #e8c98480;opacity:0;transform:scaleX(0);transform-origin:0 50%;transition:transform 1s .35s cubic-bezier(.4,.05,.2,1),opacity .3s .35s}
-.sky-line.on i{opacity:.85;transform:none}
-.is-whole .sky-line i{animation:line-glow 3.2s .4s ease-in-out infinite alternate}
-@keyframes line-glow{from{opacity:.7}to{opacity:1}}
+.sky-line .dust{position:absolute;left:0;top:-22px;width:100%;height:44px;overflow:hidden}
+.sky-line canvas{display:block;width:100%;height:100%}
+.is-drawing .dust{animation:dust-out var(--t) var(--d) linear both}
+.is-drawing .dust canvas{animation:dust-in var(--t) var(--d) linear both}
+@keyframes dust-out{from{transform:translateX(-100%)}}@keyframes dust-in{from{transform:translateX(100%)}}
+.spark{position:absolute;left:0;top:0;width:100%;height:0;opacity:0}
+.spark::after{content:"";position:absolute;right:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(closest-side,#fff 18%,#ffe6ae 36%,#f7c26a66 60%,#f7c26a00)}
+.is-drawing .spark{animation:spark var(--t) var(--d) linear}
+@keyframes spark{from{opacity:1;transform:translateX(-100%)}to{opacity:1;transform:none}}
+/* Afterwards a little light keeps passing from star to star. */
+.glint{position:absolute;left:0;top:0;width:100%;height:0;opacity:0}
+.glint::after{content:"";position:absolute;right:-22px;top:-5px;width:44px;height:10px;border-radius:50%;background:radial-gradient(closest-side,#fff8e2,#ffdf9f66 50%,#ffdf9f00)}
+.is-joined .glint{animation:glint 6.5s calc(1.6s + var(--i)*.55s) ease-in-out infinite}
+@keyframes glint{0%{opacity:0;transform:translateX(-100%)}4%{opacity:.9}18%{opacity:.9}22%,100%{opacity:0;transform:none}}
+.is-drawing .view-top,.is-drawing .view-bottom{opacity:0}
+
+/* The ending: the constellation rises and the words come in underneath. */
+.is-ended .sky-figure{transform:scale(.56)}
+.sky-view.is-ended .view-top,.sky-view.is-ended .view-bottom{opacity:0}
+.sky-view .view-end{align-content:end;gap:24px;padding-bottom:max(36px,env(safe-area-inset-bottom));background:linear-gradient(#0000 30%,#000000c7 62%,#000000eb);animation-duration:1.6s}
+.sky-view .view-end h3{font-size:clamp(46px,6vw,88px)}
+@media(max-height:560px){.sky-view .view-end{align-content:center;background:#000000c7}}
 .sky-view .icon-button.is-tick{background:linear-gradient(135deg,#f6e9cb,#d9bd86);border-color:#fff3d4;color:#1a1206}
 
 /* The window on the home page, and the same frame in flight. */
 .sky-cover{position:relative;display:block;width:min(66%,330px);aspect-ratio:.8;border-radius:50% 50% 0 0/40% 40% 0 0;box-shadow:0 0 60px -8px #e8c9843d,0 34px 60px #000;transition:transform .6s var(--ease)}
-.sky-cover canvas{display:block;width:100%;height:100%;border-radius:inherit}
+.sky-cover canvas{display:block;background:#0a0d1c;width:100%;height:100%;border-radius:inherit}
 .window-frame{position:absolute;inset:0;border-radius:50% 50% 0 0/40% 40% 0 0;border:7px solid #d6b983;box-shadow:inset 0 0 0 2px #59431b,inset 0 0 26px 4px #000a,0 0 0 2px #6b5226}
 .window-frame i:first-child{position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px;background:linear-gradient(90deg,#8f713a,#ecd6a6,#8f713a)}
 .window-frame i:last-child{position:absolute;left:0;right:0;top:42%;height:5px;background:linear-gradient(#ecd6a6,#8f713a)}
@@ -54,6 +103,7 @@ button.star:active b{transform:scale(.8)}
 @media(hover:hover){.feature:hover .sky-cover{transform:translateY(-8px) scale(1.03)}}
 
 @media(max-width:760px){
+  .sky-embers{top:79%}
   .sky-view .view-bottom{grid-template-columns:1fr auto}
   .sky-view .view-hint{grid-column:1/-1;grid-row:1;justify-self:center;text-align:center}
 }
