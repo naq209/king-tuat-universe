@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Pause, Play, Share2, X } from 'lucide-react';
-import { fallbackToOriginal, originalUrl, preload, sizedUrl } from '../lib/images.js';
+import { ChevronLeft, ChevronRight, Pause, Play, Share2, X } from 'lucide-react';
+import { fallbackToOriginal, preload, sizedUrl } from '../lib/images.js';
 import { pair } from '../content.js';
 import Bi, { both } from './Bi.jsx';
 import { useDialog, useSwipe } from '../lib/hooks.js';
@@ -62,7 +62,6 @@ export default function Lightbox({ title, photos, startId, onClose, notify }) {
         <h2><Bi {...name} /></h2>
         <div className="view-controls">
           <button className="icon-button" onClick={share} aria-label={both('Share', 'Chia sẻ ảnh')}><Share2 size={17} /></button>
-          <a className="icon-button" href={`${originalUrl(photo.storage_path)}?download=`} aria-label={both('Download the original', 'Tải ảnh gốc')}><Download size={17} /></a>
           <button className="icon-button" onClick={onClose} aria-label={both('Close', 'Đóng')}><X size={20} /></button>
         </div>
       </header>

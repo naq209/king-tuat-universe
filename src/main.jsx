@@ -11,8 +11,10 @@ import './styles/motion.css';
 import { startMotion } from './lib/motion.js';
 import { startBackdrop } from './lib/backdrop.js';
 import { startGlass } from './lib/glass.js';
+import { startHold } from './lib/hold.js';
 
 startBackdrop();
 startGlass();
 startMotion();
+startHold();
 createRoot(document.getElementById('root')).render(<App />);
