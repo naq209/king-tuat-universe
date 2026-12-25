@@ -29,3 +29,11 @@
 .vinyl-error{font-size:14px;color:#8e1a20}
 @media(max-width:760px){.vinyl{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.vinyl-play{width:100%}.turntable{--size:150px}}
 @media(prefers-reduced-motion:reduce){.record{animation:none}}
+/* With a Spotify song, the cover sits on the label and Spotify's own player sits
+   under the turntable. Guests without a Spotify login hear a 30-second preview. */
+.vinyl-spotify .record-label{background-position:center}
+.vinyl-embed{grid-column:1/-1;min-height:80px;border-radius:14px;overflow:hidden;background:#0d0b0714}
+.vinyl-embed:empty{display:none}
+.vinyl-embed iframe{display:block;border:0;border-radius:14px}
+.vinyl-link{min-height:36px;font-size:14px;gap:6px}.vinyl-link .en,.vinyl-link .vi{display:inline}.vinyl-link .vi{margin-left:.4em;opacity:.8}
+.vinyl-spotify>.vinyl-error{grid-column:1/-1}

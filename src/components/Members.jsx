@@ -5,7 +5,7 @@ import { useDialog, useSwipe } from '../lib/hooks.js';
 import { isEmptySeat, memberPhoto, pair } from '../content.js';
 import Bi, { both } from './Bi.jsx';
 import { Shine, WindowLight } from './Light.jsx';
-import Vinyl from './Vinyl.jsx';
+import Vinyl, { hasSong } from './Vinyl.jsx';
 
 const two = n => String(n).padStart(2, '0');
 
@@ -70,7 +70,7 @@ export function MemberProfile({ members, number, music, onOpen, onClose }) {
           <h2>{member.name}</h2>
           {member.role && <p className="profile-role"><Bi {...pair(member.role)} /></p>}
           {member.bio && <p className="profile-bio"><Bi {...pair(member.bio)} /></p>}
-          {member.song?.url && <Vinyl key={number} song={member.song} portrait={memberPhoto(member)} music={music} />}
+          {hasSong(member.song) && <Vinyl key={number} song={member.song} portrait={memberPhoto(member)} music={music} />}
           <div className="view-controls">
             <button className="icon-button" onClick={() => move(-1)} aria-label={both('Previous', 'Người trước')}><ChevronLeft size={20} /></button>
             <button className="icon-button" onClick={() => move(1)} aria-label={both('Next', 'Người tiếp theo')}><ChevronRight size={20} /></button>

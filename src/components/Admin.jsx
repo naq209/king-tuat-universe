@@ -6,7 +6,8 @@ import MapEditor from './MapEditor.jsx';
 import { useDialog } from '../lib/hooks.js';
 import { memberPhoto } from '../content.js';
 import Bi from './Bi.jsx';
-import { songTitle } from './Vinyl.jsx';
+import { hasSong, songTitle } from './Vinyl.jsx';
+import { spotifyInfo, spotifyTrack } from '../lib/spotify.js';
 import '../styles/admin.css';
 
 const safeName = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]/g, '-');
@@ -296,16 +297,16 @@ function MembersTab({ members, tracks, reload, run, busy }) {
   );
 }
 function MemberRow({ member, index, save, busy, run, members, tracks, reload }) {
-  const [draft, setDraft] = useState({ name: member.name, role: member.role || '', bio: member.bio || '', song: songTitle(member.song) });
+  const [draft, setDraft] = useState({ name: member.name, role: member.role || '', bio: member.bio || '', song: songTitle(member.song), spotify: member.song?.spotify || '' });
   const set = key => e => setDraft(d => ({ ...d, [key]: e.target.value }));
-  const changed = ['name', 'role', 'bio'].some(k => draft[k].trim() !== (member[k] || '')) || (member.song?.url && draft.song.trim() !== songTitle(member.song));
+  const changed = ['name', 'role', 'bio'].some(k => draft[k].trim() !== (member[k] || '')) || (hasSong(member.song) && draft.song.trim() !== songTitle(member.song));
   // The favourite song lives with the member, in member_profiles: a track from the
   // playlist or a file uploaded just for them. The title is what the record shows.
   const pickSong = e => {
     const url = e.target.value, track = tracks.find(t => t.url === url);
-    if (url === (member.song?.url || '')) return;
+    if (url === (member.song?.url || member.song?.spotify || '')) return;
     const song = url ? { url, title: songTitle(track || member.song) } : undefined;
-    setDraft(d => ({ ...d, song: songTitle(song) }));
+    setDraft(d => ({ ...d, song: songTitle(song), spotify: '' }));
     save(index, { song }, url ? 'Đã chọn bài hát yêu thích.' : 'Đã bỏ bài hát yêu thích.');
   };
   const uploadSong = e => {
@@ -321,6 +322,17 @@ function MemberRow({ member, index, save, busy, run, members, tracks, reload }) 
       await reload();
     }, 'Đã tải bài hát yêu thích lên.');
   };
+  // A Spotify link: the cover goes on the record's label and Spotify plays it.
+  const useSpotify = () => run(async () => {
+    const track = spotifyTrack(draft.spotify);
+    if (!track) throw new Error('đây chưa phải link bài hát Spotify. Mở bài trên Spotify, bấm Chia sẻ → Sao chép link bài hát.');
+    const info = await spotifyInfo(track.url).catch(() => null);
+    const song = { spotify: track.url, title: info?.title || draft.song.trim() || 'Spotify', ...(info?.cover ? { cover: info.cover } : {}) };
+    await saveSetting('member_profiles', JSON.stringify(members.map((m, i) => (i === index ? { ...m, song } : m))));
+    setDraft(d => ({ ...d, song: song.title, spotify: track.url }));
+    await reload();
+    return info ? `Đã gắn bài "${song.title}" từ Spotify.` : 'Đã gắn link Spotify, nhưng chưa lấy được ảnh bìa và tên bài. Bạn sửa tên bài ở ô bên dưới nhé.';
+  });
   const own = member.song?.url && !tracks.some(t => t.url === member.song.url);
   const photo = e => {
     const file = e.target.files[0]; e.target.value = '';
@@ -339,15 +351,18 @@ function MemberRow({ member, index, save, busy, run, members, tracks, reload }) 
         <label>Một câu ngắn<input value={draft.role} onChange={set('role')} /></label>
         <label>Giới thiệu<textarea rows={3} value={draft.bio} onChange={set('bio')} /></label>
         <label>Bài hát yêu thích (phát trên đĩa than ở trang của người này)
-          <select value={member.song?.url || ''} disabled={busy} onChange={pickSong}>
+          <select value={member.song?.url || member.song?.spotify || ''} disabled={busy} onChange={pickSong}>
             <option value="">Không có</option>
+            {member.song?.spotify && <option value={member.song.spotify}>Spotify: {songTitle(member.song)}</option>}
             {own && <option value={member.song.url}>Bài tải riêng: {songTitle(member.song)}</option>}
             {tracks.map(t => <option key={t.url} value={t.url}>{songTitle(t)}</option>)}
           </select>
         </label>
+        <label>Hoặc dán link bài hát Spotify<input value={draft.spotify} onChange={set('spotify')} placeholder="https://open.spotify.com/track/…" /></label>
+        <button className="button" disabled={busy || !draft.spotify.trim() || draft.spotify.trim() === (member.song?.spotify || '')} onClick={useSpotify}>Dùng bài Spotify này</button>
         <label className={`button ${busy ? 'is-off' : ''}`}><Music2 size={16} /> Tải bài riêng cho người này<input type="file" accept="audio/*" disabled={busy} onChange={uploadSong} /></label>
-        {member.song?.url && <label>Tên bài hiện trên đĩa<input value={draft.song} onChange={set('song')} placeholder="Tên bài hát, ca sĩ" /></label>}
-        <button className="button" disabled={busy || !changed || !draft.name.trim()} onClick={() => save(index, { name: draft.name.trim(), role: draft.role.trim(), bio: draft.bio.trim(), ...(member.song?.url ? { song: { ...member.song, title: draft.song.trim() || songTitle(member.song) } } : {}) }, 'Đã lưu thành viên.')}>Lưu</button>
+        {hasSong(member.song) && <label>Tên bài hiện trên đĩa<input value={draft.song} onChange={set('song')} placeholder="Tên bài hát, ca sĩ" /></label>}
+        <button className="button" disabled={busy || !changed || !draft.name.trim()} onClick={() => save(index, { name: draft.name.trim(), role: draft.role.trim(), bio: draft.bio.trim(), ...(hasSong(member.song) ? { song: { ...member.song, title: draft.song.trim() || songTitle(member.song) } } : {}) }, 'Đã lưu thành viên.')}>Lưu</button>
       </div>
     </li>
   );
