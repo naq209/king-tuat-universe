@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Pause, Play } from 'lucide-react';
+import { ChevronDown, ExternalLink, Pause, Play } from 'lucide-react';
 import { sizedUrl } from '../lib/images.js';
 import { loadSpotifyApi, spotifyTrack } from '../lib/spotify.js';
 import Bi, { both } from './Bi.jsx';
@@ -19,6 +19,24 @@ function useSiteMusic(music) {
   const giveBack = () => { if (!resume.current) return; resume.current = false; site.current?.play?.(); };
   return { hush, giveBack };
 }
+
+// On a phone held upright the record peeks up from the bottom edge. The first tap
+// raises it into view and starts the song; a held-sideways phone or a computer
+// keeps the record in its place on the page.
+const PHONE_UPRIGHT = '(max-width: 760px) and (orientation: portrait)';
+function useDock() {
+  const query = typeof window !== 'undefined' ? window.matchMedia(PHONE_UPRIGHT) : null;
+  const [upright, setUpright] = useState(() => Boolean(query?.matches)), [raised, setRaised] = useState(false);
+  useEffect(() => {
+    if (!query) return undefined;
+    const sync = () => setUpright(query.matches);
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  const docked = upright && !raised;
+  return { docked, raised: upright && raised, raise: () => setRaised(true), lower: () => setRaised(false), className: upright ? (raised ? 'is-raised' : 'is-docked') : '' };
+}
+const Lower = ({ dock }) => dock.raised && <button className="icon-button vinyl-lower" onClick={dock.lower} aria-label={both('Lower the record', 'Hạ đĩa xuống')}><ChevronDown size={18} /></button>;
 
 function Turntable({ label, playing, title, onToggle }) {
   return (
@@ -40,6 +58,7 @@ function SpotifyDeck({ song, portrait, music }) {
   const host = useRef(null), controller = useRef(null);
   const [playing, setPlaying] = useState(false), [failed, setFailed] = useState(false);
   const { hush, giveBack } = useSiteMusic(music);
+  const dock = useDock();
   const track = spotifyTrack(song.spotify), title = songTitle(song) || 'Spotify';
   useEffect(() => {
     if (!track) return undefined;
@@ -66,10 +85,15 @@ function SpotifyDeck({ song, portrait, music }) {
       giveBack();
     };
   }, [track?.uri]);
-  const toggle = () => controller.current?.togglePlay();
+  // Spotify's player has no volume to fade, so a docked record starts as it rises.
+  const toggle = () => {
+    if (dock.docked) { dock.raise(); if (!playing) controller.current?.togglePlay(); return; }
+    controller.current?.togglePlay();
+  };
   const label = song.cover || (portrait ? sizedUrl(portrait, 320) : '');
   return (
-    <div className={`vinyl vinyl-spotify ${playing ? 'is-playing' : ''}`}>
+    <div className={`vinyl vinyl-spotify ${playing ? 'is-playing' : ''} ${dock.className}`}>
+      <Lower dock={dock} />
       <Turntable label={label} playing={playing} title={title} onToggle={toggle} />
       <div className="vinyl-text">
         <span className="vinyl-kicker"><Bi en="Favourite song" vi="Bài hát yêu thích" /></span>
@@ -86,6 +110,7 @@ function FileDeck({ song, portrait, music }) {
   const audio = useRef(null), fade = useRef(0);
   const [playing, setPlaying] = useState(false), [time, setTime] = useState([0, 0]), [failed, setFailed] = useState(false);
   const { hush, giveBack } = useSiteMusic(music);
+  const dock = useDock();
 
   useEffect(() => {
     const a = new Audio();
@@ -117,6 +142,10 @@ function FileDeck({ song, portrait, music }) {
   function toggle() {
     const a = audio.current;
     if (!a) return;
+    // A docked record rises first. Playback starts now, inside the tap (phones
+    // allow sound only there), but stays silent until the record is up.
+    const rising = dock.docked;
+    if (rising) { dock.raise(); if (playing) return; }
     if (playing) {
       setPlaying(false);
       ramp(0, 450, () => { a.pause(); giveBack(); });
@@ -126,12 +155,13 @@ function FileDeck({ song, portrait, music }) {
     setFailed(false);
     a.volume = 0;
     setPlaying(true);
-    a.play().then(() => ramp(1, 900)).catch(() => { setPlaying(false); setFailed(true); giveBack(); });
+    a.play().then(() => (rising ? setTimeout(() => ramp(1, 900), 650) : ramp(1, 900))).catch(() => { setPlaying(false); setFailed(true); giveBack(); });
   }
 
   const [now, total] = time, title = songTitle(song);
   return (
-    <div className={`vinyl ${playing ? 'is-playing' : ''}`}>
+    <div className={`vinyl ${playing ? 'is-playing' : ''} ${dock.className}`}>
+      <Lower dock={dock} />
       <Turntable label={portrait ? sizedUrl(portrait, 320) : ''} playing={playing} title={title} onToggle={toggle} />
       <div className="vinyl-text">
         <span className="vinyl-kicker"><Bi en="Favourite song" vi="Bài hát yêu thích" /></span>

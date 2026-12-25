@@ -37,3 +37,21 @@
 .vinyl-embed iframe{display:block;border:0;border-radius:14px}
 .vinyl-link{min-height:36px;font-size:14px;gap:6px}.vinyl-link .en,.vinyl-link .vi{display:inline}.vinyl-link .vi{margin-left:.4em;opacity:.8}
 .vinyl-spotify>.vinyl-error{grid-column:1/-1}
+
+/* A phone held upright: the record waits at the bottom edge with its top half
+   showing, and rises on the first tap (Vinyl.jsx, useDock). Held sideways, or on
+   a computer, it stays in its place on the page. */
+.vinyl-lower{display:none}
+@media(max-width:760px) and (orientation:portrait){
+  .profile-text:has(.vinyl){padding-bottom:150px}
+  .vinyl{--peek:112px;position:fixed;z-index:4;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:16px 16px 20px;border-color:#5e47184d;border-radius:28px;
+    background:linear-gradient(165deg,#f8eed8f5,#e8d3aaf5 60%,#ddc393f5);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    box-shadow:0 -18px 44px -20px #2a1d08b3,inset 0 1px 0 #fff9;transform:translateY(calc(100% - var(--peek)));transition:transform .75s var(--ease);will-change:transform}
+  .vinyl .turntable{--size:140px}
+  .vinyl.is-docked{animation:fade-in .45s ease .5s backwards}
+  .vinyl.is-docked .turntable{animation:peek 2.6s var(--ease) 1.2s 2}
+  .vinyl.is-raised{transform:none}
+  .vinyl.is-raised .vinyl-lower{display:inline-grid;position:absolute;top:12px;right:12px;width:38px;height:38px}
+  @keyframes peek{0%,100%{translate:0 0}40%{translate:0 -8px}60%{translate:0 0}}
+}
+@media(max-width:760px) and (orientation:portrait) and (prefers-reduced-motion:reduce){.vinyl{transition:none}}
