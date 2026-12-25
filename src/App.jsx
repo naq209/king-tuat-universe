@@ -19,6 +19,7 @@ import AdventureMap from './components/AdventureMap.jsx';
 import NightSky from './components/NightSky.jsx';
 import InstantCamera from './components/Camera.jsx';
 import Lightbox from './components/Lightbox.jsx';
+import Guestbook from './components/Guestbook.jsx';
 
 const Admin = lazy(() => import('./components/Admin.jsx'));
 
@@ -145,7 +146,7 @@ export default function App() {
     if (trial) view = <InstantCamera album={albums.find(a => a.slug === CAMERA_SLUG) || { title: 'Random Moments', slug: CAMERA_SLUG }} photos={trial.photos} trial onClose={close} />;
   } else if (route?.type === 'nguoi') {
     const member = members[Number(route.id) - 1];
-    if (member && !isEmptySeat(member)) view = <MemberProfile members={members} number={Number(route.id)} onOpen={n => open('nguoi', n)} onClose={close} />;
+    if (member && !isEmptySeat(member)) view = <MemberProfile members={members} number={Number(route.id)} music={music} onOpen={n => open('nguoi', n)} onClose={close} />;
   } else if (route?.type === 'chuyen' && ['who', 'begin'].includes(route.id)) {
     view = <Story id={route.id} onClose={close} />;
   }
@@ -175,6 +176,7 @@ export default function App() {
         <div className="nav-links">
           <a href="#thanh-vien" onClick={jump('thanh-vien')}><Bi en="The people" vi="Thành viên" /></a>
           <a href="#ky-niem" onClick={jump('ky-niem')}><Bi en="The memories" vi="Kỷ niệm" /></a>
+          <a href="#luu-but" onClick={jump('luu-but')}><Bi en="Guestbook" vi="Lưu bút" /></a>
         </div>
         <div className="nav-tools">
           {tracks.length > 0 && (
@@ -194,6 +196,7 @@ export default function App() {
         <div className="night">
         <Sun />
         {loaded && <Albums albums={albums} photosOf={photosOf} viewOf={viewOf} tried={tried} onOpen={openAlbum} />}
+        <Guestbook />
         <section className="closing reveal"><Specks few /><h2><Bi en={<>Different paths, <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p></section>
         <footer className="footer"><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" /><span>King Tuất</span><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
         </div>

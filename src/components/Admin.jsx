@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, LogOut, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, EyeOff, ImagePlus, LogOut, Music2, Trash2, Upload, X } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { fallbackToOriginal, shrinkImage, sizedUrl } from '../lib/images.js';
 import MapEditor from './MapEditor.jsx';
 import { useDialog } from '../lib/hooks.js';
 import { memberPhoto } from '../content.js';
 import Bi from './Bi.jsx';
+import { songTitle } from './Vinyl.jsx';
 import '../styles/admin.css';
 
 const safeName = name => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]/g, '-');
@@ -77,7 +78,7 @@ export default function Admin({ albums, photosOf, members, tracks, volume, books
   const [mapping, setMapping] = useState(null);
   const shared = { albums, photosOf, members, tracks, volume, books, mapAlbums, skyAlbums, cameraAlbums, openMap: setMapping, reload, notify, run, busy, session };
   const owner = role === 'owner';
-  const tabs = [['photos', 'Photos', 'Ảnh'], ['albums', 'Albums', 'Album'], ['members', 'People', 'Thành viên'], ['music', 'Music', 'Nhạc'], ...(owner ? [['access', 'Access', 'Quyền']] : [])];
+  const tabs = [['photos', 'Photos', 'Ảnh'], ['albums', 'Albums', 'Album'], ['members', 'People', 'Thành viên'], ['music', 'Music', 'Nhạc'], ['guestbook', 'Guestbook', 'Lưu bút'], ...(owner ? [['access', 'Access', 'Quyền']] : [])];
 
   return (
     <div className="admin" onClick={e => e.target === e.currentTarget && onClose()}>
@@ -103,6 +104,7 @@ export default function Admin({ albums, photosOf, members, tracks, volume, books
                     {tab === 'albums' && <AlbumsTab {...shared} />}
                     {tab === 'members' && <MembersTab {...shared} />}
                     {tab === 'music' && <MusicTab {...shared} owner={owner} />}
+                    {tab === 'guestbook' && <GuestbookTab {...shared} />}
                     {tab === 'access' && owner && <Access {...shared} />}
                   </>
                 )}
@@ -280,7 +282,7 @@ function AlbumRow({ album, count, books, mapAlbums, skyAlbums, cameraAlbums, ope
   );
 }
 
-function MembersTab({ members, reload, run, busy }) {
+function MembersTab({ members, tracks, reload, run, busy }) {
   const save = (index, patch, message) => run(async () => {
     const next = members.map((m, i) => (i === index ? { ...m, ...patch } : m));
     if (patch.name && next.some((m, i) => i !== index && m.name.toLowerCase() === patch.name.toLowerCase())) throw new Error('tên này đã có người dùng.');
@@ -289,14 +291,37 @@ function MembersTab({ members, reload, run, busy }) {
   return (
     <div className="admin-body">
       <p>Ai chưa có ảnh và tên thật thì trang chủ chỉ hiện số thứ tự. Câu ngắn và phần giới thiệu viết được hai thứ tiếng: English | Tiếng Việt</p>
-      <ul className="admin-cards">{members.map((m, i) => <MemberRow key={i} member={m} index={i} {...{ save, busy, run, members, reload }} />)}</ul>
+      <ul className="admin-cards">{members.map((m, i) => <MemberRow key={i} member={m} index={i} {...{ save, busy, run, members, tracks, reload }} />)}</ul>
     </div>
   );
 }
-function MemberRow({ member, index, save, busy, run, members, reload }) {
-  const [draft, setDraft] = useState({ name: member.name, role: member.role || '', bio: member.bio || '' });
+function MemberRow({ member, index, save, busy, run, members, tracks, reload }) {
+  const [draft, setDraft] = useState({ name: member.name, role: member.role || '', bio: member.bio || '', song: songTitle(member.song) });
   const set = key => e => setDraft(d => ({ ...d, [key]: e.target.value }));
-  const changed = ['name', 'role', 'bio'].some(k => draft[k].trim() !== (member[k] || ''));
+  const changed = ['name', 'role', 'bio'].some(k => draft[k].trim() !== (member[k] || '')) || (member.song?.url && draft.song.trim() !== songTitle(member.song));
+  // The favourite song lives with the member, in member_profiles: a track from the
+  // playlist or a file uploaded just for them. The title is what the record shows.
+  const pickSong = e => {
+    const url = e.target.value, track = tracks.find(t => t.url === url);
+    if (url === (member.song?.url || '')) return;
+    const song = url ? { url, title: songTitle(track || member.song) } : undefined;
+    setDraft(d => ({ ...d, song: songTitle(song) }));
+    save(index, { song }, url ? 'Đã chọn bài hát yêu thích.' : 'Đã bỏ bài hát yêu thích.');
+  };
+  const uploadSong = e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (file) run(async () => {
+      if (!file.type.startsWith('audio/')) throw new Error(`${file.name} không phải là tệp nhạc.`);
+      const path = `member-songs/member-${String(index + 1).padStart(2, '0')}/${crypto.randomUUID()}-${safeName(file.name)}`;
+      const { error } = await supabase.storage.from('soundtrack').upload(path, file);
+      if (error) throw error;
+      const song = { url: supabase.storage.from('soundtrack').getPublicUrl(path).data.publicUrl, title: songTitle({ name: file.name }) };
+      await saveSetting('member_profiles', JSON.stringify(members.map((m, i) => (i === index ? { ...m, song } : m))));
+      setDraft(d => ({ ...d, song: song.title }));
+      await reload();
+    }, 'Đã tải bài hát yêu thích lên.');
+  };
+  const own = member.song?.url && !tracks.some(t => t.url === member.song.url);
   const photo = e => {
     const file = e.target.files[0]; e.target.value = '';
     if (file) run(async () => {
@@ -313,7 +338,16 @@ function MemberRow({ member, index, save, busy, run, members, reload }) {
         <label>Tên<input value={draft.name} onChange={set('name')} /></label>
         <label>Một câu ngắn<input value={draft.role} onChange={set('role')} /></label>
         <label>Giới thiệu<textarea rows={3} value={draft.bio} onChange={set('bio')} /></label>
-        <button className="button" disabled={busy || !changed || !draft.name.trim()} onClick={() => save(index, { name: draft.name.trim(), role: draft.role.trim(), bio: draft.bio.trim() }, 'Đã lưu thành viên.')}>Lưu</button>
+        <label>Bài hát yêu thích (phát trên đĩa than ở trang của người này)
+          <select value={member.song?.url || ''} disabled={busy} onChange={pickSong}>
+            <option value="">Không có</option>
+            {own && <option value={member.song.url}>Bài tải riêng: {songTitle(member.song)}</option>}
+            {tracks.map(t => <option key={t.url} value={t.url}>{songTitle(t)}</option>)}
+          </select>
+        </label>
+        <label className={`button ${busy ? 'is-off' : ''}`}><Music2 size={16} /> Tải bài riêng cho người này<input type="file" accept="audio/*" disabled={busy} onChange={uploadSong} /></label>
+        {member.song?.url && <label>Tên bài hiện trên đĩa<input value={draft.song} onChange={set('song')} placeholder="Tên bài hát, ca sĩ" /></label>}
+        <button className="button" disabled={busy || !changed || !draft.name.trim()} onClick={() => save(index, { name: draft.name.trim(), role: draft.role.trim(), bio: draft.bio.trim(), ...(member.song?.url ? { song: { ...member.song, title: draft.song.trim() || songTitle(member.song) } } : {}) }, 'Đã lưu thành viên.')}>Lưu</button>
       </div>
     </li>
   );
@@ -395,6 +429,43 @@ function Access({ run, busy }) {
           </li>
         ))}
         {!list && <li className="admin-empty">Đang tải danh sách…</li>}
+      </ul>
+    </div>
+  );
+}
+
+function GuestbookTab({ run, busy }) {
+  const [list, setList] = useState(null);
+  const load = async () => {
+    const { data, error } = await supabase.from('guestbook_entries').select('*').order('approved').order('created_at', { ascending: false });
+    if (error) throw error;
+    setList(data);
+  };
+  useEffect(() => { run(load); }, []);
+  const approve = (entry, on) => run(async () => {
+    const { error } = await supabase.from('guestbook_entries').update({ approved: on, approved_at: on ? new Date().toISOString() : null }).eq('id', entry.id);
+    if (error) throw error;
+    await load();
+  }, on ? 'Đã duyệt, lời nhắn hiện trên trang.' : 'Đã ẩn lời nhắn.');
+  const remove = entry => { if (confirm(`Xóa hẳn lời nhắn của ${entry.name}? Không lấy lại được.`)) run(async () => { const { error } = await supabase.from('guestbook_entries').delete().eq('id', entry.id); if (error) throw error; await load(); }, 'Đã xóa lời nhắn.'); };
+  const waiting = (list || []).filter(e => !e.approved).length;
+  return (
+    <div className="admin-body">
+      <p>{list ? (waiting ? `Có ${waiting} lời nhắn đang chờ duyệt.` : 'Không có lời nhắn nào đang chờ.') : 'Đang tải…'} Lời nhắn chỉ hiện trên trang sau khi được duyệt.</p>
+      <ul className="admin-cards">
+        {(list || []).map(entry => (
+          <li key={entry.id} className={`admin-note ${entry.approved ? 'is-approved' : ''}`}>
+            <div className="admin-actions"><span><strong>{entry.name}</strong> · {new Date(entry.created_at).toLocaleString('vi-VN')}</span><em>{entry.approved ? 'Đang hiện' : 'Chờ duyệt'}</em></div>
+            <p>{entry.message}</p>
+            <div className="admin-actions">
+              {entry.approved
+                ? <button className="button" disabled={busy} onClick={() => approve(entry, false)}><EyeOff size={15} /> Ẩn đi</button>
+                : <button className="button button-gold" disabled={busy} onClick={() => approve(entry, true)}><Check size={15} /> Duyệt</button>}
+              <button className="icon-button" disabled={busy} onClick={() => remove(entry)} aria-label="Xóa lời nhắn"><Trash2 size={15} /></button>
+            </div>
+          </li>
+        ))}
+        {list && !list.length && <li className="admin-empty">Chưa có ai ký sổ.</li>}
       </ul>
     </div>
   );

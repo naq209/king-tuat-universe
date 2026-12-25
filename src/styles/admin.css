@@ -27,6 +27,8 @@
 .admin-member{grid-template-columns:96px minmax(0,1fr)}
 .admin-member>div{display:grid;gap:12px;justify-items:start}.admin-member>div label{width:100%}
 .admin .admin-portrait{align-content:start;justify-items:center;cursor:pointer;color:var(--gold-light)!important;position:relative}
+.admin-note p{white-space:pre-line;overflow-wrap:anywhere;font:italic 600 19px/1.5 'Cormorant Garamond',Georgia,serif}
+.admin-note em{font-style:normal;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--gold);color:var(--gold-light)}.admin-note.is-approved em{border-color:var(--line);color:var(--soft)}
 .admin-portrait .thumb{border-radius:12px;width:96px;height:128px}
 
 .map-editor{position:fixed;inset:0;z-index:130;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);background:#000}

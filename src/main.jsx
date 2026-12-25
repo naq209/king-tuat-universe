@@ -7,6 +7,8 @@ import './styles/viewer.css';
 import './styles/map.css';
 import './styles/sky.css';
 import './styles/camera.css';
+import './styles/guestbook.css';
+import './styles/vinyl.css';
 import './styles/motion.css';
 import { startMotion } from './lib/motion.js';
 import { startBackdrop } from './lib/backdrop.js';
