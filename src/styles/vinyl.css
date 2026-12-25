@@ -46,6 +46,7 @@
 .vinyl-artist{font-size:15px;color:var(--soft);overflow-wrap:anywhere}
 @media(max-width:760px) and (orientation:portrait){
   .profile-photo{position:relative;z-index:2;box-shadow:0 14px 24px -14px #2a1d0880}
+  .profile-close{z-index:3}
   .vinyl{--disc:min(58vw,230px);--pad:clamp(24px,4vw,48px);order:-1;position:relative;z-index:1;gap:10px;width:100%;margin:calc(-1 * var(--pad) - var(--disc) / 2) 0 6px;padding:0;border:0;background:none;
     transition:margin-top .85s var(--ease)}
   .vinyl.is-raised{margin-top:calc(-1 * var(--pad) - var(--disc) * .2)}
