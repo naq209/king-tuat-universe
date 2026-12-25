@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ExternalLink, Pause, Play } from 'lucide-react';
+import { ExternalLink, Pause, Play } from 'lucide-react';
 import { sizedUrl } from '../lib/images.js';
 import { loadSpotifyApi, spotifyTrack } from '../lib/spotify.js';
 import Bi, { both } from './Bi.jsx';
@@ -20,23 +20,21 @@ function useSiteMusic(music) {
   return { hush, giveBack };
 }
 
-// On a phone held upright the record peeks up from the bottom edge. The first tap
-// raises it into view and starts the song; a held-sideways phone or a computer
-// keeps the record in its place on the page.
+// On a phone held upright the record sits half under the member's photo. The
+// first tap draws it out and starts the song; the next one stops it and slides it
+// back. A phone held sideways, or a computer, keeps the turntable as it is.
 const PHONE_UPRIGHT = '(max-width: 760px) and (orientation: portrait)';
 function useDock() {
   const query = typeof window !== 'undefined' ? window.matchMedia(PHONE_UPRIGHT) : null;
-  const [upright, setUpright] = useState(() => Boolean(query?.matches)), [raised, setRaised] = useState(false);
+  const [upright, setUpright] = useState(() => Boolean(query?.matches)), [out, setOut] = useState(false);
   useEffect(() => {
     if (!query) return undefined;
     const sync = () => setUpright(query.matches);
     query.addEventListener('change', sync);
     return () => query.removeEventListener('change', sync);
   }, []);
-  const docked = upright && !raised;
-  return { docked, raised: upright && raised, raise: () => setRaised(true), lower: () => setRaised(false), className: upright ? (raised ? 'is-raised' : 'is-docked') : '' };
+  return { upright, out, docked: upright && !out, setOut, className: upright ? (out ? 'is-raised' : 'is-docked') : '' };
 }
-const Lower = ({ dock }) => dock.raised && <button className="icon-button vinyl-lower" onClick={dock.lower} aria-label={both('Lower the record', 'Hạ đĩa xuống')}><ChevronDown size={18} /></button>;
 
 function Turntable({ label, playing, title, onToggle }) {
   return (
@@ -85,19 +83,23 @@ function SpotifyDeck({ song, portrait, music }) {
       giveBack();
     };
   }, [track?.uri]);
-  // Spotify's player has no volume to fade, so a docked record starts as it rises.
+  // Spotify's player has no volume to fade, so the song starts as the record slides out.
   const toggle = () => {
-    if (dock.docked) { dock.raise(); if (!playing) controller.current?.togglePlay(); return; }
-    controller.current?.togglePlay();
+    const c = controller.current;
+    if (!dock.upright) { c?.togglePlay(); return; }
+    if (!dock.out) { dock.setOut(true); if (!playing) c?.togglePlay(); return; }
+    if (!playing) { c?.togglePlay(); return; }
+    c?.togglePlay();
+    dock.setOut(false);
   };
   const label = song.cover || (portrait ? sizedUrl(portrait, 320) : '');
   return (
     <div className={`vinyl vinyl-spotify ${playing ? 'is-playing' : ''} ${dock.className}`}>
-      <Lower dock={dock} />
       <Turntable label={label} playing={playing} title={title} onToggle={toggle} />
       <div className="vinyl-text">
         <span className="vinyl-kicker"><Bi en="Favourite song" vi="Bài hát yêu thích" /></span>
         <strong>{title}</strong>
+        {song.artist && <span className="vinyl-artist">{song.artist}</span>}
         {track && <a className="text-button vinyl-link" href={track.url} target="_blank" rel="noreferrer"><ExternalLink size={15} /><Bi en="Listen on Spotify" vi="Nghe trên Spotify" /></a>}
       </div>
       <div className="vinyl-embed" ref={host} />
@@ -142,11 +144,12 @@ function FileDeck({ song, portrait, music }) {
   function toggle() {
     const a = audio.current;
     if (!a) return;
-    // A docked record rises first. Playback starts now, inside the tap (phones
-    // allow sound only there), but stays silent until the record is up.
+    // A tucked record slides out first. Playback starts now, inside the tap (phones
+    // allow sound only there), but stays silent until the record is out.
     const rising = dock.docked;
-    if (rising) { dock.raise(); if (playing) return; }
+    if (rising) { dock.setOut(true); if (playing) return; }
     if (playing) {
+      if (dock.upright) dock.setOut(false);
       setPlaying(false);
       ramp(0, 450, () => { a.pause(); giveBack(); });
       return;
@@ -161,11 +164,11 @@ function FileDeck({ song, portrait, music }) {
   const [now, total] = time, title = songTitle(song);
   return (
     <div className={`vinyl ${playing ? 'is-playing' : ''} ${dock.className}`}>
-      <Lower dock={dock} />
       <Turntable label={portrait ? sizedUrl(portrait, 320) : ''} playing={playing} title={title} onToggle={toggle} />
       <div className="vinyl-text">
         <span className="vinyl-kicker"><Bi en="Favourite song" vi="Bài hát yêu thích" /></span>
         <strong>{title}</strong>
+        {song.artist && <span className="vinyl-artist">{song.artist}</span>}
         <div className="vinyl-play">
           <button className="icon-button" onClick={toggle} aria-label={playing ? both('Pause', 'Dừng') : both('Play', 'Phát')}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
           <span className="vinyl-time"><i style={{ '--done': total ? now / total : 0 }} /><small>{clock(now)} / {clock(total)}</small></span>

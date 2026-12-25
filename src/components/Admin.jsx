@@ -297,9 +297,9 @@ function MembersTab({ members, tracks, reload, run, busy }) {
   );
 }
 function MemberRow({ member, index, save, busy, run, members, tracks, reload }) {
-  const [draft, setDraft] = useState({ name: member.name, role: member.role || '', bio: member.bio || '', song: songTitle(member.song), spotify: member.song?.spotify || '' });
+  const [draft, setDraft] = useState({ name: member.name, role: member.role || '', bio: member.bio || '', song: songTitle(member.song), artist: member.song?.artist || '', spotify: member.song?.spotify || '' });
   const set = key => e => setDraft(d => ({ ...d, [key]: e.target.value }));
-  const changed = ['name', 'role', 'bio'].some(k => draft[k].trim() !== (member[k] || '')) || (hasSong(member.song) && draft.song.trim() !== songTitle(member.song));
+  const changed = ['name', 'role', 'bio'].some(k => draft[k].trim() !== (member[k] || '')) || (hasSong(member.song) && (draft.song.trim() !== songTitle(member.song) || draft.artist.trim() !== (member.song.artist || '')));
   // The favourite song lives with the member, in member_profiles: a track from the
   // playlist or a file uploaded just for them. The title is what the record shows.
   const pickSong = e => {
@@ -361,8 +361,9 @@ function MemberRow({ member, index, save, busy, run, members, tracks, reload }) 
         <label>Hoặc dán link bài hát Spotify<input value={draft.spotify} onChange={set('spotify')} placeholder="https://open.spotify.com/track/…" /></label>
         <button className="button" disabled={busy || !draft.spotify.trim() || draft.spotify.trim() === (member.song?.spotify || '')} onClick={useSpotify}>Dùng bài Spotify này</button>
         <label className={`button ${busy ? 'is-off' : ''}`}><Music2 size={16} /> Tải bài riêng cho người này<input type="file" accept="audio/*" disabled={busy} onChange={uploadSong} /></label>
-        {hasSong(member.song) && <label>Tên bài hiện trên đĩa<input value={draft.song} onChange={set('song')} placeholder="Tên bài hát, ca sĩ" /></label>}
-        <button className="button" disabled={busy || !changed || !draft.name.trim()} onClick={() => save(index, { name: draft.name.trim(), role: draft.role.trim(), bio: draft.bio.trim(), ...(hasSong(member.song) ? { song: { ...member.song, title: draft.song.trim() || songTitle(member.song) } } : {}) }, 'Đã lưu thành viên.')}>Lưu</button>
+        {hasSong(member.song) && <label>Tên bài hiện trên đĩa<input value={draft.song} onChange={set('song')} placeholder="Tên bài hát" /></label>}
+        {hasSong(member.song) && <label>Ca sĩ, tác giả (hiện khi đĩa phát)<input value={draft.artist} onChange={set('artist')} placeholder="Ví dụ: Sơn Tùng M-TP" /></label>}
+        <button className="button" disabled={busy || !changed || !draft.name.trim()} onClick={() => save(index, { name: draft.name.trim(), role: draft.role.trim(), bio: draft.bio.trim(), ...(hasSong(member.song) ? { song: { ...member.song, title: draft.song.trim() || songTitle(member.song), artist: draft.artist.trim() || undefined } } : {}) }, 'Đã lưu thành viên.')}>Lưu</button>
       </div>
     </li>
   );
