@@ -23,6 +23,7 @@ export function Gate({ onEnter }) {
 
 // The group photo, made of thirteen prints laid over each other: one for each of us.
 // Where each lies on the whole picture (left, top, width, height in %), its tilt, and its layer.
+// The outer ones reach past the picture, so it is drawn 3% larger on every side.
 const PRINTS = [
   [0, 1, 26, 35, -2.4, 1], [24, -2, 27, 37, 1.6, 3], [49, 0, 26, 35, -1.2, 2], [73, -1, 27, 36, 2.6, 1],
   [-2, 32, 22, 37, 1.8, 4], [18, 33, 23, 36, -1.6, 5], [39, 31, 23, 39, 1, 7], [60, 33, 22, 36, -2, 6], [80, 31, 22, 38, 1.4, 4],
@@ -45,7 +46,7 @@ export function Hero({ photo, onStory, onPhoto }) {
           <span className="hero-prints">
             {PRINTS.map(([x, y, w, h, tilt, layer], i) => (
               <span className="hero-print" key={i} data-x={x + w / 2 - 50} data-y={y + h / 2 - 50} data-tilt={tilt} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, rotate: `${tilt}deg`, zIndex: layer, '--i': i }}>
-                <span><img src={sizedUrl(photo.storage_path, 1600)} alt="" fetchpriority={i ? undefined : 'high'} onError={fallbackToOriginal(photo.storage_path)} style={{ left: `${-x / w * 100}%`, top: `${-y / h * 100}%`, width: `${10000 / w}%`, height: `${10000 / h}%` }} /></span>
+                <span><img src={sizedUrl(photo.storage_path, 1600)} alt="" fetchpriority={i ? undefined : 'high'} onError={fallbackToOriginal(photo.storage_path)} style={{ left: `${(-3 - x) / w * 100}%`, top: `${(-3 - y) / h * 100}%`, width: `${10600 / w}%`, height: `${10600 / h}%` }} /></span>
               </span>
             ))}
             <Shine />
