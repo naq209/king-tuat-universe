@@ -55,8 +55,8 @@
 .feature-text strong{font-size:clamp(60px,7.4vw,118px)}
 .mat{position:absolute;inset:4% 2%;rotate:-2.2deg;border:clamp(9px,1.1vw,17px) solid var(--print-edge);border-bottom-width:clamp(34px,4.2vw,64px);border-radius:3px;background:radial-gradient(ellipse at 45% 42%,#4a3a1f,#1a140b 62%,#0c0906);box-shadow:0 2px 4px #000,0 40px 70px -24px #e8cf9f38;transition:rotate .7s var(--ease)}
 /* Strips of tape holding its corners. */
-.mat::before,.mat::after{content:"";position:absolute;z-index:3;width:clamp(74px,8vw,124px);height:clamp(22px,2.3vw,34px);background:linear-gradient(90deg,#fff3,#0000 12% 88%,#fff3),#d9bd84d9;box-shadow:0 2px 5px #0006;clip-path:polygon(0 0,3% 14%,0 28%,3% 42%,0 57%,3% 71%,0 85%,3% 100%,97% 100%,100% 85%,97% 71%,100% 57%,97% 42%,100% 28%,97% 14%,100% 0)}
-.mat::before{left:-5%;top:-3%;rotate:-38deg}.mat::after{right:-5%;top:-3%;rotate:40deg}
+.mat::before,.mat::after,.taped::before,.taped::after{content:"";position:absolute;z-index:3;width:clamp(74px,8vw,124px);height:clamp(22px,2.3vw,34px);background:linear-gradient(90deg,#fff3,#0000 12% 88%,#fff3),#d9bd84d9;box-shadow:0 2px 5px #0006;clip-path:polygon(0 0,3% 14%,0 28%,3% 42%,0 57%,3% 71%,0 85%,3% 100%,97% 100%,100% 85%,97% 71%,100% 57%,97% 42%,100% 28%,97% 14%,100% 0)}
+.mat::before,.taped::before{left:-5%;top:-3%;rotate:-38deg}.mat::after,.taped::after{right:-5%;top:-3%;rotate:40deg}
 .mat .glints{overflow:visible;inset:calc(clamp(9px,1.1vw,17px)*-1)}
 .mat .glint-top{top:0}.mat .glint-bottom{bottom:calc(clamp(34px,4.2vw,64px)*-1 + clamp(9px,1.1vw,17px))}
 .feature-book>.cover,.feature-book>.cam-cover,.feature-book>:not(.mat){z-index:1}

@@ -12,9 +12,12 @@ export function Gate({ onEnter }) {
   const enter = () => { if (leaving) return; setLeaving(true); onEnter(); };
   return (
     <div className={`gate ${leaving ? 'leaving' : ''}`}>
-      <div>
-        <img src="/logo-256.png" width="120" height="120" alt="" />
-        <p><Bi en="What brings you here?" vi="Điều gì đã đưa bạn đến đây?" /></p>
+      {['one', 'two'].map(side => <div key={side} className={`gate-film ${side}`} aria-hidden="true"><span>{Array.from({ length: 26 }, (_, i) => <i key={i}>{String(i % 13 + 1).padStart(2, '0')}</i>)}</span></div>)}
+      <div className="gate-in">
+        <div className="gate-print taped">
+          <div><img src="/logo-256.png" width="120" height="120" alt="" /><span className="en" lang="en">What brings you here?</span></div>
+          <span className="vi" lang="vi">Điều gì đã đưa bạn đến đây?</span>
+        </div>
         <button className="button button-gold" onClick={enter} autoFocus><span className="two"><Bi en="Come meet us all" vi="Vào gặp chúng mình" /></span></button>
       </div>
     </div>
@@ -63,7 +66,7 @@ export function Story({ id, onClose }) {
   const root = useRef(null);
   const [step, setStep] = useState(0);
   useDialog(root);
-  const story = STORIES[id], page = story.pages[step];
+  const story = STORIES[id];
   const next = () => (step < story.pages.length - 1 ? setStep(step + 1) : onClose());
   const back = () => setStep(s => Math.max(0, s - 1));
   const actions = useRef({});
@@ -79,11 +82,17 @@ export function Story({ id, onClose }) {
   }, []);
   return (
     <div className="story" role="dialog" aria-modal="true" aria-label={story.en} ref={root} tabIndex={-1} onClick={next}>
-      <div className="story-progress">{story.pages.map((_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
-      <button className="text-button story-close" onClick={e => { e.stopPropagation(); onClose(); }}><ArrowLeft size={16} /> {both('Return', 'Quay lại')}</button>
-      <div className="story-page" key={step}>
-        <h2><Bi en={page.en} vi={page.vi} /></h2>
-        <p><Bi en={page.bodyEn} vi={page.bodyVi} /></p>
+      <div className="story-top">
+        <button className="text-button" onClick={e => { e.stopPropagation(); onClose(); }}><ArrowLeft size={16} /> {both('Return', 'Quay lại')}</button>
+        <div className="story-progress" aria-hidden="true">{story.pages.map((_, i) => <i key={i} className={i <= step ? 'on' : ''}>{i + 1}</i>)}</div>
+      </div>
+      <div className="story-cards" aria-live="polite">
+        {story.pages.map((page, i) => (
+          <div className={`story-page ${i === step ? 'on' : i > step ? 'ahead' : ''}`} key={i} aria-hidden={i !== step} style={{ '--tilt': `${[-1.4, 1.8, -2.6, .8][i % 4]}deg` }}>
+            <h2><Bi en={page.en} vi={page.vi} /></h2>
+            <p><Bi en={page.bodyEn} vi={page.bodyVi} /></p>
+          </div>
+        ))}
       </div>
       <button className="button" onClick={e => { e.stopPropagation(); next(); }}><span className="two">{step < story.pages.length - 1 ? <Bi en="Continue" vi="Đọc tiếp" /> : <Bi en="Close" vi="Khép lại" />}</span></button>
     </div>

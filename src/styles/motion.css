@@ -27,12 +27,6 @@
 /* Script headlines are written from left to right, as a pen would. */
 @keyframes write{from{clip-path:inset(-40% 105% -40% -10%)}to{clip-path:inset(-40% -10% -40% -10%)}}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
-.gate img{animation:rise 1s var(--ease) backwards}
-.gate p .en{display:block;animation:write 1.7s .35s cubic-bezier(.45,.1,.4,1) backwards}
-.gate p .vi{animation:rise .9s 1.3s var(--ease) backwards}
-.gate .button{animation:rise .9s 1.55s var(--ease) backwards}
-.gate::before{animation:gate-line 1.4s var(--ease) backwards}
-@keyframes gate-line{from{opacity:0;transform:scale(1.05)}}
 .hero h1 .line{display:block;animation:write 1.2s .35s cubic-bezier(.45,.1,.4,1) backwards}
 .hero h1 .line+.line{animation-delay:1.25s}
 .hero h1 .vi{animation:rise .9s 1.9s var(--ease) backwards}
@@ -41,7 +35,7 @@
 .app.is-gated .hero *,.app.is-gated .hero ::before{animation-play-state:paused}
 .reveal h2 .en{clip-path:inset(-40% 105% -40% -10%);transition:clip-path 1.6s .1s cubic-bezier(.45,.1,.4,1)}
 .reveal.is-visible h2 .en{clip-path:inset(-40% -10% -40% -10%)}
-.story-page h2 .en,.view-end h3 .en{animation:write 1.3s .15s cubic-bezier(.45,.1,.4,1) backwards}
+.view-end h3 .en{animation:write 1.3s .15s cubic-bezier(.45,.1,.4,1) backwards}
 .member.reveal:nth-child(5n+2){transition-delay:.09s}.member.reveal:nth-child(5n+3){transition-delay:.18s}
 .member.reveal:nth-child(5n+4){transition-delay:.27s}.member.reveal:nth-child(5n){transition-delay:.36s}
 
@@ -65,8 +59,6 @@
 }
 .member:active .member-photo,.album:active .album-cover{transform:scale(.98);transition-duration:.1s}
 .toast{animation:rise .45s var(--ease)}
-.lightbox-image:not(.leaving){animation:photo-in .5s var(--ease)}
-@keyframes photo-in{from{opacity:0;transform:scale(.97)}}
 .admin-panel{animation:panel-in .45s var(--ease)}
 @keyframes panel-in{from{transform:translateX(60px)}}
 @media(prefers-reduced-motion:reduce){.reveal h2 .en{clip-path:none}.member.reveal{transition-delay:0s!important}}

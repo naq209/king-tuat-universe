@@ -41,12 +41,12 @@ img,a:has(img){-webkit-user-drag:none}
 :focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
 [role=dialog]:focus{outline:none}
 /* Liquid glass, lit by its own lamp: lib/glass.js moves --lx/--ly (where the light
-   strikes) and --glow (how hard). --tint and --alpha colour the glass. */
+   strikes) and --glow (how hard). --tint and --alpha colour the glass. No backdrop
+   blur: under it lies soft silk or flat black, and it made every viewer stutter. */
 .button,.icon-button{
   --lx:35%;--ly:0%;--glow:0;--tint:14 11 7;--alpha:.36;
   position:relative;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;
   background:radial-gradient(130% 100% at var(--lx) var(--ly),rgb(255 246 224/calc(.1 + var(--glow) * .32)),rgb(255 246 224/0) 62%),linear-gradient(180deg,#ffffff1f,#fff0 46%,#00000024),rgb(var(--tint)/var(--alpha));
-  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
   box-shadow:inset 0 1px .5px #ffffff5c,inset 0 -1px .5px #ffffff17,inset 0 -12px 20px -14px #f2e2c270,0 0 calc(var(--glow) * 26px) rgb(242 226 194/calc(var(--glow) * .32)),0 10px 28px -12px #000d;
   transition:border-color .25s,color .25s;
 }

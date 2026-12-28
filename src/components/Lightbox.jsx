@@ -5,8 +5,12 @@ import { pair } from '../content.js';
 import Bi, { both } from './Bi.jsx';
 import { useDialog, useSwipe } from '../lib/hooks.js';
 
+const Print = ({ photo, alt = '', className = '', ...rest }) => (
+  <figure className={`lightbox-print ${className}`} style={{ '--r': photo.ratio, '--tilt': `${photo.tilt}deg`, '--way': photo.way }} {...rest}><img src={photo.src} alt={alt} decoding="sync" /><figcaption>{photo.caption}</figcaption></figure>
+);
+
 export default function Lightbox({ title, photos, startId, onClose, notify }) {
-  const root = useRef(null), strip = useRef(null), wanted = useRef(0);
+  const root = useRef(null), strip = useRef(null), wanted = useRef(0), way = useRef(0);
   const first = Math.max(0, photos.findIndex(p => p.id === startId));
   const [index, setIndex] = useState(first);
   const [shown, setShown] = useState(null);     // the photo on screen, already decoded
@@ -15,14 +19,15 @@ export default function Lightbox({ title, photos, startId, onClose, notify }) {
   useDialog(root);
   const photo = photos[index], name = pair(title);
   const many = photos.length > 1;
-  const move = step => many && setIndex(i => (i + step + photos.length) % photos.length);
+  const go = (to, side) => { way.current = side; setIndex(to); };
+  const move = step => many && go((index + step + photos.length) % photos.length, step);
 
   // Swap only once the next photo is decoded, so it never flashes half loaded.
   useEffect(() => {
     const ticket = ++wanted.current;
     preload(photo.storage_path).then(found => {
       if (ticket !== wanted.current) return;
-      setShown(old => { if (old && old.id !== photo.id) setBefore(old); return { id: photo.id, src: found.src, alt: photo.caption || name.en }; });
+      setShown(old => { if (old && old.id !== photo.id) setBefore(old); return { id: photo.id, src: found.src, ratio: found.ratio, caption: photo.caption?.trim(), tilt: [-.9, .7, -.4, 1.1][index % 4], way: way.current }; });
       if (many) [1, photos.length - 1].forEach(d => preload(photos[(index + d) % photos.length].storage_path));
     });
     strip.current?.children[index]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -66,19 +71,18 @@ export default function Lightbox({ title, photos, startId, onClose, notify }) {
         </div>
       </header>
       <div className="lightbox-stage" onClick={e => { if (!swipe.swiped.current && e.target === e.currentTarget) onClose(); }}>
-        {before && <img className="lightbox-image leaving" key={`out-${before.id}`} src={before.src} alt="" onAnimationEnd={() => setBefore(null)} />}
-        {shown ? <img className="lightbox-image" key={shown.id} src={shown.src} alt={shown.alt} decoding="sync" /> : <span className="book-wait" role="status"><Bi en="Fetching the photo…" vi="Đang lấy ảnh…" /></span>}
+        {before && before.id !== shown?.id && <Print key={`out-${before.id}`} photo={before} className="leaving" onAnimationEnd={() => setBefore(null)} />}
+        {shown ? <Print key={shown.id} photo={shown} alt={shown.caption || name.en} /> : <span className="book-wait" role="status"><Bi en="Fetching the photo…" vi="Đang lấy ảnh…" /></span>}
         {many && <button className="icon-button side left" onClick={() => move(-1)} aria-label={both('Previous', 'Ảnh trước')}><ChevronLeft size={22} /></button>}
         {many && <button className="icon-button side right" onClick={() => move(1)} aria-label={both('Next', 'Ảnh sau')}><ChevronRight size={22} /></button>}
       </div>
       <footer className="lightbox-bottom">
-        <p>{photo.caption}</p>
         {many && (
           <div className="lightbox-row">
             <button className="icon-button" onClick={() => setPlaying(p => !p)} aria-label={playing ? both('Pause', 'Dừng trình chiếu') : both('Slideshow', 'Trình chiếu')}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
             <div className="lightbox-strip" ref={strip}>
               {photos.map((p, i) => (
-                <button key={p.id} className={i === index ? 'on' : ''} onClick={() => setIndex(i)} aria-label={both(`Photo ${i + 1}`, `Ảnh ${i + 1}`)}>
+                <button key={p.id} className={i === index ? 'on' : ''} onClick={() => i !== index && go(i, i > index ? 1 : -1)} aria-label={both(`Photo ${i + 1}`, `Ảnh ${i + 1}`)}>
                   <img src={sizedUrl(p.storage_path, 320)} alt="" loading="lazy" onError={fallbackToOriginal(p.storage_path)} />
                 </button>
               ))}

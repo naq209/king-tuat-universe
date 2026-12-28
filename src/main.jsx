@@ -11,6 +11,7 @@ import './styles/guestbook.css';
 import './styles/vinyl.css';
 import './styles/motion.css';
 import './styles/prints.css';
+import './styles/pages.css';
 import { startMotion } from './lib/motion.js';
 import { startBackdrop } from './lib/backdrop.js';
 import { startGlass } from './lib/glass.js';

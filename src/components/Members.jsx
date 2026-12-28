@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
-import { useDialog, useSwipe } from '../lib/hooks.js';
+import { reducedMotion, useDialog, useSwipe } from '../lib/hooks.js';
 import { isEmptySeat, memberPhoto, pair } from '../content.js';
-import Bi, { both } from './Bi.jsx';
+import Bi, { both, Stroke } from './Bi.jsx';
 import { Shine, WindowLight } from './Light.jsx';
 import Vinyl, { hasSong } from './Vinyl.jsx';
 
@@ -28,7 +28,7 @@ export function Members({ members, onOpen }) {
       </header>
       <div className="member-grid">
         {known.map(({ member, number }) => (
-          <button className="member reveal" key={number} onClick={() => onOpen(number)}>
+          <button className="member reveal" key={number} data-member={number} onClick={() => onOpen(number)}>
             <span className="member-photo"><span className="member-window"><Portrait member={member} number={number} width={640} /><Shine /></span><Pencil /><i className="frame-number" aria-hidden="true">{two(number)}</i></span>
             <span className="member-name">{member.name}</span>
             {member.role && <span className="member-role"><Bi {...pair(member.role)} /></span>}
@@ -45,17 +45,40 @@ export function Members({ members, onOpen }) {
   );
 }
 
+// Where someone's frame is on the film right now, if it is on screen.
+function frameOf(number) {
+  const box = document.querySelector(`[data-member="${number}"] .member-window`)?.getBoundingClientRect();
+  return box?.width && box.bottom > 90 && box.top < window.innerHeight - 40 ? box : null;
+}
+
 export function MemberProfile({ members, number, music, onOpen, onClose }) {
-  const root = useRef(null);
+  const root = useRef(null), print = useRef(null), first = useRef(number), left = useRef(false);
+  const [leaving, setLeaving] = useState(false);
   useDialog(root);
+  // The print is taken off the film to open, and goes back to its frame to close.
+  const travel = (at, options) => {
+    const el = print.current, box = el.querySelector('img,.monogram').getBoundingClientRect(), all = el.getBoundingClientRect(), s = at.width / box.width;
+    return el.animate([
+      { translate: `${at.left + at.width / 2 - all.left - all.width / 2}px ${at.top + at.height / 2 - all.top - all.height / 2 + (all.height - box.height) / 2 * s * .7}px`, scale: s, rotate: '-1.3deg' },
+      { translate: '0px 0px', scale: 1, rotate: '-2.2deg' },
+    ], { easing: 'cubic-bezier(.3,.85,.25,1)', ...options });
+  };
+  useLayoutEffect(() => { const at = !reducedMotion() && frameOf(number); if (at) travel(at, { duration: 750 }); }, []);
+  const leave = async () => {
+    if (left.current) return;
+    left.current = true;
+    const at = !reducedMotion() && frameOf(number);
+    if (at) { setLeaving(true); await travel(at, { duration: 560, direction: 'reverse', easing: 'cubic-bezier(.5,0,.6,.2)', fill: 'both' }).finished.catch(() => {}); }
+    onClose();
+  };
   const known = members.map((m, i) => ({ m, n: i + 1 })).filter(x => !isEmptySeat(x.m));
   const at = known.findIndex(x => x.n === number);
   const move = step => known.length > 1 && onOpen(known[(at + step + known.length) % known.length].n);
   const actions = useRef({});
-  actions.current = { move, onClose };
+  actions.current = { move, leave };
   useEffect(() => {
     const onKey = e => {
-      if (e.key === 'Escape') actions.current.onClose();
+      if (e.key === 'Escape') actions.current.leave();
       if (e.key === 'ArrowRight') actions.current.move(1);
       if (e.key === 'ArrowLeft') actions.current.move(-1);
     };
@@ -65,22 +88,23 @@ export function MemberProfile({ members, number, music, onOpen, onClose }) {
   const swipe = useSwipe(() => move(1), () => move(-1));
   const member = members[number - 1];
   return (
-    <div className="profile" role="dialog" aria-modal="true" aria-label={member.name} ref={root} tabIndex={-1} onClick={e => e.target === e.currentTarget && onClose()} {...swipe.handlers}>
-      <article className="profile-card paper" key={number}>
-        <div className="profile-photo"><Portrait member={member} number={number} width={960} /></div>
+    <div className={`profile paper ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label={member.name} ref={root} tabIndex={-1} {...swipe.handlers}>
+      <div className="profile-wall" onClick={leave} />
+      <article className={`profile-card ${number === first.current ? '' : 'is-next'}`} key={number}>
+        <div className="profile-photo taped" ref={print}><Portrait member={member} number={number} width={960} /><span>{two(number)}</span></div>
         <div className="profile-text">
-          <span className="profile-number">{two(number)}</span>
-          <h2>{member.name}</h2>
+          <h2>{member.name}<Stroke /></h2>
           {member.role && <p className="profile-role"><Bi {...pair(member.role)} /></p>}
           {member.bio && <p className="profile-bio"><Bi {...pair(member.bio)} /></p>}
           {hasSong(member.song) && <Vinyl key={number} song={member.song} portrait={memberPhoto(member)} music={music} />}
-          <div className="view-controls">
+          <div className="profile-others">
             <button className="icon-button" onClick={() => move(-1)} aria-label={both('Previous', 'Người trước')}><ChevronLeft size={20} /></button>
+            <div className="contact">{known.map(({ m, n }) => <button key={n} className={n === number ? 'on' : ''} onClick={() => n !== number && onOpen(n)} aria-label={m.name}><Portrait member={m} number={n} width={320} /></button>)}</div>
             <button className="icon-button" onClick={() => move(1)} aria-label={both('Next', 'Người tiếp theo')}><ChevronRight size={20} /></button>
           </div>
         </div>
-        <button className="icon-button profile-close" onClick={onClose} aria-label={both('Close', 'Đóng')}><X size={20} /></button>
       </article>
+      <button className="icon-button profile-close" onClick={leave} aria-label={both('Close', 'Đóng')}><X size={20} /></button>
     </div>
   );
 }

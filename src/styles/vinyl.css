@@ -1,6 +1,6 @@
 /* A turntable on each member's page. The record spins; the light on it does not,
    as it wouldn't on a real one. The arm swings onto the record while it plays. */
-.vinyl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(16px,2vw,26px);margin-top:6px;padding:14px 18px 14px 14px;border:1px solid #5e471840;border-radius:22px;background:linear-gradient(135deg,#fff8e826,#5e471814)}
+.vinyl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(16px,2vw,26px);margin-top:6px}
 .turntable{--size:clamp(128px,13vw,164px);position:relative;display:grid;place-items:center;width:calc(var(--size) * 1.16);height:calc(var(--size) * 1.06);border-radius:16px;
   background:linear-gradient(150deg,#2a2016,#0e0b07 60%,#1c150d);box-shadow:inset 0 1px 0 #f2e2c259,inset 0 0 0 1px #dcc39538,0 18px 30px -14px #2a1d08b3}
 .turntable::after{content:"";position:absolute;inset:5px;border:1px solid #dcc39526;border-radius:12px;pointer-events:none}
@@ -12,11 +12,11 @@
 .record-label{position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,#0d0b07 0 7%,#0000 8%),linear-gradient(140deg,#e9d3a4,#b8925a);background-size:cover;background-position:50% 25%;box-shadow:0 0 0 2px #dcc395,0 0 0 3px #0008}
 .record-label::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#1a140a;box-shadow:0 0 0 1px #dcc39599}
 .record-shine{position:absolute;inset:3%;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,#fff0 0deg,#fff3 30deg,#fff0 70deg,#fff0 180deg,#ffffff24 215deg,#fff0 255deg);mix-blend-mode:screen}
-.tonearm{position:absolute;top:10%;right:7%;width:calc(var(--size) * .14);height:calc(var(--size) * .14);border-radius:50%;background:radial-gradient(circle,#f2e2c2 0 30%,#8c6a33 32% 60%,#3a2c14 62%);box-shadow:0 3px 6px #000a;transform-origin:50% 50%;rotate:-26deg;transition:rotate .9s var(--ease)}
+.tonearm{position:absolute;top:10%;right:7%;width:calc(var(--size) * .14);height:calc(var(--size) * .14);border-radius:50%;background:radial-gradient(circle,#f2e2c2 0 30%,#8c6a33 32% 60%,#3a2c14 62%);box-shadow:0 3px 6px #000a;transform-origin:50% 50%;rotate:-8deg;transition:rotate .9s var(--ease)}
 .tonearm i{position:absolute;left:44%;top:50%;width:12%;height:calc(var(--size) * .7);border-radius:3px;background:linear-gradient(90deg,#b8925a,#f2e2c2 50%,#8c6a33);box-shadow:2px 3px 5px #0009}
 .tonearm i::after{content:"";position:absolute;left:-90%;bottom:-6%;width:280%;height:14%;border-radius:3px;background:linear-gradient(#dcc395,#6d5226);rotate:-18deg}
-.is-playing .tonearm{rotate:2deg}
-@media(hover:hover){.turntable:hover .tonearm{rotate:-20deg}.is-playing .turntable:hover .tonearm{rotate:2deg}}
+.is-playing .tonearm{rotate:17deg}
+@media(hover:hover){.turntable:hover .tonearm{rotate:-2deg}.is-playing .turntable:hover .tonearm{rotate:17deg}}
 @keyframes spin{to{rotate:360deg}}
 .vinyl-text{display:grid;gap:6px;min-width:0}
 .vinyl-kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}.vinyl-kicker .vi{text-transform:none;letter-spacing:0;margin-left:.6em}
@@ -27,7 +27,7 @@
 .vinyl-time i{display:block;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold) calc(var(--done) * 100%),#5e471833 0)}
 .vinyl-time small{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
 .vinyl-error{font-size:14px;color:#8e1a20}
-@media(max-width:760px){.vinyl{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.vinyl-play{width:100%}.turntable{--size:150px}}
+@media(max-width:760px) and (orientation:portrait){.vinyl{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.vinyl-play{width:100%}.turntable{--size:150px}}
 @media(prefers-reduced-motion:reduce){.record{animation:none}}
 /* With a Spotify song, the cover sits on the label and Spotify's own player sits
    under the turntable. Guests without a Spotify login hear a 30-second preview. */
@@ -45,9 +45,8 @@
    stays as it is (Vinyl.jsx, useDock). */
 .vinyl-artist{font-size:15px;color:var(--soft);overflow-wrap:anywhere}
 @media(max-width:760px) and (orientation:portrait){
-  .profile-photo{position:relative;z-index:2;box-shadow:0 14px 24px -14px #2a1d0880}
-  .profile-close{z-index:3}
-  .vinyl{--disc:min(58vw,230px);--pad:clamp(24px,4vw,48px);order:-1;position:relative;z-index:1;gap:10px;width:100%;margin:calc(-1 * var(--pad) - var(--disc) / 2) 0 6px;padding:0;border:0;background:none;
+  .profile-photo{z-index:2}
+  .vinyl{--disc:min(58vw,230px);--pad:clamp(24px,4vw,48px);order:-1;position:relative;z-index:1;gap:10px;width:100%;margin:calc(-1 * var(--pad) - var(--disc) / 2) 0 6px;
     transition:margin-top .85s var(--ease)}
   .vinyl.is-raised{margin-top:calc(-1 * var(--pad) - var(--disc) * .2)}
   .vinyl .turntable{--size:var(--disc);width:var(--disc);height:var(--disc);border-radius:50%;background:none;box-shadow:none}

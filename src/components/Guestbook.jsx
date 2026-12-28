@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Feather } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
-import Bi, { both } from './Bi.jsx';
+import Bi, { both, Stroke } from './Bi.jsx';
 import { Specks } from './Light.jsx';
 
 // The guestbook: anyone can sign it, but a line shows only once an admin has
@@ -14,6 +14,7 @@ const lastSigned = () => { try { return Number(localStorage.getItem('kt-signed')
 export default function Guestbook() {
   const [entries, setEntries] = useState(null), [shown, setShown] = useState(PAGE);
   const [draft, setDraft] = useState({ name: '', message: '', site: '' });
+  const [mine, setMine] = useState(null); // what this visitor has just signed, still unread
   const [state, setState] = useState('idle'); // idle | sending | sent | wait | error
 
   const load = useCallback(async () => {
@@ -35,6 +36,7 @@ export default function Guestbook() {
     const { error } = supabase ? await supabase.from('guestbook_entries').insert({ name, message }) : { error: true };
     if (error) { setState('error'); return; }
     try { localStorage.setItem('kt-signed', String(Date.now())); } catch { /* private mode */ }
+    setMine({ name, message });
     setDraft({ name: '', message: '', site: '' });
     setState('sent');
   };
@@ -52,7 +54,8 @@ export default function Guestbook() {
           <form className="guestbook-page" onSubmit={submit}>
             <span className="guestbook-ribbon" aria-hidden="true" />
             <label><span className="two"><Bi en="Your name" vi="Tên của bạn" /></span>
-              <input value={draft.name} maxLength={LIMITS.name} required autoComplete="name" onChange={set('name')} />
+              <input className="signature" value={draft.name} maxLength={LIMITS.name} required autoComplete="name" onChange={set('name')} />
+              {draft.name.trim() && <Stroke />}
             </label>
             <label><span className="two"><Bi en="A few lines" vi="Vài dòng gửi lại" /></span>
               <textarea value={draft.message} maxLength={LIMITS.message} required rows={6} onChange={set('message')} />
@@ -68,12 +71,18 @@ export default function Guestbook() {
             </p>
           </form>
           <div className="guestbook-notes">
-            {entries && !list.length && <p className="guestbook-empty"><Bi en="The first page is still blank. Be the first to write on it." vi="Trang đầu tiên vẫn còn trống. Hãy là người viết đầu tiên." /></p>}
+            {entries && !list.length && !mine && <p className="guestbook-empty"><Bi en="The first page is still blank. Be the first to write on it." vi="Trang đầu tiên vẫn còn trống. Hãy là người viết đầu tiên." /></p>}
             <ul>
+              {mine && (
+                <li className="guestbook-entry is-mine" style={{ '--tilt': '1.4deg' }}>
+                  <blockquote>{mine.message}</blockquote>
+                  <footer><strong>{mine.name}<Stroke /></strong><span><Bi en="Waiting to be read" vi="Đang chờ được đọc" /></span></footer>
+                </li>
+              )}
               {list.slice(0, shown).map((entry, i) => (
-                <li key={entry.id} className="guestbook-entry" style={{ '--tilt': `${[-1.6, 1.1, -0.6, 1.8, -1.2, 0.7][i % 6]}deg` }}>
+                <li key={entry.id} className="guestbook-entry" style={{ '--tilt': `${[-2.2, 1.6, -0.8, 2.6, -1.4, 0.9][i % 6]}deg`, '--n': i % PAGE }}>
                   <blockquote>{entry.message}</blockquote>
-                  <footer><strong>{entry.name}</strong><time dateTime={entry.created_at}>{dateOf(entry.created_at)}</time></footer>
+                  <footer><strong>{entry.name}<Stroke /></strong><time dateTime={entry.created_at}>{dateOf(entry.created_at)}</time></footer>
                 </li>
               ))}
             </ul>

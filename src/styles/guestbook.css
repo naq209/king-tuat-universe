@@ -22,16 +22,32 @@
 .guestbook-note{font-size:14px;color:#52452e}.guestbook-note .vi{margin-top:.2em}
 .guestbook-note.sent{color:#3f5a1e}.guestbook-note.error,.guestbook-note.wait{color:#8e1a20}
 
-.guestbook-notes{display:grid;gap:28px;justify-items:center}
-.guestbook-notes ul{width:100%;columns:2 260px;column-gap:22px}
-.guestbook-entry{position:relative;break-inside:avoid;margin:0 0 26px;padding:30px 24px 20px;border-radius:4px;background:linear-gradient(170deg,#fdf6e6,#efe2c5);color:#1a140a;rotate:var(--tilt);box-shadow:0 22px 40px -24px #000,0 2px 0 #fff9 inset;transition:rotate .5s var(--ease),translate .5s var(--ease)}
-.guestbook-entry::before{content:"";position:absolute;top:-11px;left:50%;width:86px;height:24px;margin-left:-43px;background:#f2e2c2a8;box-shadow:0 1px 3px #0003;rotate:calc(var(--tilt) * -2)}
-@media(hover:hover){.guestbook-entry:hover{rotate:0deg;translate:0 -4px}}
-.guestbook-entry blockquote{margin:0;font:italic 600 20px/1.5 'Cormorant Garamond',Georgia,serif;white-space:pre-line;overflow-wrap:anywhere}
-.guestbook-entry footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-top:16px;padding-top:12px;border-top:1px solid #5e471833}
-.guestbook-entry strong{font:400 28px/1 var(--script);color:#5e4718;overflow-wrap:anywhere}
-.guestbook-entry time{font-size:13px;color:#52452e}
-.guestbook-empty{padding:40px 10px;text-align:center;font:300 22px/1.4 var(--display)}.guestbook-empty .vi{color:var(--gold)}
+/* The wall beside it: scraps of whatever paper was at hand, held by gold pins or
+   a strip of tape, each signed at the bottom. */
+.guestbook-notes{display:grid;gap:28px;justify-items:center;padding-top:14px}
+.guestbook-notes ul{width:100%;columns:2 250px;column-gap:26px}
+.guestbook-entry{position:relative;break-inside:avoid;margin:0 0 34px;padding:34px 24px 22px;color:#1a140a;rotate:var(--tilt);transform-origin:50% 8px;transition:rotate .6s var(--ease)}
+.guestbook-entry::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:3px;background:linear-gradient(170deg,#fdf6e6,#efe2c5);box-shadow:0 2px 3px #0008,0 24px 36px -18px #000}
+.guestbook-entry::after{content:"";position:absolute;top:9px;left:50%;width:17px;height:17px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6dc,#dcb871 34%,#8a642a 78%);box-shadow:2px 7px 5px -1px #2a1d08a6}
+.guestbook-entry:nth-child(4n+2)::before{background:repeating-linear-gradient(#0000 0 29px,#7a591b2b 29px 30px),#fbf3e0}
+.guestbook-entry:nth-child(4n+3)::before{background:repeating-linear-gradient(#7a591b1c 0 1px,#0000 1px 16px),repeating-linear-gradient(90deg,#7a591b1c 0 1px,#0000 1px 16px),#f6ecd4}
+.guestbook-entry:nth-child(4n)::before{background:linear-gradient(165deg,#dcbf8a,#c9a669)}
+.guestbook-entry:nth-child(3n)::after{top:-11px;width:88px;height:25px;margin-left:-44px;border-radius:0;background:#e2cb98cc;box-shadow:0 1px 3px #0004;rotate:calc(var(--tilt) * -2)}
+.guestbook-spread.is-visible .guestbook-entry{animation:pin-up .7s calc(.15s + var(--n,0) * .09s) var(--ease) backwards}
+.guestbook-spread .guestbook-entry.is-mine{animation:pin-up .9s .15s var(--ease) backwards}
+@keyframes pin-up{0%{opacity:0;transform:translateY(-46px) rotate(10deg) scale(1.16)}60%{opacity:1;transform:rotate(-3deg)}80%{transform:rotate(1.4deg)}}
+@media(hover:hover){.guestbook-entry:hover{rotate:0deg}}
+.guestbook-entry blockquote{margin:0;font:italic 600 20px/30px 'Cormorant Garamond',Georgia,serif;white-space:pre-line;overflow-wrap:anywhere}
+.guestbook-entry footer{display:grid;justify-items:end;gap:8px;margin-top:18px}
+.guestbook-entry strong{position:relative;max-width:100%;padding:0 6px 10px;font:400 32px/1.1 var(--script);color:#3b2c17;text-align:right;overflow-wrap:anywhere}
+.guestbook-entry .stroke{width:100%;height:9px;stroke:#5e4718;stroke-width:1.7}
+.guestbook-entry time,.guestbook-entry footer>span{font-size:13px;color:#52452e;text-align:right}
+.guestbook-entry footer .en{display:block}
+.guestbook-page .signature{font:400 38px/1.25 var(--script);color:#2b2110;padding-bottom:10px}
+.guestbook-page label .stroke{bottom:-4px}
+.guestbook-empty{padding:54px 34px 44px;text-align:center;font:500 22px/1.45 var(--display);color:#1a140a;background:repeating-linear-gradient(#0000 0 37px,#7a591b26 37px 38px),linear-gradient(170deg,#fdf6e6,#efe2c5);border-radius:3px;rotate:2deg;box-shadow:0 2px 3px #0008,0 30px 44px -20px #000;position:relative;max-width:430px;margin-top:20px}
+.guestbook-empty::before{content:"";position:absolute;top:12px;left:50%;width:19px;height:19px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6dc,#dcb871 34%,#8a642a 78%);box-shadow:2px 8px 5px -1px #2a1d08a6}
+.guestbook-empty .en{font:400 38px/1.1 var(--script)}.guestbook-empty .vi{margin-top:.8em;color:#5e4718}
 
 @media(max-width:860px){
   .guestbook-spread{grid-template-columns:minmax(0,1fr)}
