@@ -1,4 +1,5 @@
 import { reducedMotion } from './hooks.js';
+import { cutLens } from './lens.js';
 
 /* Liquid glass buttons. Each one is a small body on springs, tuned like the ones
    on a phone: a press squeezes it and lets it pull toward the finger, release
@@ -151,6 +152,7 @@ function watch() {
   watched = performance.now();
   visible.forEach(el => { if (!el.isConnected) { visible.delete(el); watcher.unobserve(el); } });
   document.querySelectorAll(GLASS).forEach(el => { if (!seen.has(el)) { seen.add(el); watcher.observe(el); } });
+  document.querySelectorAll('.pane,.button:not(.button-gold),.icon-button').forEach(cutLens);
 }
 function scrolled(e) {
   const box = e.target === document ? null : e.target;
@@ -183,6 +185,7 @@ export function startGlass() {
   document.addEventListener('scroll', scrolled, { passive: true, capture: true });
   document.documentElement.addEventListener('pointerleave', () => move({ pointerType: 'mouse', target: null }), { passive: true });
   watched = -1e9; watch();
+  window.addEventListener('resize', () => { watched = -1e9; watch(); });
   let later = 0;
   new MutationObserver(() => { clearTimeout(later); later = setTimeout(() => { watched = -1e9; watch(); }, 250); }).observe(document.body, { childList: true, subtree: true });
 }

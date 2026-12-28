@@ -1,0 +1,46 @@
+/* Liquid glass: the menu is a pill of it floating over the page. What passes under
+   is bent at the rim (lib/lens.js) and softened, and the rim itself holds the light. */
+.nav{background:none;border:0;pointer-events:none}
+.nav>*{pointer-events:auto}
+/* The first screen reaches up behind the menu, so the glass has something to float on. */
+.hero{margin-top:-84px;padding-top:128px;min-height:min(100svh,984px)}
+.pane{--lens: ;
+  background:linear-gradient(180deg,#fff6e026,#fff6e008 38%,#0000 62%,#fff6e012),rgb(12 9 5/.48);
+  -webkit-backdrop-filter:blur(12px) saturate(1.6) brightness(.55);backdrop-filter:var(--lens) blur(3px) saturate(1.6) brightness(.55);
+  box-shadow:inset 0 1px 1px #fffaf0a6,inset 1px 0 1px #fffaf040,inset -1px 0 1px #fffaf040,inset 0 -1px 1px #f2e2c266,inset 0 8px 14px -8px #fff6e052,inset 0 -10px 16px -10px #f2e2c247,0 14px 34px -12px #000c,0 2px 6px #0006}
+html:not(.can-bend) .pane{backdrop-filter:blur(12px) saturate(1.6) brightness(.55)}
+.nav-pane{position:absolute;z-index:-1;inset:9px calc(var(--gutter) - 26px);border-radius:99px;overflow:hidden}
+/* How far down the page we are: a line of light along the bottom of the pill. */
+.nav::after{inset:auto calc(var(--gutter) + 12px) 9px!important;border-radius:9px;background:linear-gradient(90deg,#f2e2c200,#fff3d6)!important}
+
+/* The drop that marks where we are. Its front edge leaves first and its back edge
+   follows, so it stretches from one name to the next and gathers itself again. */
+.nav-links{position:relative;gap:6px}
+.nav-links a{padding:7px 16px;border-radius:99px;text-align:center;white-space:nowrap}
+.nav-links a::after{display:none}.nav-links .vi{color:#f3dfb4}
+.nav-drop{position:absolute;z-index:-1;top:0;bottom:0;left:var(--from);right:var(--to);border-radius:99px;opacity:0;pointer-events:none;
+  background:radial-gradient(90% 90% at 30% 0,#fff6e033,#fff6e005 70%),#f2e2c212;
+  box-shadow:inset 0 1px 1px #fffaf0cc,inset 0 -1px 1px #f2e2c28c,inset 0 -9px 12px -9px #fff3d68c,0 4px 12px -4px #0009;
+  transition:left .62s cubic-bezier(.3,1.35,.45,1),right .28s cubic-bezier(.3,.7,.3,1),opacity .3s}
+.nav-drop.is-back-way{transition:left .28s cubic-bezier(.3,.7,.3,1),right .62s cubic-bezier(.3,1.35,.45,1),opacity .3s}
+.nav-drop.is-on{opacity:1}
+
+/* On a phone the names have a pill of their own under the first. */
+.nav-links-pane{display:none;position:absolute;z-index:-2;inset:0;border-radius:99px}
+
+/* Glass controls bend what is behind them too. */
+.can-bend .button:not(.button-gold),.can-bend .icon-button{backdrop-filter:var(--lens,blur(0)) blur(1px)}
+.can-bend .nav-tools .icon-button{backdrop-filter:none}
+
+@media(max-width:1100px){.nav-links{gap:0;margin-left:-14px}.nav-links a{padding-inline:11px}}
+@media(min-width:761px) and (max-width:900px){.brand{font-size:30px}.nav-links a{padding-inline:8px;font-size:13.5px}.nav-links .vi{font-size:12.5px}.nav-tools{gap:5px}.music-next{display:none}}
+@media(max-width:760px){
+  .hero{margin-top:-66px;padding-top:100px;min-height:0}
+  .nav-pane{inset:6px 8px}
+  .nav::after{inset:auto 34px 6px!important}
+  .nav-links{position:absolute;left:8px;right:8px;margin:0;top:100%;padding:4px;background:none;border:0;border-radius:99px}
+  .nav-links-pane{display:block}
+  .nav-links a{flex:1;padding:6px 4px}
+  .nav-drop{top:4px;bottom:4px}
+}
+@media(prefers-reduced-transparency:reduce){.pane{background:#0c0905;-webkit-backdrop-filter:none;backdrop-filter:none!important}}

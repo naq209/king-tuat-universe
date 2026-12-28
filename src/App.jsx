@@ -187,8 +187,10 @@ export default function App() {
     <div className={`app ${gate && !entering ? 'is-gated' : ''}`}>
       {gate && <Gate onEnter={enter} />}
       <nav className="nav">
+        <span className="pane nav-pane" aria-hidden="true" />
         <a className="brand" href="/" aria-label="King Tuất"><img src="/logo-256.png" width="38" height="38" alt="" />King Tuất</a>
         <div className="nav-links">
+          <span className="pane nav-links-pane" aria-hidden="true" /><span className="nav-drop" aria-hidden="true" />
           <a href="#thanh-vien" onClick={jump('thanh-vien')}><Bi en="The people" vi="Thành viên" /></a>
           <a href="#ky-niem" onClick={jump('ky-niem')}><Bi en="The memories" vi="Kỷ niệm" /></a>
           <a href="#luu-but" onClick={jump('luu-but')}><Bi en="Guestbook" vi="Lưu bút" /></a>

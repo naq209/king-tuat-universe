@@ -120,17 +120,33 @@ export function followScroll() {
 // reader turns back up.
 export function followNav() {
   const nav = document.querySelector('.nav'), links = [...nav.querySelectorAll('.nav-links a')];
-  let last = window.scrollY, asked = 0;
+  const drop = nav.querySelector('.nav-drop');
+  let last = window.scrollY, asked = 0, here = null, over = null, from = 0;
+  // The drop sits on the part in view, or on the name the pointer is over.
+  const settle = () => {
+    const a = over || here;
+    drop.classList.toggle('is-on', Boolean(a));
+    if (!a) return;
+    drop.classList.toggle('is-back-way', a.offsetLeft < from);
+    from = a.offsetLeft;
+    drop.style.setProperty('--from', `${from}px`);
+    drop.style.setProperty('--to', `${a.parentElement.clientWidth - from - a.offsetWidth}px`);
+  };
+  const point = e => { over = e.pointerType === 'mouse' && e.type === 'pointerover' ? e.target.closest('a') : null; settle(); };
   const look = () => {
     asked = 0;
     const y = window.scrollY, line = window.innerHeight * .45;
     if (Math.abs(y - last) > 6) { nav.classList.toggle('is-back', y < last && y > 300); last = y; }
-    let here = null;
+    here = null;
     links.forEach(a => { if (document.querySelector(a.hash)?.getBoundingClientRect().top < line) here = a; });
     links.forEach(a => { a.classList.toggle('is-here', a === here); a === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+    settle();
   };
   const onScroll = () => { if (!asked) asked = requestAnimationFrame(look); };
+  const row = drop.parentElement;
+  row.addEventListener('pointerover', point); row.addEventListener('pointerleave', point);
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
   look();
-  return () => { cancelAnimationFrame(asked); window.removeEventListener('scroll', onScroll); };
+  return () => { cancelAnimationFrame(asked); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); row.removeEventListener('pointerover', point); row.removeEventListener('pointerleave', point); };
 }
