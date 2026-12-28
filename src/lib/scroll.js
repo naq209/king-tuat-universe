@@ -115,3 +115,22 @@ export function followScroll() {
   }
   if (driven.size) ask();
 }
+
+// Marks the part of the page in view in the menu, and tells a phone's menu when the
+// reader turns back up.
+export function followNav() {
+  const nav = document.querySelector('.nav'), links = [...nav.querySelectorAll('.nav-links a')];
+  let last = window.scrollY, asked = 0;
+  const look = () => {
+    asked = 0;
+    const y = window.scrollY, line = window.innerHeight * .45;
+    if (Math.abs(y - last) > 6) { nav.classList.toggle('is-back', y < last && y > 300); last = y; }
+    let here = null;
+    links.forEach(a => { if (document.querySelector(a.hash)?.getBoundingClientRect().top < line) here = a; });
+    links.forEach(a => { a.classList.toggle('is-here', a === here); a === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+  };
+  const onScroll = () => { if (!asked) asked = requestAnimationFrame(look); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  look();
+  return () => { cancelAnimationFrame(asked); window.removeEventListener('scroll', onScroll); };
+}

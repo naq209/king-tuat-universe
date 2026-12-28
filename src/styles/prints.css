@@ -107,3 +107,28 @@
 .hero::after,.night::before{content:"";position:absolute;z-index:-1;left:0;right:0;height:180px;pointer-events:none}
 .hero::after{bottom:0;background:linear-gradient(#0000,#000 92%)}
 .night{isolation:isolate}.night::before{top:0;background:linear-gradient(#000 8%,#0000)}
+
+/* Tape is pressed down once the print it holds has arrived. */
+.feature .mat::before,.feature .mat::after{transition:transform .45s .55s cubic-bezier(.3,1.5,.5,1),opacity .2s .55s}
+.feature .mat::after{transition-delay:.75s}
+.feature:not(.is-visible) .mat::before,.feature:not(.is-visible) .mat::after{transform:translateY(-34px) scale(1.5);opacity:0}
+
+/* The menu knows which part of the page this is. On a phone it folds away while
+   reading on, and comes back with a scroll up. */
+.nav-links .is-here::after{transform:none}
+@media(max-width:760px){
+  .nav-links{position:absolute;left:0;right:0;top:100%;justify-content:space-around;gap:0;padding:0 8px;background:#070604;border-bottom:1px solid var(--line);text-align:center;transition:translate .35s var(--ease),opacity .25s,visibility 0s}
+  .nav-links a{padding:7px 10px;font-size:14px;line-height:1.3}.nav-links .vi{font-size:13px}
+  .nav:not(.is-back) .nav-links{translate:0 -12px;opacity:0;visibility:hidden;transition:translate .3s,opacity .2s,visibility 0s .3s}
+}
+
+/* Thirteen threads, one for each of us, become one and lead down to the name. */
+.closing{padding-bottom:0}
+.threads{display:block;width:min(1120px,100%);height:clamp(230px,30vw,400px);margin:clamp(30px,4vw,56px) auto 0;overflow:visible;fill:none;stroke-linecap:round;pointer-events:none}
+.threads path{stroke:#dcc395;stroke-width:1.300;opacity:.75;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s calc(.2s + var(--i)*.09s) cubic-bezier(.5,.05,.3,1)}
+.threads .one{stroke:#f2e2c2;stroke-width:2.600;opacity:1;transition:stroke-dashoffset .9s 3s ease-out}
+.threads.is-visible path{stroke-dashoffset:0}
+.footer .home-again{display:grid;justify-items:center;gap:6px;font:400 40px/1.1 var(--script);color:var(--gold-light)}
+.footer .home-again img{transition:transform .8s var(--ease)}
+@media(hover:hover){.footer .home-again:hover img{transform:translateY(-6px) rotate(-10deg)}}
+@media(prefers-reduced-motion:reduce){.threads path,.threads .one,.feature .mat::before,.feature .mat::after{transition:none!important}}

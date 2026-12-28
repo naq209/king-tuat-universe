@@ -6,7 +6,7 @@ import { SKY_SLUG } from './lib/sky.js';
 import { MAP_SLUG, trialMap } from './lib/map.js';
 import { CAMERA_SLUG } from './lib/camera.js';
 import { PARTY_SLUG } from './lib/party.js';
-import { followScroll } from './lib/scroll.js';
+import { followNav, followScroll } from './lib/scroll.js';
 import { makeLight } from './lib/light.js';
 import { useMusic, useRoute } from './lib/hooks.js';
 import { FALLBACK_ALBUMS, FALLBACK_MEMBERS, isEmptySeat } from './content.js';
@@ -34,6 +34,14 @@ const parse = (value, fallback) => {
 };
 const byOrder = (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || new Date(a.created_at) - new Date(b.created_at);
 const seen = () => { try { return sessionStorage.getItem('kt-entered') === '1'; } catch { return false; } };
+
+// One thread for each of the thirteen, meeting in the middle.
+const Threads = () => (
+  <svg className="threads reveal" viewBox="0 0 1120 400" preserveAspectRatio="none" aria-hidden="true">
+    {Array.from({ length: 13 }, (_, i) => { const x = 20 + i * 90, way = (i * 5) % 13; return <path key={i} pathLength="1" style={{ '--i': way }} d={`M${x} 0C${x + (i % 2 ? 50 : -50)} ${110 + way * 6} 560 ${90 + way * 9} 560 310`} />; })}
+    <path className="one" pathLength="1" d="M560 306V392" />
+  </svg>
+);
 
 export default function App() {
   const [albums, setAlbums] = useState(FALLBACK_ALBUMS), [photos, setPhotos] = useState([]);
@@ -108,6 +116,7 @@ export default function App() {
     return () => observer.disconnect();
   }, [albums, photos, members]);
   useEffect(makeLight, []);
+  useEffect(followNav, []);
   useEffect(followScroll, [albums, photos, settings, tried]);
 
   function enter() {
@@ -203,8 +212,8 @@ export default function App() {
         <Sun />
         {loaded && <Albums albums={albums} photosOf={photosOf} viewOf={viewOf} tried={tried} onOpen={openAlbum} />}
         <Guestbook />
-        <section className="closing reveal"><Specks few /><h2><Bi en={<>Different paths, <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p></section>
-        <footer className="footer"><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" /><span>King Tuất</span><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
+        <section className="closing reveal"><Specks few /><h2><Bi en={<>Different paths, <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p><Threads /></section>
+        <footer className="footer"><button className="home-again" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={both('Back to the top', 'Về đầu trang')}><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" />King Tuất</button><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
         </div>
       </main>
       {view}

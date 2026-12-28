@@ -1,6 +1,6 @@
 /* The site opens like the album: a cover with a gold double line that lifts away. */
 
-.nav{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:84px;padding:0 var(--gutter);background:#070604f0;border-bottom:1px solid var(--line)}
+.nav{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:84px;padding:0 var(--gutter);background:#070604;border-bottom:1px solid var(--line)}
 .brand{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px;font:400 38px/1 var(--script);white-space:nowrap;color:var(--gold-light)}
 .nav-links{display:flex;gap:34px}
 .nav-links a{display:grid;padding:8px 0;font-weight:500;font-size:15px;line-height:1.35}
@@ -81,13 +81,13 @@
 .closing h2{font-size:clamp(46px,8.4vw,136px);line-height:1}.closing h2 em{display:block}
 .closing h2 .vi{font-size:clamp(20px,2vw,30px);margin-top:1em}
 .closing p{margin-top:34px;font-size:17px}.closing p .vi{color:var(--soft)}
-.footer{display:grid;justify-items:center;gap:6px;padding:48px 24px 60px;border-top:1px solid var(--line);background:linear-gradient(#0000,#0009);text-align:center}
+.footer{display:grid;justify-items:center;gap:6px;padding:0 24px 60px;background:linear-gradient(#0000,#0009);text-align:center}
 .footer>span{font:400 40px/1.1 var(--script);color:var(--gold-light)}
 .footer p{font-size:15px}.footer .vi{margin-top:0;color:var(--soft)}
 
 @media(max-width:1000px){.member-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){
-  .nav{height:66px;grid-template-columns:auto 1fr}.nav-links{display:none}.brand{grid-column:1;font-size:32px;gap:7px}.nav-tools{grid-column:2;gap:8px}.music-next{display:none}
+  .nav{height:66px;grid-template-columns:auto 1fr}.brand{grid-column:1;font-size:32px;gap:7px}.nav-tools{grid-column:2;gap:8px}.music-next{display:none}
   .hero{grid-template-columns:minmax(0,1fr);gap:44px;min-height:0;padding-top:38px;padding-bottom:48px}
   .hero-frame{border-radius:20px;order:-1;width:calc(100% - 16px);justify-self:center}.hero-frame::before{inset:-9px;border-radius:28px}
   .hero-copy>p{font-size:16px;margin:22px 0 28px}
