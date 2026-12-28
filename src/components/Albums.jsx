@@ -6,6 +6,7 @@ import { Shine, Specks } from './Light.jsx';
 import { BookCover } from './Book.jsx';
 import { SkyCover } from './NightSky.jsx';
 import { CameraCover } from './Camera.jsx';
+import { PartyCover } from './Party.jsx';
 import { MapCover } from './MapSheet.jsx';
 
 const words = {
@@ -13,10 +14,12 @@ const words = {
   map: n => (n ? ['Unfold the map', `Mở bản đồ, ${n} tấm ảnh`] : ['Try the sample map', 'Mở bản đồ thử']),
   sky: n => (n ? ['Look up', `Ngước nhìn trời, ${n} tấm ảnh`] : ['Try the sample sky', 'Xem bầu trời thử']),
   camera: n => (n ? ['Pick up the camera', `Cầm máy lên, ${n} tấm ảnh`] : ['Try the sample roll', 'Chụp thử một cuộn']),
+  party: n => (n ? ['Come to the table', `Vào bàn tiệc, ${n} tấm ảnh`] : ['Try the sample party', 'Mở bàn tiệc thử']),
 };
 function Cover({ kind, album, photos }) {
   const count = photos.length;
   if (kind === 'camera') return <CameraCover slug={album.slug} photos={photos} />;
+  if (kind === 'party') return <PartyCover slug={album.slug} />;
   if (kind === 'map') return <MapCover slug={album.slug} />;
   if (kind === 'sky') return <SkyCover slug={album.slug} count={count || 12} />;
   return <BookCover title={album.title} slug={album.slug} />;
