@@ -35,13 +35,12 @@ export default function Albums({ albums, photosOf, viewOf, tried, onOpen }) {
       </header>
       {books.map(album => (
         <button className="feature reveal" key={album.id} onClick={() => onOpen(album)}>
-          <span className="feature-book"><Cover kind={viewOf(album)} album={album} photos={photosOf(album.id)} /></span>
+          <span className="feature-book"><span className="mat"><Shine glints /></span><Cover kind={viewOf(album)} album={album} photos={photosOf(album.id)} /></span>
           <span className="feature-text">
             <strong><Bi {...pair(album.title)} /></strong>
             <span><Bi {...pair(album.description)} /></span>
             <span className="button button-gold"><span className="two">{(([en, vi]) => <Bi en={en} vi={vi} />)(words[viewOf(album)](photosOf(album.id).length))}</span></span>
           </span>
-          <Shine glints />
         </button>
       ))}
       {plain.length > 0 && (
@@ -62,7 +61,7 @@ export default function Albums({ albums, photosOf, viewOf, tried, onOpen }) {
       {empty.length > 0 && (
         <div className="soon reveal">
           <p><Bi en="To be continued" vi="Còn viết tiếp" /></p>
-          <ul>{empty.map(album => <li key={album.id}><strong><Bi {...pair(album.title)} /></strong><span><Bi {...pair(album.description)} /></span></li>)}</ul>
+          <ul>{empty.map(album => <li key={album.id}><i className="peg" /><strong><Bi {...pair(album.title)} /></strong><span><Bi {...pair(album.description)} /></span></li>)}</ul>
         </div>
       )}
     </section>

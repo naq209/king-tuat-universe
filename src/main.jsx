@@ -8,6 +8,7 @@ import './styles/map.css';
 import './styles/sky.css';
 import './styles/camera.css';
 import './styles/motion.css';
+import './styles/prints.css';
 import { startMotion } from './lib/motion.js';
 
 startMotion();

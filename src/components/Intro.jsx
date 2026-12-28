@@ -4,7 +4,7 @@ import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { useDialog, useScrollLock } from '../lib/hooks.js';
 import { STORIES } from '../content.js';
 import Bi, { both } from './Bi.jsx';
-import { Sheen, Shine, Sun } from './Light.jsx';
+import { Shine, Sun } from './Light.jsx';
 
 export function Gate({ onEnter }) {
   const [leaving, setLeaving] = useState(false);
@@ -21,6 +21,14 @@ export function Gate({ onEnter }) {
   );
 }
 
+// The group photo, made of thirteen prints laid over each other: one for each of us.
+// Where each lies on the whole picture (left, top, width, height in %), its tilt, and its layer.
+const PRINTS = [
+  [0, 1, 26, 35, -2.4, 1], [24, -2, 27, 37, 1.6, 3], [49, 0, 26, 35, -1.2, 2], [73, -1, 27, 36, 2.6, 1],
+  [-2, 32, 22, 37, 1.8, 4], [18, 33, 23, 36, -1.6, 5], [39, 31, 23, 39, 1, 7], [60, 33, 22, 36, -2, 6], [80, 31, 22, 38, 1.4, 4],
+  [1, 66, 27, 35, -1.4, 6], [26, 67, 25, 34, 2.2, 5], [49, 66, 27, 35, -2.6, 8], [74, 67, 26, 34, 1.2, 5],
+];
+
 export function Hero({ photo, onStory, onPhoto }) {
   return (
     <header className="hero">
@@ -34,8 +42,14 @@ export function Hero({ photo, onStory, onPhoto }) {
       </div>
       {photo && (
         <button className="hero-frame" onClick={() => onPhoto(photo)} aria-label={both('See this photo', 'Xem ảnh này')}>
-          <Sheen />
-          <span className="hero-photo"><img src={sizedUrl(photo.storage_path, 1600)} alt="" fetchpriority="high" onError={fallbackToOriginal(photo.storage_path)} /><Shine /></span>
+          <span className="hero-prints">
+            {PRINTS.map(([x, y, w, h, tilt, layer], i) => (
+              <span className="hero-print" key={i} data-x={x + w / 2 - 50} data-y={y + h / 2 - 50} data-tilt={tilt} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, rotate: `${tilt}deg`, zIndex: layer, '--i': i }}>
+                <span><img src={sizedUrl(photo.storage_path, 1600)} alt="" fetchpriority={i ? undefined : 'high'} onError={fallbackToOriginal(photo.storage_path)} style={{ left: `${-x / w * 100}%`, top: `${-y / h * 100}%`, width: `${10000 / w}%`, height: `${10000 / h}%` }} /></span>
+              </span>
+            ))}
+            <Shine />
+          </span>
           <i className="hero-flare" aria-hidden="true" />
         </button>
       )}

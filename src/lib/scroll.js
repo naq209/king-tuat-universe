@@ -69,22 +69,30 @@ export function followScroll() {
   // Subjects are chosen outside anything with hidden overflow, which would
   // otherwise count as the thing being scrolled.
   each('.hero .beam', '.hero', (el, s) => drive(el, s, 'exit', [{ transform: 'translateX(-52%)', opacity: .4 }, { opacity: 1, offset: .3 }, { transform: 'translateX(100cqw)', opacity: .2, offset: .8 }, { transform: 'translateX(100cqw)', opacity: 0 }]));
-  each('.hero .sheen i', '.hero', (el, s) => drive(el, s, 'exit', [{ transform: 'translateX(-62%)', opacity: .8 }, { opacity: 1, offset: .25 }, { transform: 'translateX(100cqw)', opacity: .5, offset: .62 }, { transform: 'translateX(100cqw)', opacity: 0 }]));
   each('.hero-flare', '.hero', (el, s) => drive(el, s, 'exit', [{ transform: 'translateX(4%) scale(.35) rotate(0deg)', opacity: .35 }, { transform: 'translateX(45%) scale(1) rotate(14deg)', opacity: 1, offset: .24 }, { transform: 'translateX(92%) scale(.3) rotate(30deg)', opacity: 0, offset: .52 }, { transform: 'translateX(92%) scale(.3)', opacity: 0 }]));
-  each('.hero-photo img', '.hero', (el, s) => drive(el, s, 'exit', [{ scale: 1.12, translate: '0 -5%' }, { scale: 1.12, translate: '0 5%' }]));
+  // The thirteen prints come apart as the page leaves them. Little of it goes down,
+  // so none is cut off by the section's edge.
+  each('.hero-print', '.hero', (el, s) => {
+    const { x, y, tilt } = el.dataset, far = phone ? .5 : 1.5;
+    drive(el, s, 'exit', [{ translate: '0 0', rotate: `${tilt}deg` }, { translate: `${x * far}px ${(y > 0 ? y * .5 : y * 1.3) * far}px`, rotate: `${tilt * 4}deg` }]);
+  });
   // Less than the hero's bottom padding, so the buttons never slide under its edge.
   if (!phone) each('.hero-copy', '.hero', (el, s) => drive(el, s, 'exit', drift('0 0', '0 34px')));
 
   const cards = [...document.querySelectorAll('.member')], turn = cards.length && turns(cards);
   each('.member .beam', '.member', (el, s) => drive(el, s, 'cover', turn(cards.indexOf(s))));
   each('.member-photo img', '.member', (el, s) => drive(el, s, 'cover', [{ scale: 1.14, translate: '0 -6%' }, { scale: 1.14, translate: '0 6%' }]));
-  each('.member', '.member-grid', (el, s, i) => { const by = phone ? [10, -10][i % 2] : [26, -14, 34, -22, 16][i % 5]; drive(el, s, 'cover', [{ transform: `translateY(${by}px)` }, { transform: `translateY(${-by}px)` }]); });
+  // The two lengths of film are pulled past each other.
+  const pull = phone ? 14 : 60;
+  each('.member-grid', '.members', (el, s) => drive(el, s, 'cover', drift(`${pull}px 0`, `${-pull}px 0`)));
+  each('.blank-film', '.members', (el, s) => drive(el, s, 'cover', drift(`${-pull}px 0`, `${pull}px 0`)));
 
   each('.feature .beam,.album .beam', '.feature,.album', (el, s) => drive(el, s, 'cover', sweep(.52)));
   each('.feature .sheen i', '.feature', (el, s) => drive(el, s, 'cover', sweep(.46, .4)));
   each('.feature .glint-top', '.feature', (el, s) => drive(el, s, 'cover', glint(2, 92)));
   each('.feature .glint-bottom', '.feature', (el, s) => drive(el, s, 'cover', glint(92, 2)));
   if (!phone) each('.feature-text', '.feature', (el, s) => drive(el, s, 'cover', drift('0 54px', '0 -54px')));
+  each('.soon li', '.soon', (el, s, i) => { const by = [5, -4, 6][i % 3]; drive(el, s, 'cover', [{ rotate: `${by}deg` }, { rotate: `${-by}deg` }]); });
   each('.cam-print', '.feature', (el, s, i) => drive(el, s, 'cover', drift('0 34%', i ? '3% -9%' : '-3% -9%')));
   each('.album-cover img', '.album', (el, s) => drive(el, s, 'cover', [{ scale: 1.12, translate: '0 -5%' }, { scale: 1.12, translate: '0 5%' }]));
 

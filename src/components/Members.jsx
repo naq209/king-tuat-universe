@@ -14,6 +14,9 @@ function Portrait({ member, number, width }) {
   return <img src={sizedUrl(path, width)} alt={member.name} loading={width > 700 ? 'eager' : 'lazy'} decoding="async" onError={fallbackToOriginal(path)} />;
 }
 
+// The ring a photographer draws around the frame worth printing.
+const Pencil = () => <svg className="pencil" viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M62 5C28 1 6 24 5 62c-1 41 17 63 47 62 31-1 45-28 43-66C93 24 74 6 41 9" /></svg>;
+
 export function Members({ members, onOpen }) {
   const seats = members.map((member, i) => ({ member, number: i + 1 }));
   const known = seats.filter(s => !isEmptySeat(s.member)), empty = seats.filter(s => isEmptySeat(s.member));
@@ -25,7 +28,7 @@ export function Members({ members, onOpen }) {
       <div className="member-grid">
         {known.map(({ member, number }) => (
           <button className="member reveal" key={number} onClick={() => onOpen(number)}>
-            <span className="member-photo"><Portrait member={member} number={number} width={640} /><Shine /></span>
+            <span className="member-photo"><span className="member-window"><Portrait member={member} number={number} width={640} /><Shine /></span><Pencil /><i className="frame-number" aria-hidden="true">{two(number)}</i></span>
             <span className="member-name">{member.name}</span>
             {member.role && <span className="member-role"><Bi {...pair(member.role)} /></span>}
           </button>
@@ -34,7 +37,7 @@ export function Members({ members, onOpen }) {
       {empty.length > 0 && (
         <div className="seats reveal">
           <p><Bi en={`${empty.length} seats still waiting`} vi={`Còn ${empty.length} chỗ đang chờ chủ nhân`} /></p>
-          <ul>{empty.map(({ number }) => <li key={number}>{two(number)}</li>)}</ul>
+          <ul className="blank-film">{empty.map(({ number }) => <li key={number}><span>{two(number)}</span></li>)}</ul>
         </div>
       )}
     </div></section>
