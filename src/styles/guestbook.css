@@ -1,0 +1,40 @@
+/* The guestbook: an old autograph book lying open on the dark table. The left page
+   is ruled like a school notebook; signed lines are taped beside it as notes. */
+.guestbook{position:relative;padding-bottom:clamp(40px,6vw,90px)}
+.guestbook .section-head h2 em{display:block}
+.guestbook-lead{max-width:58ch;margin-top:26px;font-size:17px}.guestbook-lead .vi{color:var(--soft)}
+.guestbook-spread{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,64px);align-items:start}
+
+.guestbook-page{--rule:#7a591b2e;position:relative;display:grid;gap:22px;padding:clamp(30px,4vw,52px) clamp(24px,3.4vw,46px) clamp(30px,4vw,48px) clamp(44px,5vw,72px);border-radius:6px 22px 22px 6px;color:#0d0b07;
+  background:linear-gradient(90deg,#0000 calc(clamp(30px,3.6vw,52px) - 1px),#b3141c40 0 calc(clamp(30px,3.6vw,52px) + 1px),#0000 0),repeating-linear-gradient(#0000 0 37px,var(--rule) 37px 38px),linear-gradient(160deg,#fbf3e0,#efe0c0 60%,#e4cd9f);
+  box-shadow:inset 18px 0 26px -18px #5e471880,0 40px 80px -36px #000,0 0 0 1px #f2e2c233;rotate:-.6deg}
+.guestbook-page::before{content:"";position:absolute;inset:10px;border:3px double #5e471859;border-radius:2px 14px 14px 2px;pointer-events:none}
+.guestbook-ribbon{position:absolute;top:-8px;right:18%;width:22px;height:84px;background:linear-gradient(90deg,#4f1217,#7a1f27 50%,#4f1217);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 6px 10px #0006}
+.guestbook-page label{position:relative;display:grid;gap:8px;font-size:15px;color:#52452e}
+.guestbook-page label .two{text-align:left;justify-items:start}
+.guestbook-page label .en{font:400 30px/1 var(--script);color:#5e4718}
+.guestbook-page input,.guestbook-page textarea{width:100%;padding:6px 2px;border:0;border-bottom:1px solid #5e471873;border-radius:0;background:transparent;color:#1a140a;font:italic 600 21px/38px 'Cormorant Garamond',Georgia,serif;resize:vertical;outline:none;transition:border-color .3s}
+.guestbook-page textarea{min-height:190px;border-bottom:0;background:transparent}
+.guestbook-page input:focus,.guestbook-page textarea:focus{border-color:#7a591b}
+.guestbook-page small{justify-self:end;color:#52452e99;font-size:13px}
+.guestbook-page .button{justify-self:start;gap:10px}
+.guestbook-trap{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.guestbook-note{font-size:14px;color:#52452e}.guestbook-note .vi{margin-top:.2em}
+.guestbook-note.sent{color:#3f5a1e}.guestbook-note.error,.guestbook-note.wait{color:#8e1a20}
+
+.guestbook-notes{display:grid;gap:28px;justify-items:center}
+.guestbook-notes ul{width:100%;columns:2 260px;column-gap:22px}
+.guestbook-entry{position:relative;break-inside:avoid;margin:0 0 26px;padding:30px 24px 20px;border-radius:4px;background:linear-gradient(170deg,#fdf6e6,#efe2c5);color:#1a140a;rotate:var(--tilt);box-shadow:0 22px 40px -24px #000,0 2px 0 #fff9 inset;transition:rotate .5s var(--ease),translate .5s var(--ease)}
+.guestbook-entry::before{content:"";position:absolute;top:-11px;left:50%;width:86px;height:24px;margin-left:-43px;background:#f2e2c2a8;box-shadow:0 1px 3px #0003;rotate:calc(var(--tilt) * -2)}
+@media(hover:hover){.guestbook-entry:hover{rotate:0deg;translate:0 -4px}}
+.guestbook-entry blockquote{margin:0;font:italic 600 20px/1.5 'Cormorant Garamond',Georgia,serif;white-space:pre-line;overflow-wrap:anywhere}
+.guestbook-entry footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-top:16px;padding-top:12px;border-top:1px solid #5e471833}
+.guestbook-entry strong{font:400 28px/1 var(--script);color:#5e4718;overflow-wrap:anywhere}
+.guestbook-entry time{font-size:13px;color:#52452e}
+.guestbook-empty{padding:40px 10px;text-align:center;font:300 22px/1.4 var(--display)}.guestbook-empty .vi{color:var(--gold)}
+
+@media(max-width:860px){
+  .guestbook-spread{grid-template-columns:minmax(0,1fr)}
+  .guestbook-page{rotate:0deg}
+  .guestbook-notes ul{columns:1}
+}

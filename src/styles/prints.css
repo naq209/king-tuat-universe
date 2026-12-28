@@ -102,3 +102,8 @@
   .soon ul{grid-template-columns:minmax(0,300px);justify-content:center;gap:52px}
   .soon ul::before{content:none}.soon li::after{content:"";z-index:-1}
 }
+
+/* The moving backdrop settles into plain black where the dots begin and end. */
+.hero::after,.night::before{content:"";position:absolute;z-index:-1;left:0;right:0;height:180px;pointer-events:none}
+.hero::after{bottom:0;background:linear-gradient(#0000,#000 92%)}
+.night{isolation:isolate}.night::before{top:0;background:linear-gradient(#000 8%,#0000)}

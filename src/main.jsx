@@ -7,9 +7,17 @@ import './styles/viewer.css';
 import './styles/map.css';
 import './styles/sky.css';
 import './styles/camera.css';
+import './styles/guestbook.css';
+import './styles/vinyl.css';
 import './styles/motion.css';
 import './styles/prints.css';
 import { startMotion } from './lib/motion.js';
+import { startBackdrop } from './lib/backdrop.js';
+import { startGlass } from './lib/glass.js';
+import { startHold } from './lib/hold.js';
 
+startBackdrop();
+startGlass();
 startMotion();
+startHold();
 createRoot(document.getElementById('root')).render(<App />);

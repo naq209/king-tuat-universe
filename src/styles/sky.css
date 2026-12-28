@@ -90,7 +90,7 @@ button.star:active b{transform:scale(calc(var(--size)*.4))}
 .sky-view .view-end{align-content:end;gap:24px;padding-bottom:max(36px,env(safe-area-inset-bottom));background:linear-gradient(#0000 30%,#000000c7 62%,#000000eb);animation-duration:1.6s}
 .sky-view .view-end h3{font-size:clamp(46px,6vw,88px)}
 @media(max-height:560px){.sky-view .view-end{align-content:center;background:#000000c7}}
-.sky-view .icon-button.is-tick{background:linear-gradient(135deg,#f6e9cb,#d9bd86);border-color:#fff3d4;color:#1a1206}
+.sky-view .icon-button.is-tick{--tint:236 218 175;--alpha:.92;border-color:#fff3d4;color:#1a1206}
 
 /* The window on the home page, and the same frame in flight. */
 .sky-cover{position:relative;display:block;width:min(66%,330px);aspect-ratio:.8;border-radius:50% 50% 0 0/40% 40% 0 0;box-shadow:0 0 60px -8px #e8c9843d,0 34px 60px #000;transition:transform .6s var(--ease)}

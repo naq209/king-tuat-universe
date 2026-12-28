@@ -82,8 +82,8 @@
 .cards-bottom{display:grid;justify-items:center;gap:12px;text-align:center}
 .cards-bottom p{max-width:60ch}.cards-bottom p .vi{margin-top:0;color:var(--soft)}
 .cards-bottom .view-controls{align-items:center;gap:16px}
-.icon-button.is-tick{background:#b3141c;border-color:#e8757b;color:#fff6e4}
-@media(hover:hover){.icon-button.is-tick:hover:not(:disabled){background:#cf1a24}}
+.icon-button.is-tick{--tint:179 20 28;--alpha:.88;border-color:#e8757b;color:#fff6e4}
+@media(hover:hover){.icon-button.is-tick:hover:not(:disabled){--tint:207 26 36}}
 
 .map-cover{position:relative;display:block;width:min(84%,470px);aspect-ratio:1.6;rotate:-3deg;box-shadow:2px 3px 0 #b3965c,4px 6px 0 #ecdcb8,6px 9px 0 #a88a50,0 34px 50px #000c;transition:rotate .6s var(--ease),transform .6s var(--ease)}
 @media(hover:hover){.feature:hover .map-cover{rotate:0deg;transform:translateY(-10px) scale(1.03)}}
