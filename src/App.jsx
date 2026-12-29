@@ -47,8 +47,10 @@ export default function App() {
   const [albums, setAlbums] = useState(FALLBACK_ALBUMS), [photos, setPhotos] = useState([]);
   const [settings, setSettings] = useState({});
   const [loaded, setLoaded] = useState(!supabase), [failed, setFailed] = useState(false);
-  const [route, open, close] = useRoute();
+  const [link, open, close] = useRoute();
   const [gate, setGate] = useState(() => !seen()), [entering, setEntering] = useState(false);
+  // A shared link opens only after the welcome screen; until then no key can reach it or the page.
+  const gated = gate && !entering, route = gated ? null : link, held = gated ? '' : undefined;
   const [adminOpen, setAdminOpen] = useState(false), [recovery, setRecovery] = useState(false);
   const [notice, setNotice] = useState('');
   const [tried, setTried] = useState([]);
@@ -184,9 +186,9 @@ export default function App() {
   const jump = id => e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
 
   return (
-    <div className={`app ${gate && !entering ? 'is-gated' : ''}`}>
+    <div className={`app ${gated ? 'is-gated' : ''}`}>
       {gate && <Gate onEnter={enter} />}
-      <nav className="nav">
+      <nav className="nav" inert={held}>
         <span className="pane nav-pane" aria-hidden="true" />
         <a className="brand" href="/" aria-label="King Tuất"><img src="/logo-256.png" width="38" height="38" alt="" />King Tuất</a>
         <div className="nav-links">
@@ -206,8 +208,8 @@ export default function App() {
           <button className="icon-button" onClick={() => setAdminOpen(true)} aria-label={both('Admin', 'Quản trị')} title={both('Admin', 'Quản trị')}><LockKeyhole size={16} /></button>
         </div>
       </nav>
-      <Hero photo={heroPhoto} onStory={id => open('chuyen', id)} onPhoto={p => open('anh', p.id)} />
-      <main>
+      <Hero held={held} photo={heroPhoto} onStory={id => open('chuyen', id)} onPhoto={p => open('anh', p.id)} />
+      <main inert={held}>
         <Members members={members} onOpen={n => open('nguoi', n)} />
         {failed && <p className="load-error" role="alert"><Bi en="The photos could not be loaded." vi="Chưa tải được ảnh." /> <button className="text-button" onClick={reload}>{both('Try again', 'Thử lại')}</button></p>}
         <div className="night">

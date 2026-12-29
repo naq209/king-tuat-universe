@@ -33,9 +33,9 @@ const PRINTS = [
   [1, 66, 27, 35, -1.4, 6], [26, 67, 25, 34, 2.2, 5], [49, 66, 27, 35, -2.6, 8], [74, 67, 26, 34, 1.2, 5],
 ];
 
-export function Hero({ photo, onStory, onPhoto }) {
+export function Hero({ held, photo, onStory, onPhoto }) {
   return (
-    <header className="hero">
+    <header className="hero" inert={held}>
       <div className="hero-copy">
         <h1><Bi en={<><span className="line">Looking for us?</span> <em className="line">You’ve found us.</em></>} vi="Bạn tìm chúng mình? Chúng mình ở đây." /></h1>
         <p><Bi en="A little world made of moments, places, and the people who made them matter." vi="Một thế giới nhỏ của những khoảnh khắc, những nơi từng qua, và những người đã khiến tất cả trở nên đáng nhớ." /></p>
