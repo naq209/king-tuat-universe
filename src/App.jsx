@@ -8,7 +8,8 @@ import { CAMERA_SLUG } from './lib/camera.js';
 import { PARTY_SLUG } from './lib/party.js';
 import { followNav, followScroll } from './lib/scroll.js';
 import { makeLight } from './lib/light.js';
-import { useMusic, useRoute } from './lib/hooks.js';
+import { flash, writeWithFinger } from './lib/spark.js';
+import { reducedMotion, useMusic, useRoute } from './lib/hooks.js';
 import { FALLBACK_ALBUMS, FALLBACK_MEMBERS, isEmptySeat } from './content.js';
 import { Gate, Hero, Story } from './components/Intro.jsx';
 import { MemberProfile, Members } from './components/Members.jsx';
@@ -40,6 +41,7 @@ const Threads = () => (
   <svg className="threads reveal" viewBox="0 0 1120 400" preserveAspectRatio="none" aria-hidden="true">
     {Array.from({ length: 13 }, (_, i) => { const x = 20 + i * 90, way = (i * 5) % 13; return <path key={i} pathLength="1" style={{ '--i': way }} d={`M${x} 0C${x + (i % 2 ? 50 : -50)} ${110 + way * 6} 560 ${90 + way * 9} 560 310`} />; })}
     <path className="one" pathLength="1" d="M560 306V392" />
+    {Array.from({ length: 13 }, (_, i) => { const x = 20 + i * 90, way = (i * 5) % 13; return <path key={`l${i}`} className="run" pathLength="1" style={{ '--i': way }} d={`M${x} 0C${x + (i % 2 ? 50 : -50)} ${110 + way * 6} 560 ${90 + way * 9} 560 310V392`} />; })}
   </svg>
 );
 
@@ -54,7 +56,7 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false), [recovery, setRecovery] = useState(false);
   const [notice, setNotice] = useState('');
   const [tried, setTried] = useState([]);
-  const noticeTimer = useRef(0);
+  const noticeTimer = useRef(0), ending = useRef(null);
 
   const notify = useCallback(text => {
     clearTimeout(noticeTimer.current);
@@ -119,17 +121,21 @@ export default function App() {
   }, [albums, photos, members]);
   useEffect(makeLight, []);
   useEffect(followNav, []);
+  useEffect(() => writeWithFinger(ending.current), []);
   useEffect(followScroll, [albums, photos, settings, tried]);
 
   function enter() {
     try { sessionStorage.setItem('kt-entered', '1'); } catch { /* private mode */ }
-    setEntering(true);
     if (tracks.length) music.play();
-    setTimeout(() => setGate(false), 1150);
+    // The page wakes while the screen is all light (light.css), so its first, heavy frame is not seen.
+    const quick = reducedMotion();
+    setTimeout(() => setEntering(true), quick ? 0 : 690);
+    setTimeout(() => setGate(false), quick ? 250 : 1900);
   }
   const openAlbum = album => (photosOf(album.id).length ? open('album', album.slug) : open('thu', Object.keys(TRIALS).find(name => TRIALS[name] === album.slug) || 'ban-do'));
   function random() {
     if (!ordered.length) return;
+    flash();
     open('anh', ordered[Math.floor(Math.random() * ordered.length)].id);
   }
 
@@ -183,11 +189,12 @@ export default function App() {
     if (loaded && !failed && missing) { notify(['This page is no longer here.', 'Nội dung này không còn ở đây.']); close(); }
   }, [loaded, failed, missing]);
 
-  const jump = id => e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
+  const glide = () => (reducedMotion() ? 'auto' : 'smooth');
+  const jump = id => e => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: glide() }); };
 
   return (
     <div className={`app ${gated ? 'is-gated' : ''}`}>
-      {gate && <Gate onEnter={enter} />}
+      {gate && <Gate open={entering} onEnter={enter} />}
       <nav className="nav" inert={held}>
         <span className="pane nav-pane" aria-hidden="true" />
         <a className="brand" href="/" aria-label="King Tuất"><img src="/logo-256.png" width="38" height="38" alt="" />King Tuất</a>
@@ -216,8 +223,9 @@ export default function App() {
         <Sun />
         {loaded && <Albums albums={albums} photosOf={photosOf} viewOf={viewOf} tried={tried} onOpen={openAlbum} />}
         <Guestbook />
-        <section className="closing reveal"><Specks few /><h2><Bi en={<>Different paths, <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p><Threads /></section>
-        <footer className="footer"><button className="home-again" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={both('Back to the top', 'Về đầu trang')}><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" />King Tuất</button><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
+        <section className="closing reveal" ref={ending}><Specks few /><h2><Bi en={<><span>Different paths,</span> <em>one unforgettable story.</em></>} vi="Mỗi người một lối đi, chung một câu chuyện khó quên." /></h2><p><Bi en="And this is only the beginning." vi="Và đây mới chỉ là khởi đầu." /></p>
+          <p className="draw-hint"><Bi en="Press, hold and drag in the dark to write with light." vi="Nhấn giữ rồi kéo trong khoảng tối để viết bằng ánh sáng." /></p><Threads /></section>
+        <footer className="footer"><button className="home-again" onClick={() => window.scrollTo({ top: 0, behavior: glide() })} aria-label={both('Back to the top', 'Về đầu trang')}><img src="/logo-256.png" width="56" height="56" alt="" loading="lazy" />King Tuất</button><p><Bi en="An archive of friendship" vi="Nơi lưu giữ một tình bạn" /></p></footer>
         </div>
       </main>
       {view}

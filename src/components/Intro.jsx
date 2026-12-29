@@ -6,13 +6,14 @@ import { STORIES } from '../content.js';
 import Bi, { both } from './Bi.jsx';
 import { Shine, Sun } from './Light.jsx';
 
-export function Gate({ onEnter }) {
+export function Gate({ open, onEnter }) {
   const [leaving, setLeaving] = useState(false);
-  useScrollLock(!leaving);
+  useScrollLock(!open);
   const enter = () => { if (leaving) return; setLeaving(true); onEnter(); };
   return (
     <div className={`gate ${leaving ? 'leaving' : ''}`}>
       {['one', 'two'].map(side => <div key={side} className={`gate-film ${side}`} aria-hidden="true"><span>{Array.from({ length: 26 }, (_, i) => <i key={i}>{String(i % 13 + 1).padStart(2, '0')}</i>)}</span></div>)}
+      <div className="gate-dawn" aria-hidden="true"><i /><i /></div>
       <div className="gate-in">
         <div className="gate-print taped">
           <div><img src="/logo-256.png" width="120" height="120" alt="" /><span className="en" lang="en">What brings you here?</span></div>
@@ -20,6 +21,7 @@ export function Gate({ onEnter }) {
         </div>
         <button className="button button-gold" onClick={enter} autoFocus><span className="two"><Bi en="Come meet us all" vi="Vào gặp chúng mình" /></span></button>
       </div>
+      <div className="gate-white" aria-hidden="true" />
     </div>
   );
 }

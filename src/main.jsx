@@ -14,15 +14,18 @@ import './styles/motion.css';
 import './styles/prints.css';
 import './styles/pages.css';
 import './styles/liquid.css';
+import './styles/light.css';
 import { startMotion } from './lib/motion.js';
 import { startBackdrop } from './lib/backdrop.js';
 import { startGlass } from './lib/glass.js';
 import { canBend } from './lib/lens.js';
 import { startHold } from './lib/hold.js';
+import { startSparks } from './lib/spark.js';
 
 document.documentElement.classList.toggle('can-bend', canBend);
 startBackdrop();
 startGlass();
 startMotion();
+startSparks();
 startHold();
 createRoot(document.getElementById('root')).render(<App />);

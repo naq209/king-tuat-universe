@@ -1,0 +1,92 @@
+/* Light that answers the visitor: lib/spark.js draws the flares and the writing,
+   lib/motion.js says where the pointer is. Loaded last. */
+.sparks{position:fixed;inset:0;z-index:190;width:100%;height:100%;pointer-events:none}
+.sparks[hidden]{display:none}
+.flash{position:fixed;inset:0;z-index:180;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),#fffdf5,#fff0cf 22%,#ffd98fb3 55%,#e0a94a4d 100%)}
+
+/* ---- The welcome cover: daylight waits behind the print, and floods in ---- */
+.gate-dawn{position:absolute;left:50%;top:50%;width:0;height:0}
+.gate-dawn i{position:absolute;left:-75vmax;top:-75vmax;width:150vmax;height:150vmax;border-radius:50%;pointer-events:none;will-change:transform}
+.gate-dawn i:first-child{background:radial-gradient(closest-side,#fff4d8 0,#ffdf9f 14%,#f2b85a80 26%,#c98a3024 44%,#0000 64%);opacity:.34;transform:scale(.62);transition:opacity .8s,transform 1.2s var(--ease);animation:dawn 5s ease-in-out infinite alternate}
+.gate-dawn i:last-child{opacity:.2;background:conic-gradient(#fff0 0 4deg,#ffe9bd 7deg,#fff0 11deg 26deg,#ffdf9f 33deg,#fff0 37deg 49deg,#fff3d6 51deg,#fff0 55deg 82deg,#ffe2a8 90deg,#fff0 99deg 121deg,#fff0cf 124deg,#fff0 130deg 151deg,#ffdf9f 160deg,#fff0 167deg 190deg,#fff3d6 193deg,#fff0 197deg 219deg,#ffe2a8 229deg,#fff0 236deg 262deg,#fff0cf 265deg,#fff0 270deg 291deg,#ffdf9f 301deg,#fff0 309deg 334deg,#fff3d6 338deg,#fff0 343deg);-webkit-mask:radial-gradient(closest-side,#000 12%,#0006 34%,#0000 72%);mask:radial-gradient(closest-side,#000 12%,#0006 34%,#0000 72%);transition:opacity .8s;animation:dawn-turn 140s linear infinite}
+@keyframes dawn{to{scale:1.1}}
+@keyframes dawn-turn{to{rotate:360deg}}
+.gate:has(.button:hover) .gate-dawn i:first-child,.gate:has(.button:focus-visible) .gate-dawn i:first-child{opacity:.75;transform:scale(.86)}
+.gate:has(.button:hover) .gate-dawn i:last-child{opacity:.55}
+.gate-white{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#fffdf5,#fff3d6 38%,#ffe2ab 100%)}
+.gate.leaving .gate-dawn i:first-child{opacity:1;transform:scale(1.9);transition:transform .72s cubic-bezier(.6,0,.8,.4),opacity .3s}
+.gate.leaving .gate-dawn i:last-child{opacity:1;transition:opacity .35s}
+.gate.leaving .gate-white{animation:white-out 1.85s ease both}
+.gate.leaving::before,.gate.leaving .gate-dawn,.gate.leaving .gate-film,.gate.leaving .gate-in{animation:gone 1ms .74s both}
+@keyframes white-out{0%{opacity:0}16%{opacity:.12}37%,54%{opacity:1}to{opacity:0}}
+@keyframes gone{to{visibility:hidden;opacity:0}}
+
+/* ---- Glare on glass ---- */
+.glare{position:absolute;left:0;top:0;width:150cqmax;height:150cqmax;margin:-75cqmax 0 0 -75cqmax;opacity:0;transform:translate(var(--gx,50cqw),var(--gy,20cqh));transition:opacity .35s;
+  background:var(--flare,none) center/34% 34% no-repeat,radial-gradient(closest-side,#fffaf0b8 0,#fff0cf66 9%,#ffdf9f2e 24%,#ffd98a0f 48%,#0000 72%)}
+.beam{transition:filter .3s}.hero .shine{z-index:21}
+@media(hover:hover){
+  .is-lit .glare{opacity:.85}.member-window.is-lit .glare,.profile-window.is-lit .glare{opacity:.6}.lightbox-window.is-lit .glare{opacity:.5}
+  /* One light at a time: the passing beam steps aside for the pointer's. */
+  .is-lit .beam{filter:opacity(0)!important}
+}
+.feature-book .glare{background:radial-gradient(closest-side,#fff0cf59 0,#ffdf9f33 14%,#ffd98a12 40%,#0000 70%)}
+.feature-book,.album-cover{transform:perspective(1300px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s ease-out,box-shadow .5s ease}
+.feature-book.is-lit{will-change:transform}
+.member:active .member-photo{transform:scale(.985)}
+
+/* Light brings the colour out of the film, from the spot it touches. */
+.in-colour{display:none}
+@media(hover:hover){
+  .in-colour{display:block;position:absolute;inset:0;clip-path:circle(0 at var(--px,50%) var(--py,50%));transition:clip-path .55s ease}
+  .in-colour img{filter:none!important}
+  .member:hover img{filter:grayscale(1)}
+  .member:hover .in-colour,.member:focus-visible .in-colour{clip-path:circle(150% at var(--px,50%) var(--py,50%));transition:clip-path 1.1s cubic-bezier(.3,.5,.3,1)}
+}
+
+/* ---- Gold words are foil ---- */
+@property --hx{syntax:"<length>";inherits:false;initial-value:-400px}
+@property --hy{syntax:"<length>";inherits:false;initial-value:0px}
+.hero h1 em,.section-head h2 em,.closing h2 em,.feature-text strong .en{
+  --a:#e9d3a6;--b:#f6e8cb;--c:#cdaa6c;
+  background:radial-gradient(circle 9rem at var(--hx) var(--hy),#fff 0,#fff8e6 16%,#ffe7b5b3 40%,#ffe7b500 100%),linear-gradient(104deg,var(--a),var(--b) 18%,var(--c) 34%,var(--b) 47%,var(--a) 62%,var(--c) 76%,var(--b) 90%,var(--a));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.3em .22em;margin:-.3em -.22em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.paper .section-head h2 em{--a:#7a591b;--b:#94702c;--c:#5e4310;background-image:radial-gradient(circle 8rem at var(--hx) var(--hy),#d9a13a 0,#c08a2a 28%,#c08a2a00 100%),linear-gradient(104deg,var(--a),var(--b) 18%,var(--c) 34%,var(--b) 47%,var(--a) 62%,var(--c) 76%,var(--b) 90%,var(--a))}
+.closing h2 .en>span{display:inline-block}
+
+/* ---- A spark runs once around the rim of a button ---- */
+@property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.button>.two::before{content:"";position:absolute;inset:-2px;padding:2.5px;border-radius:99px;opacity:0;pointer-events:none;background:conic-gradient(from var(--turn),#fff0 0 292deg,#ffd98a 326deg,#fffdf5 352deg,#fff0 358deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(hover:hover){.button:hover:not(:disabled)>.two::before,.feature:hover .button>.two::before{animation:rim 1.25s cubic-bezier(.4,.1,.4,1)}}
+@keyframes rim{0%{--turn:-60deg;opacity:0}14%,72%{opacity:1}to{--turn:340deg;opacity:0}}
+
+/* ---- Photos arrive overexposed and settle ---- */
+.lightbox-print{pointer-events:auto}
+.lightbox-window{position:relative;display:block;overflow:hidden}
+.lightbox-window::after,.profile-window::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 45%,#fffdf5,#fff0cf 60%,#ffe2ab);animation:expose .9s ease-out}
+.lightbox-print.leaving .lightbox-window::after{content:none}
+@keyframes expose{from{opacity:.95}25%{opacity:.6}}
+.lightbox-lost{display:grid;place-content:center;aspect-ratio:var(--r);padding:20px;background:#e3d2ab;color:#3b2c17;text-align:center}
+
+/* ---- Light runs down the thirteen threads and wakes the logo ---- */
+.threads .run{stroke:#fff6de;stroke-width:3;opacity:0;stroke-dasharray:.05 1.2;stroke-dashoffset:.05;transition:none}
+.threads.is-visible .run{animation:run 2.1s calc(3.3s + var(--i)*.11s) cubic-bezier(.5,.1,.7,1) 3}
+@keyframes run{0%{stroke-dashoffset:.05;opacity:0}12%,92%{opacity:1}to{stroke-dashoffset:-1;opacity:0}}
+.home-again{position:relative}
+.home-again::before{content:"";position:absolute;z-index:1;left:50%;top:28px;width:300px;height:300px;margin:-150px;background:var(--flare) center/100% 100%;opacity:0;pointer-events:none;transition:opacity .5s,transform .8s var(--ease)}
+.closing:has(.threads.is-visible)+.footer .home-again::before{animation:wake 2.1s 5.2s ease-out 3}
+@keyframes wake{0%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.1)}to{opacity:0;transform:scale(.8) rotate(12deg)}}
+@media(hover:hover){.home-again:hover::before{opacity:.8}}
+.footer,.closing{overflow-x:clip}
+.closing .draw-hint{margin-top:26px;font-size:15px;color:var(--soft)}
+
+@media(prefers-reduced-motion:reduce){.gate.leaving{opacity:0;transition:opacity .2s}.gate-white,.threads .run,.lightbox-window::after,.profile-window::after,.home-again::before{display:none}.in-colour{transition:none}.draw-hint{display:none}}
+/* The strip a hidden scrollbar leaves on a wide screen is lit along with the rest. */
+html:has(.gate.leaving){animation:strip 1.85s ease}html:has(.flash){animation:strip-flash .95s ease-out}
+@keyframes strip{16%{background:#1f1a12}37%,54%{background:#ffe2ab}}
+@keyframes strip-flash{10%{background:#d9b878}}
+@media(prefers-reduced-motion:reduce){html:has(.gate.leaving){animation:none}}
+/* For a second the cover is a hair less than solid, so the browser draws the page
+   behind it once, ahead of time, instead of all at the press of the button. */
+.gate:not(.leaving)::before{animation:warm 1.2s 1.6s both}
+@keyframes warm{10%,90%{opacity:.994}}

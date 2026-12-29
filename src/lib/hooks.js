@@ -63,12 +63,17 @@ export function useRoute() {
   return [route, open, close];
 }
 
+// Not a swipe between photos: a finger moving a strip of thumbnails, or one moving
+// about in a page that has been pinched larger.
+const scrolls = el => { for (; el && el.nodeType === 1; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
+const pinched = () => (window.visualViewport?.scale ?? 1) > 1.05;
+
 export function useSwipe(onLeft, onRight) {
   const start = useRef(null), swiped = useRef(false);
   return {
     swiped,
     handlers: {
-      onTouchStart: e => { swiped.current = false; start.current = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; },
+      onTouchStart: e => { swiped.current = false; start.current = e.touches.length === 1 && !pinched() && !scrolls(e.target) ? [e.touches[0].clientX, e.touches[0].clientY] : null; },
       onTouchEnd: e => {
         if (!start.current) return;
         const dx = e.changedTouches[0].clientX - start.current[0], dy = e.changedTouches[0].clientY - start.current[1];

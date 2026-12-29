@@ -29,7 +29,7 @@ export function Members({ members, onOpen }) {
       <div className="member-grid">
         {known.map(({ member, number }) => (
           <button className="member reveal" key={number} data-member={number} onClick={() => onOpen(number)}>
-            <span className="member-photo"><span className="member-window"><Portrait member={member} number={number} width={640} /><Shine /></span><Pencil /><i className="frame-number" aria-hidden="true">{two(number)}</i></span>
+            <span className="member-photo"><span className="member-window"><Portrait member={member} number={number} width={640} />{memberPhoto(member) && <span className="in-colour" aria-hidden="true"><Portrait member={member} number={number} width={640} /></span>}<Shine /></span><Pencil /><i className="frame-number" aria-hidden="true">{two(number)}</i></span>
             <span className="member-name">{member.name}</span>
             {member.role && <span className="member-role"><Bi {...pair(member.role)} /></span>}
           </button>
@@ -73,7 +73,7 @@ export function MemberProfile({ members, number, music, onOpen, onClose }) {
   };
   const known = members.map((m, i) => ({ m, n: i + 1 })).filter(x => !isEmptySeat(x.m));
   const at = known.findIndex(x => x.n === number);
-  const move = step => known.length > 1 && onOpen(known[(at + step + known.length) % known.length].n);
+  const move = step => known.length > 1 && !left.current && onOpen(known[(at + step + known.length) % known.length].n);
   const actions = useRef({});
   actions.current = { move, leave };
   useEffect(() => {
@@ -91,7 +91,7 @@ export function MemberProfile({ members, number, music, onOpen, onClose }) {
     <div className={`profile paper ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label={member.name} ref={root} tabIndex={-1} {...swipe.handlers}>
       <div className="profile-wall" onClick={leave} />
       <article className={`profile-card ${number === first.current ? '' : 'is-next'}`} key={number}>
-        <div className="profile-photo taped" ref={print}><Portrait member={member} number={number} width={960} /><span>{two(number)}</span></div>
+        <div className="profile-photo taped" ref={print}><span className="profile-window"><Portrait member={member} number={number} width={960} /><Shine /></span><span className="profile-number">{two(number)}</span></div>
         <div className="profile-text">
           <h2>{member.name}<Stroke /></h2>
           {member.role && <p className="profile-role"><Bi {...pair(member.role)} /></p>}

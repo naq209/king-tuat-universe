@@ -2,8 +2,9 @@
    prints, cards and film on the same table as the home page. */
 
 /* ---- Welcome ---- */
-.gate{position:fixed;inset:0;z-index:150;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(circle at 50% 42%,#2a2214,#080705 58%,#000);text-align:center;transition:transform 1.1s .18s cubic-bezier(.7,0,.2,1);will-change:transform}
-.gate.leaving{transform:translateY(-102%);pointer-events:none}
+.gate{position:fixed;inset:0;z-index:150;display:grid;place-items:center;overflow:hidden;padding:24px;text-align:center}
+.gate::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#2a2214,#080705 58%,#000)}
+.gate.leaving{pointer-events:none}
 .gate-film{position:absolute;left:-12vw;width:124vw;height:clamp(104px,17vh,168px);overflow:hidden;background:var(--holes) 0 9px/26px 14px round no-repeat,var(--holes) 0 calc(100% - 9px)/26px 14px round no-repeat,#0a0805;box-shadow:0 0 0 1px #dcc3951f,0 20px 50px #000;transition:translate .9s cubic-bezier(.6,0,.3,1)}
 .gate-film.one{top:9%;rotate:-7deg}.gate-film.two{bottom:9%;rotate:5deg}
 .gate.leaving .one{translate:-40vw 0}.gate.leaving .two{translate:40vw 0}
@@ -37,7 +38,8 @@ html:has(.profile:not(.is-leaving)){background:#dcc392}
 .profile-card.is-next .profile-photo{animation:deal .65s cubic-bezier(.25,.9,.3,1)}
 @keyframes deal{from{opacity:0;transform:translate(46px,-60px) rotate(11deg) scale(1.12)}}
 .profile-photo img,.profile-photo .monogram{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%}
-.profile-photo>span{display:block;padding:15px 4px 17px;font:700 17px/1 var(--type);color:#5e4718}
+.profile-window{position:relative;display:block;overflow:hidden}
+.profile-number{display:block;padding:15px 4px 17px;font:700 17px/1 var(--type);color:#5e4718}
 .profile-text{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:16px;min-width:0}
 .profile-text>*{animation:rise .7s .22s var(--ease) backwards}.profile-text>:nth-child(2){animation-delay:.3s}.profile-text>:nth-child(n+3){animation-delay:.38s}
 .profile-text h2{position:relative;font:500 clamp(36px,4.6vw,66px)/1.12 var(--display);overflow-wrap:anywhere;padding-bottom:16px}

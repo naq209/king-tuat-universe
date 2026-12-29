@@ -1,10 +1,11 @@
 import React from 'react';
 
 // Everything here is moved by lib/scroll.js and drawn by lib/light.js.
-// Glass over a photo; `glints` adds the sparks running along a card's gold line.
+// Glass over a photo: `beam` goes by as the page scrolls, `glare` follows the
+// pointer (lib/motion.js). `glints` adds the sparks running along a card's gold line.
 export const Shine = ({ glints = false }) => (
   <>
-    <span className="shine" aria-hidden="true"><i className="beam" /></span>
+    <span className="shine" aria-hidden="true"><i className="beam" /><i className="glare" /></span>
     {glints && <span className="glints" aria-hidden="true"><i className="glint-top" /><i className="glint-bottom" /></span>}
   </>
 );

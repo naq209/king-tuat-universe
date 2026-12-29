@@ -109,7 +109,7 @@ function SpotifyDeck({ song, portrait, music }) {
 }
 
 function FileDeck({ song, portrait, music }) {
-  const audio = useRef(null), fade = useRef(0);
+  const audio = useRef(null), fade = useRef(0), late = useRef(0);
   const [playing, setPlaying] = useState(false), [time, setTime] = useState([0, 0]), [failed, setFailed] = useState(false);
   const { hush, giveBack } = useSiteMusic(music);
   const dock = useDock();
@@ -125,7 +125,7 @@ function FileDeck({ song, portrait, music }) {
     a.addEventListener('loadedmetadata', tick);
     a.addEventListener('ended', end);
     return () => {
-      clearInterval(fade.current);
+      clearInterval(fade.current); clearTimeout(late.current);
       a.removeEventListener('timeupdate', tick); a.removeEventListener('loadedmetadata', tick); a.removeEventListener('ended', end);
       a.pause(); a.removeAttribute('src'); a.load();
       giveBack();
@@ -144,6 +144,7 @@ function FileDeck({ song, portrait, music }) {
   function toggle() {
     const a = audio.current;
     if (!a) return;
+    clearTimeout(late.current);
     // A tucked record slides out first. Playback starts now, inside the tap (phones
     // allow sound only there), but stays silent until the record is out.
     const rising = dock.docked;
@@ -158,7 +159,7 @@ function FileDeck({ song, portrait, music }) {
     setFailed(false);
     a.volume = 0;
     setPlaying(true);
-    a.play().then(() => (rising ? setTimeout(() => ramp(1, 900), 650) : ramp(1, 900))).catch(() => { setPlaying(false); setFailed(true); giveBack(); });
+    a.play().then(() => { if (rising) late.current = setTimeout(() => ramp(1, 900), 650); else ramp(1, 900); }).catch(() => { setPlaying(false); setFailed(true); giveBack(); });
   }
 
   const [now, total] = time, title = songTitle(song);

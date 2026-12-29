@@ -133,6 +133,6 @@ export function startBackdrop() {
   new MutationObserver(() => (visible() ? go() : stop())).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); });
   canvas.addEventListener('webglcontextrestored', () => window.location.reload());
-  if (still) once(); else go();
+  once(); // one frame even behind the welcome cover, so the shader is ready when it opens
   requestAnimationFrame(() => canvas.classList.add('is-on'));
 }

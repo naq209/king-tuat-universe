@@ -1,7 +1,7 @@
 :root{
   --ink:#000;--panel:#0b0a08;--line:#dcc39547;--gold:#dcc395;--gold-light:#f2e2c2;
   --text:#faf6ee;--soft:#bdb3a1;--leather:#6d1d23;--paper:#eee2ca;--print:#fffdf7;
-  --script:'Pinyon Script','Snell Roundhand',cursive;--display:'Noto Serif Display',Georgia,serif;--gutter:clamp(20px,5.5vw,84px);
+  --script:'Pinyon Script','Snell Roundhand',cursive;--display:'Noto Serif Display',Georgia,serif;--gutter:max(clamp(20px,5.5vw,84px),env(safe-area-inset-left),env(safe-area-inset-right));
   --ease:cubic-bezier(.22,.8,.2,1);
   color:var(--text);background:#000;font:400 16px/1.65 'Be Vietnam Pro',system-ui,sans-serif;color-scheme:dark;
 }

@@ -3,10 +3,11 @@ import { ChevronLeft, ChevronRight, Pause, Play, Share2, X } from 'lucide-react'
 import { fallbackToOriginal, preload, sizedUrl } from '../lib/images.js';
 import { pair } from '../content.js';
 import Bi, { both } from './Bi.jsx';
+import { Shine } from './Light.jsx';
 import { useDialog, useSwipe } from '../lib/hooks.js';
 
 const Print = ({ photo, alt = '', className = '', ...rest }) => (
-  <figure className={`lightbox-print ${className}`} style={{ '--r': photo.ratio, '--tilt': `${photo.tilt}deg`, '--way': photo.way }} {...rest}><img src={photo.src} alt={alt} decoding="sync" /><figcaption>{photo.caption}</figcaption></figure>
+  <figure className={`lightbox-print ${className}`} style={{ '--r': photo.ratio, '--tilt': `${photo.tilt}deg`, '--way': photo.way }} {...rest}>{photo.lost ? <p className="lightbox-lost"><Bi en="This photo could not be loaded." vi="Chưa tải được tấm ảnh này." /></p> : <span className="lightbox-window"><img src={photo.src} alt={alt} decoding="sync" /><Shine /></span>}<figcaption>{photo.caption}</figcaption></figure>
 );
 
 export default function Lightbox({ title, photos, startId, onClose, notify }) {
@@ -27,7 +28,7 @@ export default function Lightbox({ title, photos, startId, onClose, notify }) {
     const ticket = ++wanted.current;
     preload(photo.storage_path).then(found => {
       if (ticket !== wanted.current) return;
-      setShown(old => { if (old && old.id !== photo.id) setBefore(old); return { id: photo.id, src: found.src, ratio: found.ratio, caption: photo.caption?.trim(), tilt: [-.9, .7, -.4, 1.1][index % 4], way: way.current }; });
+      setShown(old => { if (old && old.id !== photo.id) setBefore(old); return { id: photo.id, src: found.src, ratio: found.ratio, lost: !found.image, caption: photo.caption?.trim(), tilt: [-.9, .7, -.4, 1.1][index % 4], way: way.current }; });
       if (many) [1, photos.length - 1].forEach(d => preload(photos[(index + d) % photos.length].storage_path));
     });
     strip.current?.children[index]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
