@@ -16,6 +16,8 @@
 .gate-white{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#fffdf5,#fff3d6 38%,#ffe2ab 100%)}
 .gate.leaving .gate-dawn i:first-child{opacity:1;transform:scale(1.9);transition:transform .72s cubic-bezier(.6,0,.8,.4),opacity .3s}
 .gate.leaving .gate-dawn i:last-child{opacity:1;transition:opacity .35s}
+/* Lifted onto layers of their own beforehand, so leaving has nothing to redraw. */
+.gate-film{will-change:translate}.gate-print{will-change:rotate,translate}.gate-white{will-change:opacity}
 .gate.leaving .gate-white{animation:white-out 1.85s ease both}
 .gate.leaving::before,.gate.leaving .gate-dawn,.gate.leaving .gate-film,.gate.leaving .gate-in{animation:gone 1ms .74s both}
 @keyframes white-out{0%{opacity:0}16%{opacity:.12}37%,54%{opacity:1}to{opacity:0}}

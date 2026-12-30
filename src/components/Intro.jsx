@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { fallbackToOriginal, sizedUrl } from '../lib/images.js';
 import { useDialog, useScrollLock } from '../lib/hooks.js';
+import { knock } from '../lib/glass.js';
 import { STORIES } from '../content.js';
 import Bi, { both } from './Bi.jsx';
 import { Shine, Sun } from './Light.jsx';
@@ -10,6 +11,9 @@ export function Gate({ open, onEnter }) {
   const [leaving, setLeaving] = useState(false);
   useScrollLock(!open);
   const enter = () => { if (leaving) return; setLeaving(true); onEnter(); };
+  // The button settles with a wobble once it is in. The first wobble is slow for the browser to draw,
+  // so it is spent here and the press that opens the site stays smooth.
+  const arrive = e => { if (e.animationName === 'rise') knock(e.currentTarget); };
   return (
     <div className={`gate ${leaving ? 'leaving' : ''}`}>
       {['one', 'two'].map(side => <div key={side} className={`gate-film ${side}`} aria-hidden="true"><span>{Array.from({ length: 26 }, (_, i) => <i key={i}>{String(i % 13 + 1).padStart(2, '0')}</i>)}</span></div>)}
@@ -19,7 +23,7 @@ export function Gate({ open, onEnter }) {
           <div><img src="/logo-256.png" width="120" height="120" alt="" /><span className="en" lang="en">What brings you here?</span></div>
           <span className="vi" lang="vi">Điều gì đã đưa bạn đến đây?</span>
         </div>
-        <button className="button button-gold" onClick={enter} autoFocus><span className="two"><Bi en="Come meet us all" vi="Vào gặp chúng mình" /></span></button>
+        <button className="button button-gold" onClick={enter} onAnimationEnd={arrive} autoFocus><span className="two"><Bi en="Come meet us all" vi="Vào gặp chúng mình" /></span></button>
       </div>
       <div className="gate-white" aria-hidden="true" />
     </div>

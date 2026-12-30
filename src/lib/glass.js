@@ -135,6 +135,12 @@ function release(e) {
   b.vsx += 2.6; b.vsy += 1.5; b.flash = Math.max(b.flash, .85); b.pointer = over;
   wake();
 }
+// A knock from no one: the glass wobbles once, as it does when a press lets go.
+export function knock(el) {
+  if (reducedMotion()) return;
+  const b = body(el);
+  b.vsx += 2.6; b.vsy += 1.5; b.flash = 1; wake();
+}
 function key(e) {
   if (e.detail !== 0) return; // keyboard or assistive tech, not a pointer
   const el = glassOf(e.target);
